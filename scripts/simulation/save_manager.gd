@@ -55,12 +55,16 @@ func validate_state(state: Dictionary) -> bool:
 			if not cell.get(key) is String: return false
 		if not cell.get("civ_id", "") is String: return false
 		if not is_integer(cell.get("population"), 0, 2147483647): return false
+		if cell.has("fertility"):
+			var fertility = cell["fertility"]
+			if not (fertility is int or fertility is float) or not is_finite(float(fertility)) or fertility < 0 or fertility > 1: return false
 	if not world.get("selected_indices") is Array or not world.get("ripple_scope") in ["cascade", "regional", "pinpoint"] or not world.get("show_resources") is bool: return false
 	for index in world["selected_indices"]:
 		if not is_integer(index, 0, 1151): return false
 	for entry in state["history"]:
 		if not entry is Dictionary: return false
 	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
+	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
 	last_error = ""
 	return true
 

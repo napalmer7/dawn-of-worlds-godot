@@ -12,11 +12,13 @@ var races: Array[Dictionary] = []
 var civilizations: Array[Dictionary] = []
 var cities: Array[Dictionary] = []
 var last_error = ""
+var last_simulated_round: int = 0
 
 func capture_entities() -> Dictionary:
-	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true)}
+	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "last_simulated_round": last_simulated_round}
 
 func restore_entities(data: Dictionary) -> void:
+	last_simulated_round = int(data.get("last_simulated_round", 0))
 	races.assign(data["races"].duplicate(true))
 	civilizations.assign(data["civilizations"].duplicate(true))
 	cities.assign(data["cities"].duplicate(true))
@@ -27,6 +29,7 @@ func restore_entities(data: Dictionary) -> void:
 		for branch in BRANCHES: civ["tech_tiers"][branch] = int(civ["tech_tiers"][branch])
 	for city in cities:
 		for key in ["cell_index", "population", "wall_defense", "founded_year"]: city[key] = int(city[key])
+		if city.has("last_growth"): city["last_growth"] = int(city["last_growth"])
 	entities_changed.emit()
 
 func creation_error(cell_index: int, deity_id: String = "player_deity") -> String:
@@ -118,6 +121,7 @@ static func integer_between(value: Variant, minimum: int, maximum: int) -> bool:
 
 static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> bool:
 	if not data is Dictionary: return false
+	if not integer_between(data.get("last_simulated_round", 0), 0, 2147483647): return false
 	for key in ["races", "civilizations", "cities"]:
 		if not data.get(key) is Array or data[key].size() > cells.size(): return false
 	var race_ids: Dictionary = {}
@@ -130,6 +134,8 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 			if not valid_text(trait_text, 32): return false
 		if not race.get("stature") in STATURES or not race.get("limbs") in LIMBS or not race.get("metabolism") in METABOLISMS: return false
 		if not integer_between(race.get("lifespan_years"), 1, 10000) or not integer_between(race.get("base_alignment"), -1, 1) or not integer_between(race.get("military_bonus"), -100, 100): return false
+		var rate = race.get("procreation_rate", 1.0)
+		if not (rate is float or rate is int) or not is_finite(float(rate)) or rate < 0 or rate > 5: return false
 		race_ids[race["id"]] = race
 	var civ_ids: Dictionary = {}
 	for civ in data["civilizations"]:
@@ -147,6 +153,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not city is Dictionary or not valid_text(city.get("id"), 100) or city["id"] in city_ids or not valid_text(city.get("name"), 64): return false
 		if not city.get("civ_id") in civ_ids or not integer_between(city.get("cell_index"), 0, cells.size() - 1) or not integer_between(city.get("population"), 0, 2147483647): return false
 		if not city.get("is_ruined") is bool or not integer_between(city.get("wall_defense"), 0, 100) or not integer_between(city.get("founded_year"), 0, 2147483647): return false
+		if not integer_between(city.get("last_growth", 0), 0, 2147483647): return false
 		var cell: Dictionary = cells[int(city["cell_index"])]
 		if cell["city_id"] != city["id"] or cell.get("civ_id") != city["civ_id"] or cell["city_name"] != city["name"] or cell["population"] != city["population"]: return false
 		if cell["terrain"] in ["deep_ocean", "ocean", "shallow_water"] or cell["elevation"] <= 0: return false

@@ -168,8 +168,12 @@ func end_turn(deity_id: String) -> void:
 	start_next_turn()
 
 func conclude_round() -> void:
+	if not is_game_active or active_deity_index < turn_order.size(): return
 	var years_passed = AGE_CONFIG[current_age]["years_per_round"]
 	current_year += years_passed
+	var scene = get_tree().current_scene
+	if scene != null and scene.has_node("Geopolitics"):
+		scene.get_node("Geopolitics").simulate_round(current_round, current_age, current_year)
 	EventBus.round_ended.emit(current_round, current_age)
 
 	if current_age == 1 and age_round >= 5:

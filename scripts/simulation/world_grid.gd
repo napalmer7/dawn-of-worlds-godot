@@ -166,12 +166,26 @@ func _draw() -> void:
 
 func draw_atlas(canvas: Control) -> void:
 	if atlas_size.x <= 0: return
+	var realm_colors: Dictionary = {}
+	var registry = get_parent().get_node_or_null("CivilizationRegistry")
+	if registry:
+		for civ in registry.civilizations: realm_colors[civ["id"]] = Color.html(civ["color"])
 	for cell in cells:
 		var position = atlas_origin - canvas.get_global_rect().position + Vector2(float(cell["col"]) * block_w, float(cell["row"]) * block_h)
 		var rect = Rect2(position, Vector2(block_w, block_h))
 		var terrain: String = cell["terrain"]
 		canvas.draw_rect(rect, TERRAIN_TYPES[terrain]["color"])
 		canvas.draw_rect(rect, Color(0.015, 0.04, 0.08, 0.45), false, 0.65)
+		var owner: String = cell.get("civ_id", "")
+		if realm_colors.has(owner):
+			var tint: Color = realm_colors[owner]
+			canvas.draw_rect(rect, Color(tint, 0.16))
+			var row = int(cell["row"])
+			var column = int(cell["col"])
+			if cells[row * COLS + posmod(column - 1, COLS)].get("civ_id", "") != owner: canvas.draw_line(rect.position, rect.position + Vector2(0, block_h), tint, 1.7)
+			if cells[row * COLS + posmod(column + 1, COLS)].get("civ_id", "") != owner: canvas.draw_line(rect.position + Vector2(block_w, 0), rect.end, tint, 1.7)
+			if row == 0 or cells[(row - 1) * COLS + column].get("civ_id", "") != owner: canvas.draw_line(rect.position, rect.position + Vector2(block_w, 0), tint, 1.7)
+			if row == ROWS - 1 or cells[(row + 1) * COLS + column].get("civ_id", "") != owner: canvas.draw_line(rect.position + Vector2(0, block_h), rect.end, tint, 1.7)
 		var center = rect.get_center()
 		var radius = clampf(block_w * 0.18, 1.0, 4.0)
 		if show_resources and cell["resource_type"] != "":
@@ -327,6 +341,15 @@ func invoke_divine_power(target_terrain: String, _cost: int) -> bool:
 						apply_terrain_to_cell(cell, target_terrain)
 				EventBus.cell_terrain_shaped.emit(cell["index"], cell["terrain"], cell["elevation"])
 
+	var released_claim = false
+	for cell in cells:
+		if cell["city_id"].is_empty() and not cell.get("civ_id", "").is_empty() and (cell["elevation"] <= 0 or TERRAIN_TYPES[cell["terrain"]]["is_water"]):
+			cell["civ_id"] = ""
+			cell["population"] = 0
+			released_claim = true
+	if released_claim:
+		var registry = get_parent().get_node_or_null("CivilizationRegistry")
+		if registry: registry.entities_changed.emit()
 	queue_redraw()
 	return true
 

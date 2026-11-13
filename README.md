@@ -230,7 +230,15 @@ The atlas supports click/drag and Shift-click selection, a resource toggle, a te
 3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
 4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
 
-Founding records survive Save, Load and Continue. Water shaping cannot submerge settlements until destruction/relocation mechanics are available. Population growth, colonies, NPC-created realms and research remain the next gameplay steps.
+Founding records survive Save, Load and Continue. Water shaping cannot submerge settlements until destruction/relocation mechanics are available. NPC-created realms and research controls remain upcoming gameplay steps.
+
+### Growth and Frontier Settlements
+
+After every complete round in Age 2/3, active cities grow from a 5% base rate modified by terrain, fertility, the race's procreation rate and agriculture. Each realm may claim one adjacent unowned land cell; it cannot overwrite a rival's land or cross water.
+
+A realm with at least four territory cells per active settlement can found one new town that round. It moves 180 colonists from a city with at least 500 inhabitants along a connected land route. The transfer conserves population, preserves the capital, and the new town starts growing the following round. Fertile/resource-bearing sites are preferred; contested frontier priority rotates between realms.
+
+The atlas outlines owned land. **Civilizations** shows realm population, territory size and every settlement's population/growth; **Chronicle** records expansion and new towns. Loading or reopening a world never advances its simulation. Earlier populated saves without the new metadata remain compatible.
 
 ### Regression Checks
 
@@ -240,7 +248,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its three suites cover saved sessions, responsive interface/input, and race founding, inspection, entity validation, legacy migration and populated-world restoration.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its four suites cover saved sessions, interface/input, founding/persistence and demographics/expansion, including migration conservation, water-separated settlements, contested claims, legacy saves and once-per-round timing.
 
 ---
 
