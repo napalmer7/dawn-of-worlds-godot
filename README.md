@@ -213,15 +213,24 @@ res://
 - **Settings** is reserved for a future update.
 - In the game, use **Save World** or **Save & Return to Menu**. The game also saves at the start of each player turn and when closing the game window normally. A failed save keeps the world open and displays an error.
 
-Saves live in Godot's `user://saves/` folder as versioned JSON records, one per world, with a previous-file backup. On Windows, the default location is `%APPDATA%/Godot/app_userdata/Dawn of Worlds: Genesis of Deities/saves/`. These are Godot saves; importing the TypeScript version's saves is not supported yet.
+Saves live in Godot's `user://saves/` folder as versioned JSON records, one per world, with a previous-file backup. Version 2 includes races, civilizations, cities and ownership relationships; earlier terrain-only Godot saves migrate automatically when loaded. On Windows, the default location is `%APPDATA%/Godot/app_userdata/Dawn of Worlds: Genesis of Deities/saves/`. These are Godot saves; importing the TypeScript version's saves is not supported yet.
 
 ### Gameplay Interface
 
 The gameplay screen uses the same dark/gold theme as the start and load menus. The atlas and powers dock have separate layout areas. **Hide Powers** expands the atlas area; **Show Powers** restores the dock. Compact windows scroll to keep lower controls reachable.
 
-The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate, race/city/miracle tools and the 3D globe are marked unavailable.
+The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate, city-command/miracle tools and the 3D globe are marked unavailable.
 
 **Pantheon**, **Chronicle**, and **Guide** open themed informational dialogs using the current game data.
+
+### Creating Your First Civilization
+
+1. Play through the five rounds of Age 1 to reach Age 2.
+2. Select exactly one empty land cell and open **Races → Create Race**. Creation costs 6 power in Age 2 or 8 in Age 3.
+3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
+4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
+
+Founding records survive Save, Load and Continue. Water shaping cannot submerge settlements until destruction/relocation mechanics are available. Population growth, colonies, NPC-created realms and research remain the next gameplay steps.
 
 ### Regression Checks
 
@@ -231,7 +240,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its two suites cover round-1 startup, independent saves, restoration, damaged files and failed writes, plus responsive layout, real pointer input, scroll clipping, costs, affordability, selection, dialogs and keyboard focus.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its three suites cover saved sessions, responsive interface/input, and race founding, inspection, entity validation, legacy migration and populated-world restoration.
 
 ---
 

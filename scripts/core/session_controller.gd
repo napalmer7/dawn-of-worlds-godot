@@ -66,6 +66,7 @@ func enter_game() -> void:
 		grid.show_resources = pending_state["world"]["show_resources"]
 		grid.queue_redraw()
 		scene.get_node("Chronicler").history_log.assign(pending_state["history"])
+		scene.get_node("CivilizationRegistry").restore_entities(pending_state["entities"])
 		GameManager.is_game_active = true
 	pending_state = {}
 	entering_game = false
@@ -82,6 +83,7 @@ func capture_state() -> Dictionary:
 	for deity in manager["deities"]: deity["color"] = deity["color"].to_html()
 	var grid = scene.get_node("WorldGrid")
 	return {"version": SaveManager.VERSION, "id": current_save_id, "manager": manager,
+		"entities": scene.get_node("CivilizationRegistry").capture_entities(),
 		"world": {"cells": grid.cells.duplicate(true), "selected_indices": grid.selected_indices.duplicate(), "ripple_scope": grid.ripple_scope, "show_resources": grid.show_resources},
 		"history": scene.get_node("Chronicler").history_log.duplicate(true)}
 

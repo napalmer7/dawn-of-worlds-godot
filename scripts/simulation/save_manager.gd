@@ -1,6 +1,7 @@
 extends Node
 ## Versioned independent saves, validated before replacing live state.
-const VERSION = 1
+const VERSION = 2
+const Registry = preload("res://scripts/simulation/civilization_registry.gd")
 const TERRAINS = ["deep_ocean", "ocean", "shallow_water", "plains", "forest", "hills", "mountains", "swamp", "desert", "tundra", "volcanic"]
 var save_directory: String = "user://saves"
 var last_error: String = ""
@@ -52,12 +53,14 @@ func validate_state(state: Dictionary) -> bool:
 			if not (cell.get(key) is int or cell.get(key) is float) or not is_finite(float(cell[key])): return false
 		for key in ["resource_type", "city_id", "city_name"]:
 			if not cell.get(key) is String: return false
+		if not cell.get("civ_id", "") is String: return false
 		if not is_integer(cell.get("population"), 0, 2147483647): return false
 	if not world.get("selected_indices") is Array or not world.get("ripple_scope") in ["cascade", "regional", "pinpoint"] or not world.get("show_resources") is bool: return false
 	for index in world["selected_indices"]:
 		if not is_integer(index, 0, 1151): return false
 	for entry in state["history"]:
 		if not entry is Dictionary: return false
+	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
 	last_error = ""
 	return true
 
@@ -116,6 +119,11 @@ func load_world_state(id: String) -> Dictionary:
 		last_error = "That save is damaged and could not be loaded."
 		return {}
 	var state: Dictionary = parsed.data
+	if state.get("version") == 1:
+		# Version 1 predates entity creation. Validation below rejects any
+		# dangling city data rather than silently dropping a populated world.
+		state["version"] = VERSION
+		state["entities"] = {"races": [], "civilizations": [], "cities": []}
 	if not validate_state(state): return {}
 	if state["id"] != id:
 		last_error = "The save name does not match its contents."

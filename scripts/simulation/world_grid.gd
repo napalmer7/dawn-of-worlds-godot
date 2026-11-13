@@ -28,6 +28,7 @@ var is_mouse_down: bool = false
 var ripple_scope: String = "cascade"
 var show_resources: bool = true
 var atlas_canvas: Control
+var last_power_error = ""
 
 var atlas_origin: Vector2 = Vector2(24, 80)
 var atlas_size: Vector2 = Vector2(880, 440)
@@ -250,10 +251,22 @@ func compute_distance(c1: Dictionary, c2: Dictionary) -> float:
 	return sqrt(dx * dx + dy * dy)
 
 func invoke_divine_power(target_terrain: String, _cost: int) -> bool:
+	last_power_error = "Select a valid target and terrain."
 	if selected_indices.is_empty() or (not TERRAIN_TYPES.has(target_terrain) and target_terrain != "sink_ocean"):
 		return false
+	if target_terrain in ["sink_ocean", "shallow_water", "ocean", "deep_ocean"]:
+		var water_radius = 2.8 if target_terrain == "sink_ocean" else (1.5 if target_terrain == "shallow_water" else 2.6)
+		var radius = 0.0 if ripple_scope == "pinpoint" else minf(2.2 if ripple_scope == "regional" else 4.2, water_radius)
+		for cell in cells:
+			if cell["city_id"].is_empty(): continue
+			for index in selected_indices:
+				if compute_distance(cell, cells[index]) <= radius:
+					last_power_error = "A settlement would be submerged. City destruction and relocation are not available yet."
+					return false
+	last_power_error = "Wait for your turn and make sure you have enough power."
 	if not GameManager.spend_power("player_deity", "shape_land"):
 		return false
+	last_power_error = ""
 
 	for idx in selected_indices:
 		var center = cells[idx]

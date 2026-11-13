@@ -55,11 +55,13 @@ Goal: bring the Godot gameplay screen up to the visual quality and interaction c
 
 First deliverable: select suitable land in Age 2, create a race, establish its civilization and founding city, inspect the result, and save/reload it. Connect growth, expansion, NPC world changes and research after that foundation works.
 
-- [ ] Create a sentient race, its civilization, and a cradle city from the interface.
-- [ ] Persist entity ownership and relationships in the save schema.
+- [x] Create a sentient race, its civilization, and a cradle city from the interface. Implemented on `codex/civilization-foundation`: Age 2/3 costs 6/8, configurable profile and names, population 500, heraldry, map marker, survey, inspector and history entry.
+- [x] Persist entity ownership and relationships in the save schema. Version 2 validates linked entities; version-1 empty-world saves migrate on load.
 - [ ] Connect population growth and settlement expansion to round completion.
 - [ ] Make NPC actions produce visible world changes.
 - [ ] Connect technology research and its effects.
+
+Founding validation: 136 automated checks pass across sessions, interface and civilization suites; rendered creation/inspector screens reviewed at default and compact sizes. The next implementation step is population growth and settlement expansion. City submergence is blocked until destruction/relocation rules can keep entity records consistent.
 
 ## Deferred: interface polish and possible redesign
 

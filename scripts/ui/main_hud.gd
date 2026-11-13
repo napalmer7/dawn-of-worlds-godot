@@ -3,6 +3,7 @@ extends CanvasLayer
 const UI = preload("res://scripts/ui/game_theme.gd")
 const PowersPanel = preload("res://scripts/ui/powers_panel.gd")
 const AtlasSurface = preload("res://scripts/ui/atlas_surface.gd")
+const RaceDialog = preload("res://scripts/ui/race_creation_dialog.gd")
 var world_grid: Node2D
 var map_surface: Control
 var powers_panel: PanelContainer
@@ -23,6 +24,8 @@ var dialog_text: RichTextLabel
 var message_timer: Timer
 var refresh_pending = false
 var content_scroll: ScrollContainer
+var civilizations_button: Button
+var race_dialog: PopupPanel
 
 func _ready() -> void:
 	world_grid = get_tree().root.find_child("WorldGrid", true, false)
@@ -35,6 +38,7 @@ func _ready() -> void:
 	EventBus.deity_turn_started.connect(func(_id): refresh_state())
 	EventBus.cell_terrain_shaped.connect(func(_index, _terrain, _height): _queue_refresh())
 	SessionController.status_changed.connect(_show_session_message)
+	world_grid.get_parent().get_node("CivilizationRegistry").entities_changed.connect(refresh_state)
 	refresh_state()
 	call_deferred("_sync_atlas_rect")
 
@@ -77,9 +81,8 @@ func _build_layout() -> void:
 	UI.button(navigation, "? Guide", _show_guide)
 	UI.button(navigation, "♔ Pantheon", _show_pantheon)
 	UI.button(navigation, "▤ Chronicle", _show_chronicle)
-	var civilizations = UI.button(navigation, "Civilizations · Soon")
-	civilizations.disabled = true
-	civilizations.tooltip_text = "Race and civilization gameplay is the next milestone."
+	civilizations_button = UI.button(navigation, "Civilizations · 0", _show_civilizations)
+	civilizations_button.tooltip_text = "Inspect the world's races, civilizations and founding cities."
 	var globe = UI.button(navigation, "3D Globe · Soon")
 	globe.disabled = true
 	globe.tooltip_text = "The 3D globe is planned; the 2D atlas is available now."
@@ -138,6 +141,7 @@ func _build_layout() -> void:
 	powers_panel.world_grid = world_grid
 	powers_panel.collapse_requested.connect(toggle_powers)
 	powers_panel.power_invoked.connect(_on_power_invoked)
+	powers_panel.create_race_requested.connect(_open_race_form)
 	body.add_child(powers_panel)
 	var footer = HBoxContainer.new()
 	layout.add_child(footer)
@@ -151,6 +155,10 @@ func _build_layout() -> void:
 	message_timer.timeout.connect(func(): session_message.text = "")
 	add_child(message_timer)
 	_build_dialog(surface)
+	race_dialog = RaceDialog.new()
+	race_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	race_dialog.race_founded.connect(_on_race_founded)
+	surface.add_child(race_dialog)
 
 func _sync_atlas_rect() -> void:
 	if is_instance_valid(map_surface) and map_surface.size.x > 0:
@@ -187,6 +195,8 @@ func refresh_state() -> void:
 	save_button.disabled = not can_act
 	menu_button.disabled = not can_act
 	powers_panel.refresh_state()
+	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	civilizations_button.text = "Civilizations · %d" % registry.civilizations.size()
 	resource_button.set_pressed_no_signal(world_grid.show_resources)
 	resource_button.text = "Resources · " + ("On" if world_grid.show_resources else "Off")
 	if world_grid.selected_indices.is_empty():
@@ -195,6 +205,10 @@ func refresh_state() -> void:
 		var cell: Dictionary = world_grid.cells[world_grid.selected_indices[0]]
 		survey_label.text = "Cell #%d  ·  %s  ·  Elevation %.2f\n%.1f° latitude / %.1f° longitude  ·  %s" % [cell["index"], world_grid.TERRAIN_TYPES[cell["terrain"]]["name"], cell["elevation"], cell["lat"], cell["lon"], "No resource vein" if cell["resource_type"].is_empty() else cell["resource_type"].replace("_", " ").capitalize()]
 		if world_grid.selected_indices.size() > 1: survey_label.text = "%d cells selected  ·  First target: " % world_grid.selected_indices.size() + survey_label.text
+		if not cell["city_id"].is_empty():
+			for civ in registry.civilizations:
+				if civ["id"] == cell.get("civ_id", ""):
+					survey_label.text = "%s · %s · Population %d\n" % [cell["city_name"], civ["name"], cell["population"]] + survey_label.text
 
 func _queue_refresh() -> void:
 	if not refresh_pending:
@@ -259,4 +273,35 @@ func _show_chronicle() -> void:
 	_open_dialog("The Great Chronicle", content)
 
 func _show_guide() -> void:
-	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nRace, civilization, climate and 3D tools are planned and are marked unavailable until their systems are connected.")
+	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nGrowth, expansion, research, climate and 3D tools will follow in later milestones.")
+
+func _open_race_form() -> void:
+	if world_grid.selected_indices.size() != 1:
+		_show_session_message("Select exactly one empty land cell for a founding city.")
+		return
+	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	var reason = registry.creation_error(world_grid.selected_indices[0])
+	if not reason.is_empty():
+		_show_session_message(reason)
+		return
+	race_dialog.open_for_cell(world_grid.selected_indices[0])
+
+func _on_race_founded(civ: Dictionary) -> void:
+	refresh_state()
+	_show_session_message(civ["name"] + " founded. Inspect it with Civilizations.")
+
+func _show_civilizations() -> void:
+	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	var content = "No civilizations have awakened yet.\n\nIn Age 2, select one empty land cell, open Races, and create your first people and founding city."
+	if not registry.civilizations.is_empty():
+		content = ""
+		for civ in registry.civilizations:
+			var race: Dictionary = {}
+			var city: Dictionary = {}
+			for candidate in registry.races:
+				if candidate["id"] == civ["race_id"]: race = candidate
+			for candidate in registry.cities:
+				if candidate["id"] == civ["capital_city_id"]: city = candidate
+			var founder = GameManager.get_deity_by_id(civ["creator_deity_id"])
+			content += "%s\n%s · Founded by %s\nCapital: %s · Cell #%d · Population %d\nAlignment: %+d\n%s skin · %s · %s · %s\nLifespan: %d years · Demonym: %s\nTraits: %s\nHeraldry: %s\n\n" % [civ["name"], race["name"], founder.get("name", "Unknown"), city["name"], city["cell_index"], city["population"], civ["alignment"], race["carapace_or_skin"], race["stature"], race["limbs"], race["metabolism"], race["lifespan_years"], race["demonym"], ", ".join(race["traits"]), civ["heraldry"]["blazon"]]
+	_open_dialog("Civilizations of Meglin", content)

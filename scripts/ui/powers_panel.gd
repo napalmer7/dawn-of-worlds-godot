@@ -3,6 +3,7 @@ extends PanelContainer
 const UI = preload("res://scripts/ui/game_theme.gd")
 signal power_invoked(message: String)
 signal collapse_requested
+signal create_race_requested
 var world_grid: Node
 var action_buttons: Dictionary = {}
 var scope_buttons: Dictionary = {}
@@ -14,6 +15,11 @@ var cost_label: Label
 var scroll: ScrollContainer
 var scope_label: Label
 var clear_button: Button
+var land_body: VBoxContainer
+var race_body: VBoxContainer
+var create_race_button: Button
+var race_hint: Label
+var current_category = "Land & Sky"
 
 const ACTIONS = {
 	"volcanic": ["♨", "Volcanic Crags", "b35857"],
@@ -55,16 +61,21 @@ func _ready() -> void:
 		button.disabled = category != "Land & Sky"
 		button.tooltip_text = "Terrain shaping" if category == "Land & Sky" else "Coming with the civilization and divine systems milestones."
 		category_buttons[category] = button
-	category_buttons["Land & Sky"].pressed.connect(func(): category_buttons["Land & Sky"].set_pressed_no_signal(true))
+	category_buttons["Land & Sky"].pressed.connect(select_category.bind("Land & Sky"))
+	category_buttons["Races"].pressed.connect(select_category.bind("Races"))
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	layout.add_child(scroll)
+	var content = VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
 	var body = VBoxContainer.new()
+	land_body = body
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
-	scroll.add_child(body)
+	content.add_child(body)
 	var subtabs = HBoxContainer.new()
 	body.add_child(subtabs)
 	var geology = UI.button(subtabs, "Geologic terrain")
@@ -104,11 +115,25 @@ func _ready() -> void:
 		button.add_theme_color_override("font_color", Color(ACTIONS[terrain][2]))
 		action_buttons[terrain] = button
 	UI.wrapped_label(body, "Lake creates shallow basins. Sink Ocean opens a deep trench. Climate and civilization tools will follow in later milestones.", 12)
+	race_body = VBoxContainer.new()
+	race_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(race_body)
+	UI.label(race_body, "SENTIENT GENESIS", 15, UI.GOLD)
+	UI.wrapped_label(race_body, "Breathe life into a new people. Their civilization begins with one founding city on the selected land.")
+	create_race_button = UI.button(race_body, "", func(): create_race_requested.emit())
+	create_race_button.theme_type_variation = "PrimaryButton"
+	race_hint = UI.wrapped_label(race_body, "")
+	UI.wrapped_label(race_body, "Race evolution, curses and settlement commands will follow in later milestones.", 12)
 	UI.wrapped_label(layout, "Thrift: end with 5 points or fewer to earn +1 next round (up to +3). Unspent power carries over.", 12)
 	refresh_state()
 
 func set_scope(scope: String) -> void:
 	world_grid.ripple_scope = scope
+	refresh_state()
+
+func select_category(category: String) -> void:
+	if category == "Races" and GameManager.current_age < 2: category = "Land & Sky"
+	current_category = category
 	refresh_state()
 
 func refresh_state() -> void:
@@ -118,6 +143,19 @@ func refresh_state() -> void:
 	var cost = RulesEngine.get_power_cost("shape_land", GameManager.current_age)
 	var can_act = GameManager.is_deity_turn("player_deity")
 	var selected = world_grid.selected_indices.size()
+	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	category_buttons["Races"].disabled = GameManager.current_age < 2
+	category_buttons["Races"].tooltip_text = "Sentient races awaken in Age 2." if GameManager.current_age < 2 else "Create a race and its founding civilization."
+	if current_category == "Races" and GameManager.current_age < 2: current_category = "Land & Sky"
+	for category in ["Land & Sky", "Races"]: category_buttons[category].set_pressed_no_signal(current_category == category)
+	land_body.visible = current_category == "Land & Sky"
+	race_body.visible = current_category == "Races"
+	var race_cost = RulesEngine.get_power_cost("create_race", GameManager.current_age)
+	create_race_button.text = "Create Race · %d Power" % race_cost if GameManager.current_age >= 2 else "Create Race · Age 2"
+	var reason = "Select exactly one empty land cell." if selected != 1 else registry.creation_error(world_grid.selected_indices[0])
+	race_hint.text = reason if not reason.is_empty() else "Ready to create a race and found its capital."
+	create_race_button.disabled = not reason.is_empty()
+	create_race_button.tooltip_text = race_hint.text
 	power_label.text = "⚡ Available power: %d points" % power
 	target_label.text = "%d cells selected" % selected if selected > 1 else ("Target: cell #%d" % world_grid.selected_indices[0] if selected == 1 else "Select a target on the atlas")
 	clear_button.disabled = selected == 0
@@ -137,5 +175,5 @@ func invoke_terrain(terrain: String) -> void:
 	if world_grid.invoke_divine_power(terrain, RulesEngine.get_power_cost("shape_land", GameManager.current_age)):
 		power_invoked.emit(ACTIONS[terrain][1] + " invoked.")
 	else:
-		power_invoked.emit("Choose a target and make sure you have enough power on your turn.")
+		power_invoked.emit(world_grid.last_power_error)
 	refresh_state()
