@@ -67,22 +67,7 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 func _build_theme() -> void:
-	theme = Theme.new()
-	theme.default_font_size = 17
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var style = StyleBoxFlat.new()
-		style.bg_color = Color("151f30") if state != "hover" else Color("23334a")
-		style.border_color = GOLD if state in ["hover", "focus"] else Color("39404e")
-		if state == "disabled": style.bg_color = Color("101725")
-		style.set_border_width_all(2 if state == "focus" else 1)
-		style.set_corner_radius_all(6)
-		style.content_margin_left = 22
-		style.content_margin_right = 22
-		style.content_margin_top = 14
-		style.content_margin_bottom = 14
-		theme.set_stylebox(state, "Button", style)
-	theme.set_color("font_color", "Button", Color("eee2ca"))
-	theme.set_color("font_disabled_color", "Button", Color("6d778a"))
+	theme = preload("res://scripts/ui/game_theme.gd").create_theme(17)
 
 func _label(parent: Node, text: String, font_size: int, color: Color) -> Label:
 	var label = Label.new()

@@ -8,17 +8,17 @@ const COLS: int = 48
 const TOTAL_BLOCKS: int = 1152
 
 const TERRAIN_TYPES = {
-	"deep_ocean": { "color": Color(0.05, 0.12, 0.20), "name": "Deep Ocean", "is_water": true },
-	"ocean": { "color": Color(0.22, 0.74, 0.97), "name": "Ocean / Shallows", "is_water": true },
-	"shallow_water": { "color": Color(0.22, 0.74, 0.97), "name": "Lake / Shallows", "is_water": true },
-	"plains": { "color": Color(0.29, 0.49, 0.16), "name": "Plains", "is_water": false },
-	"forest": { "color": Color(0.14, 0.36, 0.15), "name": "Forest", "is_water": false },
-	"hills": { "color": Color(0.76, 0.38, 0.10), "name": "Hills", "is_water": false },
-	"mountains": { "color": Color(0.42, 0.45, 0.50), "name": "Mountain", "is_water": false },
-	"swamp": { "color": Color(0.18, 0.34, 0.26), "name": "Swamp", "is_water": false },
-	"desert": { "color": Color(0.92, 0.70, 0.26), "name": "Desert", "is_water": false },
-	"volcanic": { "color": Color(0.50, 0.11, 0.11), "name": "Volcanic", "is_water": false },
-	"tundra": { "color": Color(0.80, 0.84, 0.88), "name": "Frozen Tundra", "is_water": false }
+	"deep_ocean": { "color": Color("102a40"), "name": "Deep Ocean", "is_water": true },
+	"ocean": { "color": Color("3293ae"), "name": "Ocean / Shallows", "is_water": true },
+	"shallow_water": { "color": Color("65b8c2"), "name": "Lake / Shallows", "is_water": true },
+	"plains": { "color": Color("719456"), "name": "Plains", "is_water": false },
+	"forest": { "color": Color("335e4c"), "name": "Forest", "is_water": false },
+	"hills": { "color": Color("a47b4d"), "name": "Hills", "is_water": false },
+	"mountains": { "color": Color("7e8794"), "name": "Mountain", "is_water": false },
+	"swamp": { "color": Color("4e6e60"), "name": "Swamp", "is_water": false },
+	"desert": { "color": Color("c4a56c"), "name": "Desert", "is_water": false },
+	"volcanic": { "color": Color("8e4843"), "name": "Volcanic", "is_water": false },
+	"tundra": { "color": Color("b4c4ce"), "name": "Frozen Tundra", "is_water": false }
 }
 
 var cells: Array[Dictionary] = []
@@ -27,6 +27,7 @@ var hovered_index: int = -1
 var is_mouse_down: bool = false
 var ripple_scope: String = "cascade"
 var show_resources: bool = true
+var atlas_canvas: Control
 
 var atlas_origin: Vector2 = Vector2(24, 80)
 var atlas_size: Vector2 = Vector2(880, 440)
@@ -146,72 +147,55 @@ func generate_equirectangular_atlas() -> void:
 			})
 			idx += 1
 
+func set_atlas_area(area: Rect2) -> void:
+	var width = minf(area.size.x, area.size.y * 2.0)
+	atlas_size = Vector2(width, width * 0.5)
+	atlas_origin = area.position + (area.size - atlas_size) * 0.5
+	block_w = atlas_size.x / COLS
+	block_h = atlas_size.y / ROWS
+	queue_redraw()
+
+func clear_selection() -> void:
+	selected_indices.clear()
+	emit_selection_signal()
+	queue_redraw()
+
 func _draw() -> void:
-	var card_rect = Rect2(atlas_origin.x - 8, atlas_origin.y - 28, atlas_size.x + 16, atlas_size.y + 110)
-	draw_rect(card_rect, Color(0.04, 0.06, 0.10), true)
-	draw_rect(card_rect, Color(0.40, 0.25, 0.12, 0.5), false, 1.5)
+	if is_instance_valid(atlas_canvas): atlas_canvas.queue_redraw()
 
-	var font = ThemeDB.fallback_font
-	if font:
-		draw_string(font, Vector2(atlas_origin.x, atlas_origin.y - 12), "CARTOGRAPHER'S TABLE: 2D WORLD ATLAS", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.98, 0.82, 0.35))
-		draw_string(font, Vector2(atlas_origin.x + 320, atlas_origin.y - 12), "Equirectangular (24x48 - 1152 Blocks)", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.6, 0.65, 0.75))
-
+func draw_atlas(canvas: Control) -> void:
+	if atlas_size.x <= 0: return
 	for cell in cells:
-		var r = cell["row"]
-		var c = cell["col"]
-		var x = atlas_origin.x + float(c) * block_w
-		var y = atlas_origin.y + float(r) * block_h
-		var block_rect = Rect2(x, y, block_w, block_h)
-
-		var terrain_type = cell["terrain"]
-		var color = TERRAIN_TYPES.get(terrain_type, TERRAIN_TYPES["ocean"])["color"]
-
-		draw_rect(block_rect, color, true)
-		draw_rect(block_rect, Color(0.02, 0.05, 0.09, 0.5), false, 1.0)
-
+		var position = atlas_origin - canvas.get_global_rect().position + Vector2(float(cell["col"]) * block_w, float(cell["row"]) * block_h)
+		var rect = Rect2(position, Vector2(block_w, block_h))
+		var terrain: String = cell["terrain"]
+		canvas.draw_rect(rect, TERRAIN_TYPES[terrain]["color"])
+		canvas.draw_rect(rect, Color(0.015, 0.04, 0.08, 0.45), false, 0.65)
+		var center = rect.get_center()
+		var radius = clampf(block_w * 0.18, 1.0, 4.0)
 		if show_resources and cell["resource_type"] != "":
-			var center = Vector2(x + block_w * 0.5, y + block_h * 0.5)
 			match cell["resource_type"]:
 				"mithril":
-					var pts = PackedVector2Array([center + Vector2(0, -4), center + Vector2(4, 0), center + Vector2(0, 4), center + Vector2(-4, 0)])
-					draw_colored_polygon(pts, Color(0.22, 0.74, 0.97))
-				"ore_gold":
-					draw_rect(Rect2(center - Vector2(3, 3), Vector2(6, 6)), Color(0.98, 0.75, 0.14), true)
-				"mana_springs":
-					draw_circle(center, 3.5, Color(0.75, 0.52, 0.98))
-				"river_delta":
-					draw_circle(center, 3.0, Color(0.29, 0.87, 0.50))
-
+					canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(0, -radius), center + Vector2(radius, 0), center + Vector2(0, radius), center + Vector2(-radius, 0)]), Color("80d1ec"))
+				"ore_gold": canvas.draw_rect(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2), Color("edca69"))
+				"mana_springs": canvas.draw_circle(center, radius, Color("bf9fe7"))
+				"river_delta": canvas.draw_circle(center, radius, Color("83d5a4"))
 		if cell["city_id"] != "":
-			var center = Vector2(x + block_w * 0.5, y + block_h * 0.5)
-			draw_rect(Rect2(center - Vector2(4, 4), Vector2(8, 8)), Color(1.0, 0.9, 0.2), true)
-
-		if cell["index"] == hovered_index and not selected_indices.has(cell["index"]):
-			draw_rect(block_rect, Color(1.0, 1.0, 1.0, 0.6), false, 1.5)
-
+			canvas.draw_rect(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2), Color("fff1b7"), false, 1.5)
 		if selected_indices.has(cell["index"]):
-			draw_rect(block_rect, Color(1.0, 0.85, 0.2), false, 2.0)
+			canvas.draw_rect(rect, Color(1, 0.83, 0.42, 0.16))
+			canvas.draw_rect(rect.grow(-0.6), Color("f1d08b"), false, 1.8)
+		elif cell["index"] == hovered_index:
+			canvas.draw_rect(rect, Color(1, 1, 1, 0.12))
+			canvas.draw_rect(rect.grow(-0.5), Color("d4e5f5"), false, 1.2)
+	canvas.draw_rect(Rect2(atlas_origin - canvas.get_global_rect().position, atlas_size), Color("6b5b3e"), false, 1.0)
 
-	var status_y = atlas_origin.y + atlas_size.y + 16
-	draw_rect(Rect2(atlas_origin.x, status_y, atlas_size.x, 26), Color(0.06, 0.09, 0.15), true)
-	draw_rect(Rect2(atlas_origin.x, status_y, atlas_size.x, 26), Color(0.18, 0.24, 0.36), false, 1.0)
+func _input(event: InputEvent) -> void:
+	# Releases over UI or outside the map still terminate a drag.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		is_mouse_down = false
 
-	if font:
-		var status_text = ""
-		if selected_indices.size() > 1:
-			status_text = "Target: " + str(selected_indices.size()) + " blocks selected. Ready for divine cascade."
-		elif not selected_indices.is_empty():
-			var s_cell = cells[selected_indices[0]]
-			status_text = "Survey: Block #" + str(s_cell["index"]) + " (R" + str(s_cell["row"]) + ", C" + str(s_cell["col"]) + ") • " + TERRAIN_TYPES[s_cell["terrain"]]["name"] + " • Elev: " + str(snappedf(s_cell["elevation"], 0.01))
-			if s_cell["resource_type"] != "":
-				status_text += " • Resource: " + s_cell["resource_type"].capitalize()
-		draw_string(font, Vector2(atlas_origin.x + 12, status_y + 18), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.9, 0.85, 0.7))
-
-	var leg_y = status_y + 38
-	if font:
-		draw_string(font, Vector2(atlas_origin.x, leg_y), "Lake/Shallows [Cyan]  Ocean [Navy]  Plains [Green]  Forest [DarkGreen]  Mountain [Grey]  Hills [Orange]  Desert [Gold]", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.65, 0.7, 0.8))
-
-func _unhandled_input(event: InputEvent) -> void:
+func handle_atlas_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var mouse_pos = event.position
 		var idx = get_cell_index_at_pos(mouse_pos)
@@ -253,6 +237,7 @@ func get_cell_index_at_pos(pos: Vector2) -> int:
 
 func emit_selection_signal() -> void:
 	if selected_indices.is_empty():
+		EventBus.cell_selected.emit(-1, {})
 		return
 	var first_cell = cells[selected_indices[0]]
 	if EventBus:
@@ -265,7 +250,7 @@ func compute_distance(c1: Dictionary, c2: Dictionary) -> float:
 	return sqrt(dx * dx + dy * dy)
 
 func invoke_divine_power(target_terrain: String, _cost: int) -> bool:
-	if selected_indices.is_empty():
+	if selected_indices.is_empty() or (not TERRAIN_TYPES.has(target_terrain) and target_terrain != "sink_ocean"):
 		return false
 	if not GameManager.spend_power("player_deity", "shape_land"):
 		return false

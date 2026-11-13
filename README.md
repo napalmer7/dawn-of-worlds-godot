@@ -215,7 +215,15 @@ res://
 
 Saves live in Godot's `user://saves/` folder as versioned JSON records, one per world, with a previous-file backup. On Windows, the default location is `%APPDATA%/Godot/app_userdata/Dawn of Worlds: Genesis of Deities/saves/`. These are Godot saves; importing the TypeScript version's saves is not supported yet.
 
-### Session Regression Checks
+### Gameplay Interface
+
+The gameplay screen uses the same dark/gold theme as the start and load menus. The atlas and powers dock have separate layout areas. **Hide Powers** expands the atlas area; **Show Powers** restores the dock. Compact windows scroll to keep lower controls reachable.
+
+The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate, race/city/miracle tools and the 3D globe are marked unavailable.
+
+**Pantheon**, **Chronicle**, and **Guide** open themed informational dialogs using the current game data.
+
+### Regression Checks
 
 From the project folder on Windows:
 
@@ -223,7 +231,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Checks cover round-1 startup, empty menus, independent worlds, state restoration, last-played Continue, corrupt/incompatible saves, failed writes, and keyboard scrolling.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its two suites cover round-1 startup, independent saves, restoration, damaged files and failed writes, plus responsive layout, real pointer input, scroll clipping, costs, affordability, selection, dialogs and keyboard focus.
 
 ---
 

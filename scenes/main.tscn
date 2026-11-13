@@ -30,8 +30,4 @@ script = ExtResource("5_ai")
 [node name="Chronicler" type="Node" parent="."]
 script = ExtResource("6_chron")
 
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(640, 360)
-zoom = Vector2(1, 1)
-
 [node name="HUD" parent="." instance=ExtResource("7_hud")]

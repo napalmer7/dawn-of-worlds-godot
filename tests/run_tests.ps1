@@ -9,13 +9,15 @@ try {
     New-Item -ItemType Directory -Force -Path $testDataPath | Out-Null
     $env:APPDATA = $testDataPath
     $env:DAWN_TEST_RUN = '1'
-    $logPath = Join-Path $testDataPath 'sessions.log'
-    $output = & $GodotExecutable --headless --path $projectPath --log-file $logPath --script res://tests/test_sessions.gd 2>&1 | Out-String
-    $result = $LASTEXITCODE
-    Write-Output $output
-    # Godot can report script errors and still exit zero; require completion too.
-    if ($result -ne 0 -or $output -match '(?m)^(SCRIPT ERROR:|ERROR:)' -or $output -notmatch 'Session tests: \d+ checks, 0 failures') {
-        exit 1
+    foreach ($suite in @('test_sessions', 'test_gameplay_ui')) {
+        $logPath = Join-Path $testDataPath ($suite + '.log')
+        $output = & $GodotExecutable --headless --path $projectPath --log-file $logPath --script "res://tests/$suite.gd" 2>&1 | Out-String
+        $result = $LASTEXITCODE
+        Write-Output $output
+        # Godot can report script errors and still exit zero; require completion too.
+        if ($result -ne 0 -or $output -match '(?m)^(SCRIPT ERROR:|ERROR:)' -or $output -notmatch 'tests: \d+ checks, 0 failures') {
+            exit 1
+        }
     }
 } finally {
     $env:APPDATA = $originalAppData

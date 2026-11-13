@@ -1,0 +1,141 @@
+extends PanelContainer
+
+const UI = preload("res://scripts/ui/game_theme.gd")
+signal power_invoked(message: String)
+signal collapse_requested
+var world_grid: Node
+var action_buttons: Dictionary = {}
+var scope_buttons: Dictionary = {}
+var category_buttons: Dictionary = {}
+var climate_button: Button
+var target_label: Label
+var power_label: Label
+var cost_label: Label
+var scroll: ScrollContainer
+var scope_label: Label
+var clear_button: Button
+
+const ACTIONS = {
+	"volcanic": ["♨", "Volcanic Crags", "b35857"],
+	"mountains": ["▲", "Raise Mountains", "b8b6ac"],
+	"hills": ["△", "Rolling Hills", "c89557"],
+	"swamp": ["♧", "Swamps & Mires", "85ae74"],
+	"forest": ["♠", "Seed Forests", "61ac90"],
+	"plains": ["☀", "Fertile Plains", "d8b761"],
+	"desert": ["◇", "Arid Desert", "d7ac72"],
+	"tundra": ["❄", "Frozen Tundra", "9bc6db"],
+	"shallow_water": ["≈", "Create Lake", "7fb8d2"],
+	"sink_ocean": ["≋", "Sink Ocean", "6a9ac5"]
+}
+
+func _ready() -> void:
+	custom_minimum_size.x = 350
+	var layout = VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
+	add_child(layout)
+	var header = HBoxContainer.new()
+	layout.add_child(header)
+	UI.label(header, "✦  Divine Powers", 18, UI.GOLD)
+	UI.spacer(header)
+	UI.button(header, "›", func(): collapse_requested.emit()).tooltip_text = "Hide powers and expand the atlas"
+	power_label = UI.label(layout, "", 14, UI.GOLD)
+	var targets = HBoxContainer.new()
+	layout.add_child(targets)
+	target_label = UI.wrapped_label(targets, "Select a target on the atlas")
+	clear_button = UI.button(targets, "Clear", func(): world_grid.clear_selection())
+	var categories = HBoxContainer.new()
+	categories.add_theme_constant_override("separation", 4)
+	layout.add_child(categories)
+	for category in ["Land & Sky", "Races", "Cities", "Miracles"]:
+		var button = UI.button(categories, category)
+		button.add_theme_font_size_override("font_size", 12)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.toggle_mode = true
+		button.button_pressed = category == "Land & Sky"
+		button.disabled = category != "Land & Sky"
+		button.tooltip_text = "Terrain shaping" if category == "Land & Sky" else "Coming with the civilization and divine systems milestones."
+		category_buttons[category] = button
+	category_buttons["Land & Sky"].pressed.connect(func(): category_buttons["Land & Sky"].set_pressed_no_signal(true))
+	scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	layout.add_child(scroll)
+	var body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	scroll.add_child(body)
+	var subtabs = HBoxContainer.new()
+	body.add_child(subtabs)
+	var geology = UI.button(subtabs, "Geologic terrain")
+	geology.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	geology.toggle_mode = true
+	geology.button_pressed = true
+	geology.pressed.connect(func(): geology.set_pressed_no_signal(true))
+	climate_button = UI.button(subtabs, "Climate")
+	climate_button.disabled = true
+	climate_button.tooltip_text = "Climate simulation is not yet available in the Godot version."
+	cost_label = UI.wrapped_label(body, "", 12, UI.GOLD)
+	var scope_card = PanelContainer.new()
+	scope_card.add_theme_stylebox_override("panel", UI.box(Color("0c1425"), Color("2a354a")))
+	body.add_child(scope_card)
+	var scope_body = VBoxContainer.new()
+	scope_card.add_child(scope_body)
+	scope_label = UI.label(scope_body, "RIPPLE SCOPE", 12, UI.MUTED)
+	var scopes = HBoxContainer.new()
+	scopes.add_theme_constant_override("separation", 6)
+	scope_body.add_child(scopes)
+	for scope in ["cascade", "regional", "pinpoint"]:
+		var descriptions = {"cascade": "Cascade\n4 rings", "regional": "Regional\n2 rings", "pinpoint": "Pinpoint\n1 cell"}
+		var button = UI.button(scopes, descriptions[scope], set_scope.bind(scope))
+		button.add_theme_font_size_override("font_size", 12)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.toggle_mode = true
+		button.tooltip_text = "Changes the area of effect. Power cost is the same for all scopes in the current rules."
+		scope_buttons[scope] = button
+	var grid = GridContainer.new()
+	grid.columns = 2
+	body.add_child(grid)
+	for terrain in ACTIONS:
+		var button = UI.button(grid, "", invoke_terrain.bind(terrain))
+		button.custom_minimum_size.y = 56
+		button.add_theme_font_size_override("font_size", 13)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_color_override("font_color", Color(ACTIONS[terrain][2]))
+		action_buttons[terrain] = button
+	UI.wrapped_label(body, "Lake creates shallow basins. Sink Ocean opens a deep trench. Climate and civilization tools will follow in later milestones.", 12)
+	UI.wrapped_label(layout, "Thrift: end with 5 points or fewer to earn +1 next round (up to +3). Unspent power carries over.", 12)
+	refresh_state()
+
+func set_scope(scope: String) -> void:
+	world_grid.ripple_scope = scope
+	refresh_state()
+
+func refresh_state() -> void:
+	if not is_node_ready(): return
+	var player = GameManager.get_deity_by_id("player_deity")
+	var power = player.get("power", 0)
+	var cost = RulesEngine.get_power_cost("shape_land", GameManager.current_age)
+	var can_act = GameManager.is_deity_turn("player_deity")
+	var selected = world_grid.selected_indices.size()
+	power_label.text = "⚡ Available power: %d points" % power
+	target_label.text = "%d cells selected" % selected if selected > 1 else ("Target: cell #%d" % world_grid.selected_indices[0] if selected == 1 else "Select a target on the atlas")
+	clear_button.disabled = selected == 0
+	cost_label.text = "SHAPE LAND · %d POWER PER INVOCATION" % cost
+	scope_label.text = "RIPPLE SCOPE  /  " + world_grid.ripple_scope.to_upper()
+	for scope in scope_buttons: scope_buttons[scope].set_pressed_no_signal(world_grid.ripple_scope == scope)
+	for terrain in action_buttons:
+		var button: Button = action_buttons[terrain]
+		button.text = "%s  %s\n%d Power" % [ACTIONS[terrain][0], ACTIONS[terrain][1], cost]
+		button.disabled = not can_act or selected == 0 or power < cost
+		if not can_act: button.tooltip_text = "Wait for your turn."
+		elif selected == 0: button.tooltip_text = "Select at least one cell on the atlas. Cost: %d power." % cost
+		elif power < cost: button.tooltip_text = "Requires %d power; you have %d." % [cost, power]
+		else: button.tooltip_text = "Invoke %s on your selection for %d power." % [ACTIONS[terrain][1], cost]
+
+func invoke_terrain(terrain: String) -> void:
+	if world_grid.invoke_divine_power(terrain, RulesEngine.get_power_cost("shape_land", GameManager.current_age)):
+		power_invoked.emit(ACTIONS[terrain][1] + " invoked.")
+	else:
+		power_invoked.emit("Choose a target and make sure you have enough power on your turn.")
+	refresh_state()
