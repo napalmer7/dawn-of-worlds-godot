@@ -276,7 +276,7 @@ func _show_chronicle() -> void:
 	_open_dialog("The Great Chronicle", content)
 
 func _show_guide() -> void:
-	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nNPC world actions, research controls, climate and 3D tools will follow in later milestones.")
+	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Player research controls, climate and 3D tools will follow in later milestones.")
 
 func _open_race_form() -> void:
 	if world_grid.selected_indices.size() != 1:
@@ -317,6 +317,9 @@ func _show_civilizations() -> void:
 				if cell.get("civ_id", "") == civ["id"]: territory += 1
 			content += "%s\n%s · Founded by %s\nCapital: %s · Cell #%d · Population %d\nAlignment: %+d\n%s skin · %s · %s · %s\nLifespan: %d years · Demonym: %s\nTraits: %s\nHeraldry: %s\n\n" % [civ["name"], race["name"], founder.get("name", "Unknown"), city["name"], city["cell_index"], city["population"], civ["alignment"], race["carapace_or_skin"], race["stature"], race["limbs"], race["metabolism"], race["lifespan_years"], race["demonym"], ", ".join(race["traits"]), civ["heraldry"]["blazon"]]
 			content += "Realm population: %d · Territory: %d cells · Settlements: %d\n" % [population, territory, settlements.size()]
+			var branches: Array[String] = []
+			for category in civ["tech_tiers"]: branches.append("%s %d/5" % [category.capitalize(), civ["tech_tiers"][category]])
+			content += "Research: " + " · ".join(branches) + "\n"
 			for settlement in settlements:
 				content += "%s%s · Cell #%d · %d people · +%d growth last round\n" % ["Capital: " if settlement["id"] == civ["capital_city_id"] else "Town: ", settlement["name"], settlement["cell_index"], settlement["population"], settlement.get("last_growth", 0)]
 			content += "\n"

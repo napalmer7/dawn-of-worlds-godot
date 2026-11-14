@@ -27,6 +27,7 @@ func run_tests() -> void:
 	if failures:
 		quit(1)
 		return
+	current_scene.get_node("NpcDeityAI").set_script(load("res://tests/helpers/passive_deity_ai.gd"))
 	await scenarios()
 	check(completed, "all growth scenarios completed")
 	print("Geopolitics tests: ", checks, " checks, ", failures, " failures")
@@ -73,6 +74,7 @@ func scenarios() -> void:
 	var save_id = session.current_save_id
 	check(session.load_game(save_id), "grown realm reloads")
 	await settle()
+	current_scene.get_node("NpcDeityAI").set_script(load("res://tests/helpers/passive_deity_ai.gd"))
 	registry = current_scene.get_node("CivilizationRegistry")
 	grid = current_scene.get_node("WorldGrid")
 	geo = current_scene.get_node("Geopolitics")
@@ -102,6 +104,7 @@ func scenarios() -> void:
 	await settle()
 	check(session.continue_game(), "Continue opens expanded realm")
 	await settle()
+	current_scene.get_node("NpcDeityAI").set_script(load("res://tests/helpers/passive_deity_ai.gd"))
 	registry = current_scene.get_node("CivilizationRegistry")
 	grid = current_scene.get_node("WorldGrid")
 	check(registry.capture_entities() == expanded, "Continue restores towns and growth without ticking")
@@ -127,6 +130,7 @@ func scenarios() -> void:
 	for cell in old_save["world"]["cells"]: cell.erase("fertility")
 	check(saves.save_world_state(old_save) and session.load_game("legacy_population"), "older version-2 populated save without simulation fields remains loadable")
 	await settle()
+	current_scene.get_node("NpcDeityAI").set_script(load("res://tests/helpers/passive_deity_ai.gd"))
 	registry = current_scene.get_node("CivilizationRegistry")
 	check(registry.cities[0]["population"] == 437 and registry.cities[1]["population"] == 198 and registry.last_simulated_round == 0, "old save is not retrospectively simulated on load")
 	manager.end_turn("player_deity")
@@ -138,6 +142,7 @@ func scenarios() -> void:
 func fixture(land: Array) -> Dictionary:
 	root.get_node("SessionController").new_game()
 	await settle()
+	current_scene.get_node("NpcDeityAI").set_script(load("res://tests/helpers/passive_deity_ai.gd"))
 	var manager = root.get_node("GameManager")
 	manager.current_age = 2
 	manager.current_round = 6

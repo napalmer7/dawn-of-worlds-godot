@@ -265,24 +265,44 @@ func compute_distance(c1: Dictionary, c2: Dictionary) -> float:
 	return sqrt(dx * dx + dy * dy)
 
 func invoke_divine_power(target_terrain: String, _cost: int) -> bool:
+	return shape_land("player_deity", selected_indices, target_terrain, ripple_scope)
+
+func shape_land(deity_id: String, targets: Array[int], target_terrain: String, scope: String) -> bool:
 	last_power_error = "Select a valid target and terrain."
-	if selected_indices.is_empty() or (not TERRAIN_TYPES.has(target_terrain) and target_terrain != "sink_ocean"):
+	if not scope in ["pinpoint", "regional", "cascade"]: return false
+	var seen: Dictionary = {}
+	for index in targets:
+		if index < 0 or index >= cells.size() or seen.has(index): return false
+		seen[index] = true
+	if targets.is_empty() or (not TERRAIN_TYPES.has(target_terrain) and target_terrain != "sink_ocean"):
 		return false
+	var actor = GameManager.get_deity_by_id(deity_id)
+	if actor.is_empty() or not GameManager.is_deity_turn(deity_id):
+		last_power_error = "Wait for the acting deity's turn."
+		return false
+	if not actor["is_player"]:
+		var reach = 0.0 if scope == "pinpoint" else (2.2 if scope == "regional" else 4.2)
+		for cell in cells:
+			if cell["city_id"].is_empty() and cell.get("civ_id", "").is_empty(): continue
+			for index in targets:
+				if compute_distance(cell, cells[index]) <= reach:
+					last_power_error = "NPC shaping must leave claimed land unchanged."
+					return false
 	if target_terrain in ["sink_ocean", "shallow_water", "ocean", "deep_ocean"]:
 		var water_radius = 2.8 if target_terrain == "sink_ocean" else (1.5 if target_terrain == "shallow_water" else 2.6)
-		var radius = 0.0 if ripple_scope == "pinpoint" else minf(2.2 if ripple_scope == "regional" else 4.2, water_radius)
+		var radius = 0.0 if scope == "pinpoint" else minf(2.2 if scope == "regional" else 4.2, water_radius)
 		for cell in cells:
 			if cell["city_id"].is_empty(): continue
-			for index in selected_indices:
+			for index in targets:
 				if compute_distance(cell, cells[index]) <= radius:
 					last_power_error = "A settlement would be submerged. City destruction and relocation are not available yet."
 					return false
 	last_power_error = "Wait for your turn and make sure you have enough power."
-	if not GameManager.spend_power("player_deity", "shape_land"):
+	if not GameManager.spend_power(deity_id, "shape_land"):
 		return false
 	last_power_error = ""
 
-	for idx in selected_indices:
+	for idx in targets:
 		var center = cells[idx]
 		if target_terrain == "sink_ocean":
 			center["elevation"] = -0.85
@@ -294,13 +314,13 @@ func invoke_divine_power(target_terrain: String, _cost: int) -> bool:
 			apply_terrain_to_cell(center, target_terrain)
 		EventBus.cell_terrain_shaped.emit(center["index"], center["terrain"], center["elevation"])
 
-	if ripple_scope != "pinpoint":
-		var max_radius = 2.2 if ripple_scope == "regional" else 4.2
+	if scope != "pinpoint":
+		var max_radius = 2.2 if scope == "regional" else 4.2
 		for cell in cells:
-			if selected_indices.has(cell["index"]):
+			if targets.has(cell["index"]):
 				continue
 			var min_dist = 999.0
-			for idx in selected_indices:
+			for idx in targets:
 				var center = cells[idx]
 				var d = compute_distance(center, cell)
 				if d < min_dist:

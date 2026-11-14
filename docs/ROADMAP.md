@@ -58,10 +58,10 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Create a sentient race, its civilization, and a cradle city from the interface. Implemented on `codex/civilization-foundation`: Age 2/3 costs 6/8, configurable profile and names, population 500, heraldry, map marker, survey, inspector and history entry.
 - [x] Persist entity ownership and relationships in the save schema. Version 2 validates linked entities; version-1 empty-world saves migrate on load.
 - [x] Connect population growth and settlement expansion to round completion. Implemented on `codex/population-expansion`: fertility/terrain/agriculture-based growth, connected frontier claims, population-conserving town founding, visible borders, all-settlement inspection and saved simulation metadata.
-- [ ] Make NPC actions produce visible world changes.
-- [ ] Connect technology research and its effects.
+- [x] Make NPC actions produce visible world changes. Implemented on `codex/npc-world-actions`: all six deities shape land, found owned realms and research real technologies, with protected territory and truthful history.
+- [ ] Connect player technology research controls and remaining effects. Shared research validation, NPC research, inspector tiers and agriculture growth effects are implemented.
 
-Current validation: 191 automated checks pass across sessions, interface, civilization and geopolitics suites. The next implementation step is meaningful NPC world actions, followed by research controls. City submergence remains blocked until destruction/relocation rules can keep entity records consistent; water shaping releases uninhabited claims.
+Current validation: 283 automated checks pass across sessions, interface, civilization, geopolitics and NPC suites. The next implementation step is player research controls and remaining technology effects. City submergence remains blocked until destruction/relocation rules can keep entity records consistent; water shaping releases uninhabited claims.
 
 ## Deferred: interface polish and possible redesign
 

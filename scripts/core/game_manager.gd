@@ -17,11 +17,13 @@ var deities: Array[Dictionary] = []
 var turn_order: Array[String] = []
 var active_deity_index: int = 0
 var is_game_active: bool = false
+var ending_turn: bool = false
 
 func _ready() -> void:
 	initialize_default_pantheon()
 
 func reset_game() -> void:
+	ending_turn = false
 	current_age = 1
 	current_round = 1
 	age_round = 1
@@ -36,7 +38,7 @@ func reset_game() -> void:
 	start_round()
 
 func is_deity_turn(deity_id: String) -> bool:
-	return is_game_active and active_deity_index >= 0 and active_deity_index < turn_order.size() and turn_order[active_deity_index] == deity_id
+	return is_game_active and not ending_turn and active_deity_index >= 0 and active_deity_index < turn_order.size() and turn_order[active_deity_index] == deity_id
 
 func initialize_default_pantheon() -> void:
 	deities = [
@@ -160,11 +162,14 @@ func start_next_turn() -> void:
 func end_turn(deity_id: String) -> void:
 	if not is_deity_turn(deity_id):
 		return
+	# Signal callbacks cannot act as the outgoing deity during the handoff.
+	ending_turn = true
 	var deity = get_deity_by_id(deity_id)
 	if deity:
 		deity["thrift"] = RulesEngine.calculate_new_thrift(deity["power"], deity["thrift"])
 	EventBus.deity_turn_ended.emit(deity_id)
 	active_deity_index += 1
+	ending_turn = false
 	start_next_turn()
 
 func conclude_round() -> void:

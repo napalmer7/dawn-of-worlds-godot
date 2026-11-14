@@ -108,7 +108,7 @@ func found_race(profile: Dictionary, cell_index: int, deity_id: String = "player
 	grid.cells[cell_index].merge({"city_id": city_id, "city_name": city_name, "civ_id": civ_id, "population": 500}, true)
 	EventBus.race_created.emit(race_data)
 	EventBus.city_founded.emit(city)
-	EventBus.chronicle_entry_logged.emit({"text": "%s awakened the %s and founded %s, capital of %s, in year %d." % [GameManager.get_deity_by_id(deity_id)["name"], race_name, city_name, civ_name, GameManager.current_year], "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "category": "civilization"})
+	EventBus.chronicle_entry_logged.emit({"text": "%s awakened the %s and founded %s, capital of %s, in year %d." % [GameManager.get_deity_by_id(deity_id)["name"], race_name, city_name, civ_name, GameManager.current_year], "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "category": "civilization", "deity_id": deity_id, "action": "create_race", "cost": RulesEngine.get_power_cost("create_race", GameManager.current_age)})
 	entities_changed.emit()
 	grid.queue_redraw()
 	return civ
