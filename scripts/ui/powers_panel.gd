@@ -4,6 +4,7 @@ const UI = preload("res://scripts/ui/game_theme.gd")
 signal power_invoked(message: String)
 signal collapse_requested
 signal create_race_requested
+signal research_requested
 var world_grid: Node
 var action_buttons: Dictionary = {}
 var scope_buttons: Dictionary = {}
@@ -19,6 +20,7 @@ var land_body: VBoxContainer
 var race_body: VBoxContainer
 var create_race_button: Button
 var race_hint: Label
+var research_button: Button
 var current_category = "Land & Sky"
 
 const ACTIONS = {
@@ -123,6 +125,8 @@ func _ready() -> void:
 	create_race_button = UI.button(race_body, "", func(): create_race_requested.emit())
 	create_race_button.theme_type_variation = "PrimaryButton"
 	race_hint = UI.wrapped_label(race_body, "")
+	research_button = UI.button(race_body, "Research Civilizations", func(): research_requested.emit())
+	research_button.tooltip_text = "Advance your realms' technologies. No map selection is needed."
 	UI.wrapped_label(race_body, "Race evolution, curses and settlement commands will follow in later milestones.", 12)
 	UI.wrapped_label(layout, "Thrift: end with 5 points or fewer to earn +1 next round (up to +3). Unspent power carries over.", 12)
 	refresh_state()

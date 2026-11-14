@@ -230,7 +230,7 @@ The atlas supports click/drag and Shift-click selection, a resource toggle, a te
 3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
 4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
 
-Founding records survive Save, Load and Continue. Water shaping cannot submerge settlements until destruction/relocation mechanics are available. Other deities now found their own realms; player research controls remain the next gameplay step.
+Founding records survive Save, Load and Continue. Water shaping cannot submerge settlements until destruction/relocation mechanics are available. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
 
 ### Growth and Frontier Settlements
 
@@ -246,6 +246,16 @@ Each NPC takes one real action per turn: shaping unclaimed land in Age 1, foundi
 
 Research advances one tier, up to tier 5, costing 6 power in Age 2 or 4 in Age 3. Agriculture improves population growth immediately. **Civilizations** shows every realm's research tiers; **Chronicle** records actual actions and costs. When no legal affordable action exists, a deity conserves its power. Saving and resuming preserve these results without replaying turns.
 
+### Player Research
+
+Open **Research** in the top navigation, or **Races → Research Civilizations** in the powers dock. Choose one of your realms and a branch, then research its next tier. Browse freely; only a successful purchase spends power. Each advancement costs 6 power in Age 2 or 4 in Age 3, up to tier 5. Tier skipping is unavailable in this Godot version.
+
+The screen shows learned, next and locked tiers, benefits, affordability and turn restrictions. Purchases keep your realm/branch selected and bring the next upgrade into view. Compact windows scroll the technology cards while keeping Close accessible.
+
+Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
+
+Martial, arcane and naval capabilities can be researched now. Their combat, mana and travel uses will connect as those systems become playable; the screen labels them accordingly.
+
 ### Regression Checks
 
 From the project folder on Windows:
@@ -254,7 +264,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its five suites cover saved sessions, interface/input, founding/persistence, demographics/expansion and NPC world actions. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its six suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions and player research. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

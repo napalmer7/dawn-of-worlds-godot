@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/tech_tree_modal.gd" id="1_tech_ui"]
 
-[node name="TechTreeModal" type="Window"]
-title = "Imperial Technology Matrix (5 Tiers)"
+[node name="TechTreeModal" type="PopupPanel"]
+title = "Civilization Research"
 size = Vector2i(800, 500)
 visible = false
 script = ExtResource("1_tech_ui")

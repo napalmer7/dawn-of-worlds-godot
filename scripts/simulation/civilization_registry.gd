@@ -28,6 +28,7 @@ func restore_entities(data: Dictionary) -> void:
 		civ["alignment"] = int(civ["alignment"])
 		for branch in BRANCHES: civ["tech_tiers"][branch] = int(civ["tech_tiers"][branch])
 	for city in cities:
+		city["wealth"] = int(city.get("wealth", 0))
 		for key in ["cell_index", "population", "wall_defense", "founded_year"]: city[key] = int(city[key])
 		if city.has("last_growth"): city["last_growth"] = int(city["last_growth"])
 	entities_changed.emit()
@@ -96,7 +97,7 @@ func found_race(profile: Dictionary, cell_index: int, deity_id: String = "player
 	var civ_id = "civ_" + suffix
 	var city_id = "city_" + suffix
 	var civ = {"id": civ_id, "name": civ_name, "race_id": model.id, "creator_deity_id": deity_id, "capital_city_id": city_id, "alignment": model.base_alignment, "color": GameManager.get_deity_by_id(deity_id)["color"].to_html(), "heraldry": Heraldry.generate_arms_for_civ(civ_name), "tech_tiers": {"martial": 1, "agriculture": 1, "philosophy": 1, "arcane": 1, "naval": 1}}
-	var city = {"id": city_id, "name": city_name, "civ_id": civ_id, "cell_index": cell_index, "population": 500, "wall_defense": 0, "is_ruined": false, "founded_year": GameManager.current_year}
+	var city = {"id": city_id, "name": city_name, "civ_id": civ_id, "cell_index": cell_index, "population": 500, "wall_defense": 0, "is_ruined": false, "founded_year": GameManager.current_year, "wealth": 0}
 	# All validation and construction precede spending. Nothing below can reject.
 	if not GameManager.spend_power(deity_id, "create_race"):
 		last_error = "The turn or available power changed. Please try again."
@@ -154,6 +155,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not city.get("civ_id") in civ_ids or not integer_between(city.get("cell_index"), 0, cells.size() - 1) or not integer_between(city.get("population"), 0, 2147483647): return false
 		if not city.get("is_ruined") is bool or not integer_between(city.get("wall_defense"), 0, 100) or not integer_between(city.get("founded_year"), 0, 2147483647): return false
 		if not integer_between(city.get("last_growth", 0), 0, 2147483647): return false
+		if not integer_between(city.get("wealth", 0), 0, 2147483647): return false
 		var cell: Dictionary = cells[int(city["cell_index"])]
 		if cell["city_id"] != city["id"] or cell.get("civ_id") != city["civ_id"] or cell["city_name"] != city["name"] or cell["population"] != city["population"]: return false
 		if cell["terrain"] in ["deep_ocean", "ocean", "shallow_water"] or cell["elevation"] <= 0: return false

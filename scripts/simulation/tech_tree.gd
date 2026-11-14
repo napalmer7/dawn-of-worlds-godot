@@ -4,29 +4,35 @@ extends Node
 var last_error = ""
 var researching = false
 
-func research(civ_id: String, category: String, deity_id: String) -> bool:
-	if researching:
-		last_error = "Research is already in progress."
-		return false
-	last_error = "Research requires your turn in Age 2 or later."
-	if not GameManager.is_deity_turn(deity_id) or GameManager.current_age < 2: return false
+func research_error(civ_id: String, category: String, deity_id: String) -> String:
+	if researching: return "Research is already in progress."
+	if GameManager.current_age < 2: return "Research unlocks in Age 2."
+	if not GameManager.is_deity_turn(deity_id): return "Wait for your turn to research."
 	var registry = get_parent().get_node("CivilizationRegistry")
 	var civilization: Dictionary = {}
 	for civ in registry.civilizations:
 		if civ["id"] == civ_id: civilization = civ
-	last_error = "Choose a valid research branch in a realm you founded."
-	if civilization.is_empty() or civilization["creator_deity_id"] != deity_id or not CATEGORIES.has(category): return false
+	if civilization.is_empty() or civilization["creator_deity_id"] != deity_id or not CATEGORIES.has(category): return "Choose a valid research branch in a realm you founded."
 	var active_city = false
 	for city in registry.cities:
 		if city["civ_id"] == civ_id and not city["is_ruined"] and city["population"] > 0: active_city = true
-	last_error = "This realm has no active inhabited city."
-	if not active_city: return false
+	if not active_city: return "This realm has no active inhabited city."
+	if int(civilization["tech_tiers"][category]) >= 5: return "This branch is already at tier 5."
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	if GameManager.get_deity_by_id(deity_id)["power"] < cost: return "Research requires %d power." % cost
+	return ""
+
+func research(civ_id: String, category: String, deity_id: String) -> bool:
+	last_error = research_error(civ_id, category, deity_id)
+	if not last_error.is_empty(): return false
+	var registry = get_parent().get_node("CivilizationRegistry")
+	var civilization: Dictionary = {}
+	for civ in registry.civilizations:
+		if civ["id"] == civ_id: civilization = civ
 	var current_tier = int(civilization["tech_tiers"][category])
-	last_error = "This branch is already at tier 5."
-	if current_tier >= 5: return false
-	last_error = "Not enough power to advance civilization."
 	researching = true
 	if not GameManager.spend_power(deity_id, "advance_civ"):
+		last_error = "The turn or available power changed. Please try again."
 		researching = false
 		return false
 	var next_tier = current_tier + 1
@@ -76,7 +82,7 @@ const CATEGORIES = {
 		"tiers": [
 			{ "tier": 1, "name": "Animist Totems & Spirit Whispers", "cost": 0, "def": 0 },
 			{ "tier": 2, "name": "Elemental Runecraft & Warding Stones", "cost": 4, "def": 1 },
-			{ "tier": 3, "name": "Leyline Tapping & Arcanist Spires", "cost": 6, "mana": 2 },
+			{ "tier": 3, "name": "Leyline Tapping & Arcanist Spires", "cost": 6, "mana": 2, "def": 1 },
 			{ "tier": 4, "name": "High Wizardry & Abjurations", "cost": 8, "atk": 2 },
 			{ "tier": 5, "name": "Divine Ascension & Astral Conduits", "cost": 10, "atk": 4, "def": 3 }
 		]
@@ -88,33 +94,28 @@ const CATEGORIES = {
 			{ "tier": 2, "name": "Lateen Caravels & Wayfinding Stars", "cost": 4, "range": 2 },
 			{ "tier": 3, "name": "Paved Imperial Highways & Outposts", "cost": 6, "range": 3 },
 			{ "tier": 4, "name": "Armored Galleons & Maritime Cannons", "cost": 8, "range": 4, "atk": 1 },
-			{ "tier": 5, "name": "Sky-Skiffs & Cloud Harbors", "cost": 10, "range": 99 }
+			{ "tier": 5, "name": "Sky-Skiffs & Cloud Harbors", "cost": 10, "range": 99, "atk": 1 }
 		]
 	}
 }
 
+func branch_effects(category: String, tier: int) -> Dictionary:
+	if not CATEGORIES.has(category) or tier < 1 or tier > 5: return {}
+	return CATEGORIES[category]["tiers"][tier - 1].duplicate(true)
+
+func get_effects(researched_tiers: Dictionary) -> Dictionary:
+	var effects = {"atk": 0, "def": 0, "growth_multiplier": 1.0, "wealth_per_city": 0, "mana": 0, "range": 1}
+	for category in CATEGORIES:
+		var tier = clampi(int(researched_tiers.get(category, 1)), 1, 5)
+		var data = branch_effects(category, tier)
+		effects["atk"] += int(data.get("atk", 0))
+		effects["def"] += int(data.get("def", 0))
+		if category == "agriculture": effects["growth_multiplier"] = float(data["pop_mod"])
+		if category == "philosophy": effects["wealth_per_city"] = int(data["wealth"])
+		if category == "arcane": effects["mana"] = int(data.get("mana", 0))
+		if category == "naval": effects["range"] = int(data["range"])
+	return effects
+
 func get_combat_tech_bonus(researched_tiers: Dictionary) -> Dictionary:
-	var martial_tier = researched_tiers.get("martial", 1)
-	var arcane_tier = researched_tiers.get("arcane", 1)
-	var naval_tier = researched_tiers.get("naval", 1)
-
-	var atk = 0
-	var def = 0
-
-	match martial_tier:
-		5: atk += 5; def += 4
-		4: atk += 3; def += 2
-		3: atk += 2; def += 1
-		2: atk += 1; def += 1
-
-	if arcane_tier >= 5:
-		atk += 4; def += 3
-	elif arcane_tier >= 4:
-		atk += 2
-	elif arcane_tier >= 2:
-		def += 1
-
-	if naval_tier >= 4:
-		atk += 1
-
-	return { "atk": atk, "def": def }
+	var effects = get_effects(researched_tiers)
+	return {"atk": effects["atk"], "def": effects["def"]}

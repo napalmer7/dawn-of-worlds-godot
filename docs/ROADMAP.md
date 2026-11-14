@@ -1,6 +1,6 @@
 # Dawn of Worlds development roadmap
 
-Updated November 13, 2026.
+Updated November 14, 2026.
 
 The Godot game is a partial port of the original TypeScript game. Use the original application and source as references for established interactions and visual hierarchy, alongside GAME_SPECIFICATION.md. Resolve differences between implemented rules and the specification explicitly rather than assuming they agree.
 
@@ -51,7 +51,7 @@ Goal: bring the Godot gameplay screen up to the visual quality and interaction c
 - [x] Starting, loading, saving, and resuming continue to pass session regression checks.
 - [x] Review rendered screens against the original TypeScript reference and obtain feedback on the visual result. Player feedback: cleaner and functional enough to continue building; another polish pass and possibly redesign are still needed.
 
-## Next: playable civilization loop
+## Completed: playable civilization foundation
 
 First deliverable: select suitable land in Age 2, create a race, establish its civilization and founding city, inspect the result, and save/reload it. Connect growth, expansion, NPC world changes and research after that foundation works.
 
@@ -59,9 +59,10 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Persist entity ownership and relationships in the save schema. Version 2 validates linked entities; version-1 empty-world saves migrate on load.
 - [x] Connect population growth and settlement expansion to round completion. Implemented on `codex/population-expansion`: fertility/terrain/agriculture-based growth, connected frontier claims, population-conserving town founding, visible borders, all-settlement inspection and saved simulation metadata.
 - [x] Make NPC actions produce visible world changes. Implemented on `codex/npc-world-actions`: all six deities shape land, found owned realms and research real technologies, with protected territory and truthful history.
-- [ ] Connect player technology research controls and remaining effects. Shared research validation, NPC research, inspector tiers and agriculture growth effects are implemented.
+- [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
+- [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat, mana and travel capabilities are labeled for their later systems.
 
-Current validation: 283 automated checks pass across sessions, interface, civilization, geopolitics and NPC suites. The next implementation step is player research controls and remaining technology effects. City submergence remains blocked until destruction/relocation rules can keep entity records consistent; water shaping releases uninhabited claims.
+Current validation: 395 automated checks pass across six suites: sessions, interface, civilization, geopolitics, NPC and player research. Research screens were rendered and inspected at 1280×720 and 800×480. The next implementation step is the army and conflict loop below. City submergence remains blocked until destruction/relocation rules can keep entity records consistent; water shaping releases uninhabited claims.
 
 ## Deferred: interface polish and possible redesign
 
@@ -73,9 +74,17 @@ Current validation: 283 automated checks pass across sessions, interface, civili
 
 This remains a distinct milestone. Acceptance of the current functional interface does not close the remaining visual work.
 
-## Later: conflict, divine systems, and graphical expansion
+## Next: armies and conflict
 
-- [ ] Armies, movement, combat consequences, and battle presentation.
+Build on the saved civilizations and shared technology effects. This milestone is not implemented yet.
+
+- [ ] Mobilize armies from owned inhabited cities with canonical Command City costs (4/3 in Age 2/3), visible forces and saved links to their realm/city.
+- [ ] Give armies legal routes and movement, with naval/logistics technology controlling travel capability.
+- [ ] Connect battle resolution to live martial/arcane/naval and racial bonuses, terrain and walls; apply recorded consequences to actual armies and settlements.
+- [ ] Present battle reports and verify save/load, ruined cities, surviving capitals and extinction consistently with the destruction milestone.
+
+## Later: divine systems and graphical expansion
+
 - [ ] Catastrophes, extinction, and capital relocation.
 - [ ] Orders, miracles, avatars, and race evolution.
 - [ ] Pantheon relationships and richer chronicles.

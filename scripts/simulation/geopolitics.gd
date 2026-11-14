@@ -2,7 +2,6 @@ extends Node
 ## Demographics and connected frontier expansion, once per completed round.
 const Registry = preload("res://scripts/simulation/civilization_registry.gd")
 const FERTILITY = {"plains": 0.7, "forest": 0.55, "hills": 0.35, "swamp": 0.4, "mountains": 0.15, "desert": 0.1, "tundra": 0.15, "volcanic": 0.05}
-const AGRICULTURE = [1.0, 1.1, 1.2, 1.3, 1.5]
 const COLONISTS = 180
 const MAX_POPULATION = 2147483647
 var simulating = false
@@ -14,7 +13,8 @@ func growth_rate(cell: Dictionary, race: Dictionary, civ: Dictionary) -> float:
 	var rate = 0.05 + fertility(cell) * 0.08
 	if cell["terrain"] in ["plains", "forest"]: rate += 0.03
 	if cell["terrain"] in ["desert", "tundra"]: rate -= 0.04
-	return clampf(rate * float(race.get("procreation_rate", 1.0)) * AGRICULTURE[int(civ["tech_tiers"]["agriculture"]) - 1], 0.0, 0.5)
+	var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
+	return clampf(rate * float(race.get("procreation_rate", 1.0)) * effects["growth_multiplier"], 0.0, 0.5)
 
 func adjacent_indices(index: int) -> Array[int]:
 	var neighbors: Array[int] = []
@@ -81,6 +81,8 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		city["last_growth"] = 0
 		if city["is_ruined"] or city["population"] <= 0: continue
 		var civ: Dictionary = civs[city["civ_id"]]
+		var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
+		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]), MAX_POPULATION)
 		var old_population = int(city["population"])
 		var growth = int(floor(old_population * growth_rate(cells[int(city["cell_index"])], races[civ["race_id"]], civ)))
 		city["population"] = mini(old_population + growth, MAX_POPULATION)
@@ -141,7 +143,7 @@ func _found_settlement(registry: Node, civ: Dictionary, donor: Dictionary, targe
 	while settlement_name in names:
 		number += 1
 		settlement_name = "%s Settlement %d" % [name_prefix, number]
-	var city = {"id": "city_r%d_%d_%d" % [round_number, target, civ["id"].hash()], "name": settlement_name, "civ_id": civ["id"], "cell_index": target, "population": COLONISTS, "wall_defense": 0, "is_ruined": false, "founded_year": year, "last_growth": 0}
+	var city = {"id": "city_r%d_%d_%d" % [round_number, target, civ["id"].hash()], "name": settlement_name, "civ_id": civ["id"], "cell_index": target, "population": COLONISTS, "wall_defense": 0, "is_ruined": false, "founded_year": year, "last_growth": 0, "wealth": 0}
 	donor["population"] -= COLONISTS
 	cells[int(donor["cell_index"])]["population"] = donor["population"]
 	registry.cities.append(city)
