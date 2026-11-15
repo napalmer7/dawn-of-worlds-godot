@@ -67,7 +67,7 @@ func _ready() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		research_buttons[tier] = button
 	feedback_label = UI.wrapped_label(content, "", 13, UI.GOLD)
-	UI.wrapped_label(content, "Agriculture improves growth; knowledge earns city wealth each completed round. Combat, mana and travel capabilities await their later gameplay systems.", 12)
+	UI.wrapped_label(content, "Agriculture improves growth; knowledge earns city wealth. Martial and arcane bonuses strengthen armies; naval research unlocks deeper water and faster marches. Mana spending remains planned.", 12)
 	close_button = UI.button(layout, "Close", hide)
 	EventBus.deity_power_changed.connect(func(_id, _power, _delta): _queue_refresh())
 	EventBus.deity_turn_started.connect(func(_id): _queue_refresh())
@@ -196,9 +196,10 @@ func _benefits(data: Dictionary) -> String:
 	if data.has("def"): parts.append("+%d defense" % data["def"])
 	if data.has("pop_mod"): parts.append("+%d%% population growth" % roundi((float(data["pop_mod"]) - 1.0) * 100))
 	if data.has("wealth"): parts.append("+%d wealth per inhabited city each round" % data["wealth"])
-	if data.has("mana"): parts.append("%d mana capability" % data["mana"])
-	if data.has("range"): parts.append("Logistics range: %d" % data["range"])
-	if selected_category in ["martial", "arcane", "naval"]: parts.append("Prepared for later combat / travel systems")
+	if data.has("mana"): parts.append("%d mana capability (spending planned)" % data["mana"])
+	if data.has("range"):
+		parts.append("Any legal route in one round" if data["tier"] == 5 else "March: %d cells per round" % data["range"])
+		parts.append("Deep ocean navigation" if data["tier"] >= 3 else ("Ocean navigation" if data["tier"] == 2 else "Land and shallow water"))
 	return " · ".join(parts) if not parts.is_empty() else "Foundational spiritual traditions"
 
 func _submit(tier: int) -> void:

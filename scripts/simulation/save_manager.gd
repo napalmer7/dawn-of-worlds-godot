@@ -2,6 +2,7 @@ extends Node
 ## Versioned independent saves, validated before replacing live state.
 const VERSION = 2
 const Registry = preload("res://scripts/simulation/civilization_registry.gd")
+const BattleReport = preload("res://scripts/simulation/battle_report.gd")
 const TERRAINS = ["deep_ocean", "ocean", "shallow_water", "plains", "forest", "hills", "mountains", "swamp", "desert", "tundra", "volcanic"]
 var save_directory: String = "user://saves"
 var last_error: String = ""
@@ -63,8 +64,10 @@ func validate_state(state: Dictionary) -> bool:
 		if not is_integer(index, 0, 1151): return false
 	for entry in state["history"]:
 		if not entry is Dictionary: return false
+		if entry.has("battle_report") and not BattleReport.is_valid(entry["battle_report"]): return false
 	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
 	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
+	if state["entities"].get("last_military_round", 0) >= manager["current_round"]: return false
 	last_error = ""
 	return true
 

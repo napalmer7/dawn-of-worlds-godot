@@ -5,6 +5,8 @@ const PowersPanel = preload("res://scripts/ui/powers_panel.gd")
 const AtlasSurface = preload("res://scripts/ui/atlas_surface.gd")
 const RaceDialog = preload("res://scripts/ui/race_creation_dialog.gd")
 const ResearchDialog = preload("res://scripts/ui/tech_tree_modal.gd")
+const ArmyDialog = preload("res://scripts/ui/army_panel.gd")
+const BattleDialog = preload("res://scripts/ui/battle_modal.gd")
 var world_grid: Node2D
 var map_surface: Control
 var powers_panel: PanelContainer
@@ -29,6 +31,9 @@ var civilizations_button: Button
 var race_dialog: PopupPanel
 var research_dialog: PopupPanel
 var research_button: Button
+var armies_button: Button
+var army_dialog: PopupPanel
+var battle_dialog: PopupPanel
 
 func _ready() -> void:
 	world_grid = get_tree().root.find_child("WorldGrid", true, false)
@@ -88,6 +93,8 @@ func _build_layout() -> void:
 	civilizations_button.tooltip_text = "Inspect the world's races, civilizations and founding cities."
 	research_button = UI.button(navigation, "Research", _open_research)
 	research_button.tooltip_text = "Guide technology in your civilizations. Unlocks in Age 2."
+	armies_button = UI.button(navigation, "Armies", _open_armies)
+	armies_button.tooltip_text = "Mobilize, march and inspect your forces and battle reports."
 	var globe = UI.button(navigation, "3D Globe · Soon")
 	globe.disabled = true
 	globe.tooltip_text = "The 3D globe is planned; the 2D atlas is available now."
@@ -141,13 +148,14 @@ func _build_layout() -> void:
 	atlas_layout.add_child(legend)
 	for terrain in ["deep_ocean", "ocean", "plains", "forest", "mountains", "hills", "swamp", "desert", "tundra", "volcanic"]:
 		UI.label(legend, "■ " + world_grid.TERRAIN_TYPES[terrain]["name"], 11, world_grid.TERRAIN_TYPES[terrain]["color"].lightened(0.25))
-	UI.wrapped_label(atlas_layout, "◇ Mithril   ▪ Gold / ore   ● Mana springs   ● River delta", 11, UI.MUTED)
+	UI.wrapped_label(atlas_layout, "◇ Mithril   ▪ Gold / ore   ● Mana springs   ● River delta   ⚑ Army   × Ruins", 11, UI.MUTED)
 	powers_panel = PowersPanel.new()
 	powers_panel.world_grid = world_grid
 	powers_panel.collapse_requested.connect(toggle_powers)
 	powers_panel.power_invoked.connect(_on_power_invoked)
 	powers_panel.create_race_requested.connect(_open_race_form)
 	powers_panel.research_requested.connect(_open_research)
+	powers_panel.armies_requested.connect(_open_armies)
 	body.add_child(powers_panel)
 	var footer = HBoxContainer.new()
 	layout.add_child(footer)
@@ -169,6 +177,17 @@ func _build_layout() -> void:
 	research_dialog.tech_tree = world_grid.get_parent().get_node("TechTree")
 	research_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	surface.add_child(research_dialog)
+	army_dialog = ArmyDialog.new()
+	army_dialog.military = world_grid.get_parent().get_node("ArmySystem")
+	army_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	army_dialog.world_grid = world_grid
+	surface.add_child(army_dialog)
+	battle_dialog = BattleDialog.new()
+	surface.add_child(battle_dialog)
+	army_dialog.report_requested.connect(battle_dialog.show_battle_result)
+
+func _open_armies() -> void:
+	army_dialog.open_panel()
 
 func _open_research() -> void:
 	research_dialog.open_for_civilization()
@@ -212,6 +231,7 @@ func refresh_state() -> void:
 	civilizations_button.text = "Civilizations · %d" % registry.civilizations.size()
 	resource_button.set_pressed_no_signal(world_grid.show_resources)
 	resource_button.text = "Resources · " + ("On" if world_grid.show_resources else "Off")
+	armies_button.text = "Armies · %d" % registry.armies.size()
 	if world_grid.selected_indices.is_empty():
 		survey_label.text = "Select a cell to survey its terrain, elevation and resources."
 	else:
@@ -219,12 +239,17 @@ func refresh_state() -> void:
 		survey_label.text = "Cell #%d  ·  %s  ·  Elevation %.2f\n%.1f° latitude / %.1f° longitude  ·  %s" % [cell["index"], world_grid.TERRAIN_TYPES[cell["terrain"]]["name"], cell["elevation"], cell["lat"], cell["lon"], "No resource vein" if cell["resource_type"].is_empty() else cell["resource_type"].replace("_", " ").capitalize()]
 		if world_grid.selected_indices.size() > 1: survey_label.text = "%d cells selected  ·  First target: " % world_grid.selected_indices.size() + survey_label.text
 		if not cell["city_id"].is_empty():
+			for city in registry.cities:
+				if city["id"] == cell["city_id"] and city["is_ruined"]: survey_label.text = "RUINED SETTLEMENT · " + survey_label.text
 			for civ in registry.civilizations:
 				if civ["id"] == cell.get("civ_id", ""):
 					survey_label.text = "%s · %s · Population %d\n" % [cell["city_name"], civ["name"], cell["population"]] + survey_label.text
 		elif not cell.get("civ_id", "").is_empty():
 			for civ in registry.civilizations:
 				if civ["id"] == cell["civ_id"]: survey_label.text = "Frontier of %s\n" % civ["name"] + survey_label.text
+		for army in registry.armies:
+			if army["cell_index"] == cell["index"]:
+				survey_label.text = "%s · Fatigue %d · %s\n" % [army["name"], army["fatigue"], "Holding" if army["target_index"] < 0 else "Marching to #%d" % army["target_index"]] + survey_label.text
 
 func _queue_refresh() -> void:
 	if not refresh_pending:
@@ -289,7 +314,7 @@ func _show_chronicle() -> void:
 	_open_dialog("The Great Chronicle", content)
 
 func _show_guide() -> void:
-	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Combat and travel capabilities, climate and 3D tools will follow in later milestones.")
+	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Mana spending, climate and 3D tools will follow later.")
 
 func _open_race_form() -> void:
 	if world_grid.selected_indices.size() != 1:
@@ -333,11 +358,13 @@ func _show_civilizations() -> void:
 			var branches: Array[String] = []
 			for category in civ["tech_tiers"]: branches.append("%s %d/5" % [category.capitalize(), civ["tech_tiers"][category]])
 			content += "Research: " + " · ".join(branches) + "\n"
+			if civ.get("is_extinct", false): content += "EXTINCT · No active settlements survive.\n"
 			var effects = world_grid.get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
 			content += "Growth multiplier: %.2f× · Knowledge income: +%d wealth per inhabited city each round\n" % [effects["growth_multiplier"], effects["wealth_per_city"]]
-			content += "Prepared capabilities: +%d attack · +%d defense · Logistics range %d (combat/travel systems to follow)\n" % [effects["atk"], effects["def"], effects["range"]]
+			content += "Army technology: +%d attack · +%d defense · Logistics range %d\n" % [effects["atk"], effects["def"], effects["range"]]
 			for settlement in settlements:
 				content += "%s%s · Cell #%d · %d people · +%d growth last round\n" % ["Capital: " if settlement["id"] == civ["capital_city_id"] else "Town: ", settlement["name"], settlement["cell_index"], settlement["population"], settlement.get("last_growth", 0)]
 				content += "City wealth: %d\n" % settlement.get("wealth", 0)
+				if settlement["is_ruined"]: content += "RUINED · No growth, income or mobilization.\n"
 			content += "\n"
 	_open_dialog("Civilizations of Meglin", content)

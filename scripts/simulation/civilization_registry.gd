@@ -11,14 +11,20 @@ const BRANCHES = ["martial", "agriculture", "philosophy", "arcane", "naval"]
 var races: Array[Dictionary] = []
 var civilizations: Array[Dictionary] = []
 var cities: Array[Dictionary] = []
+var armies: Array[Dictionary] = []
+var last_military_round: int = 0
 var last_error = ""
 var last_simulated_round: int = 0
 
 func capture_entities() -> Dictionary:
-	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "last_simulated_round": last_simulated_round}
+	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
 
 func restore_entities(data: Dictionary) -> void:
 	last_simulated_round = int(data.get("last_simulated_round", 0))
+	last_military_round = int(data.get("last_military_round", 0))
+	armies.assign(data.get("armies", []).duplicate(true))
+	for army in armies:
+		for key in ["cell_index", "target_index", "fatigue", "last_moved_round", "last_battle_round"]: army[key] = int(army[key])
 	races.assign(data["races"].duplicate(true))
 	civilizations.assign(data["civilizations"].duplicate(true))
 	cities.assign(data["cities"].duplicate(true))
@@ -41,6 +47,8 @@ func creation_error(cell_index: int, deity_id: String = "player_deity") -> Strin
 	var cell: Dictionary = grid.cells[cell_index]
 	if grid.TERRAIN_TYPES[cell["terrain"]]["is_water"] or cell["elevation"] <= 0: return "A founding city needs unsubmerged land."
 	if not cell["city_id"].is_empty() or not cell.get("civ_id", "").is_empty(): return "This land already belongs to a civilization."
+	for army in armies:
+		if army["cell_index"] == cell_index: return "An army occupies this land. Move it before founding a city."
 	var cost = RulesEngine.get_power_cost("create_race", GameManager.current_age)
 	if GameManager.get_deity_by_id(deity_id)["power"] < cost: return "Creating a race requires %d power." % cost
 	return ""
@@ -123,6 +131,7 @@ static func integer_between(value: Variant, minimum: int, maximum: int) -> bool:
 static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> bool:
 	if not data is Dictionary: return false
 	if not integer_between(data.get("last_simulated_round", 0), 0, 2147483647): return false
+	if not integer_between(data.get("last_military_round", 0), 0, 2147483647): return false
 	for key in ["races", "civilizations", "cities"]:
 		if not data.get(key) is Array or data[key].size() > cells.size(): return false
 	var race_ids: Dictionary = {}
@@ -142,6 +151,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 	for civ in data["civilizations"]:
 		if not civ is Dictionary or not valid_text(civ.get("id"), 100) or civ["id"] in civ_ids or not valid_text(civ.get("name"), 64): return false
 		if not civ.get("race_id") in race_ids or not civ.get("creator_deity_id") in deity_ids or not integer_between(civ.get("alignment"), -1, 1): return false
+		if not civ.get("is_extinct", false) is bool: return false
 		if not civ.get("color") is String or not Color.html_is_valid(civ["color"]) or not civ.get("heraldry") is Dictionary: return false
 		for key in ["field", "secondary", "charge", "blazon"]:
 			if not valid_text(civ["heraldry"].get(key), 150): return false
@@ -162,7 +172,65 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		city_ids[city["id"]] = city
 	for civ in data["civilizations"]:
 		if not civ.get("capital_city_id") in city_ids or city_ids[civ["capital_city_id"]]["civ_id"] != civ["id"]: return false
+		var active_ids: Array = []
+		for city in data["cities"]:
+			if city["civ_id"] == civ["id"] and not city["is_ruined"] and city["population"] > 0: active_ids.append(city["id"])
+		if not active_ids.is_empty() and (civ.get("is_extinct", false) or not civ["capital_city_id"] in active_ids): return false
+		if active_ids.is_empty() and civ.has("is_extinct") and not civ["is_extinct"]: return false
 	for cell in cells:
 		if not cell["city_id"].is_empty() and (not cell["city_id"] in city_ids or city_ids[cell["city_id"]]["cell_index"] != cell["index"]): return false
 		if not cell.get("civ_id", "").is_empty() and not cell["civ_id"] in civ_ids: return false
+	var forces = data.get("armies", [])
+	if not forces is Array or forces.size() > cells.size(): return false
+	var army_ids: Dictionary = {}
+	var origins: Dictionary = {}
+	var occupied: Dictionary = {}
+	for army in forces:
+		if not army is Dictionary or not valid_text(army.get("id"), 100) or not valid_text(army.get("name"), 80): return false
+		if army["id"] in army_ids or not army.get("civ_id") in civ_ids or not army.get("origin_city_id") in city_ids: return false
+		if city_ids[army["origin_city_id"]]["civ_id"] != army["civ_id"] or civ_ids[army["civ_id"]].get("is_extinct", false): return false
+		if army["origin_city_id"] in origins or not integer_between(army.get("cell_index"), 0, cells.size() - 1) or army["cell_index"] in occupied: return false
+		if not integer_between(army.get("target_index"), -1, cells.size() - 1) or not integer_between(army.get("fatigue"), 0, 2147483647): return false
+		for key in ["last_moved_round", "last_battle_round"]:
+			if not integer_between(army.get(key), 0, int(data.get("last_military_round", 0))): return false
+		var location: Dictionary = cells[int(army["cell_index"])]
+		if not army_can_enter(location, int(civ_ids[army["civ_id"]]["tech_tiers"]["naval"])): return false
+		if city_ids.has(location["city_id"]):
+			var city: Dictionary = city_ids[location["city_id"]]
+			if not city["is_ruined"] and city["population"] > 0 and civ_ids[city["civ_id"]]["creator_deity_id"] != civ_ids[army["civ_id"]]["creator_deity_id"]: return false
+		army_ids[army["id"]] = true
+		origins[army["origin_city_id"]] = true
+		occupied[army["cell_index"]] = true
 	return true
+
+static func army_can_enter(cell: Dictionary, naval_tier: int) -> bool:
+	if cell["terrain"] == "deep_ocean": return naval_tier >= 3
+	if cell["terrain"] == "ocean": return naval_tier >= 2
+	if cell["terrain"] == "shallow_water": return true
+	return cell["elevation"] > 0
+
+func reconcile_civilization(civ_id: String) -> Dictionary:
+	var result = {"relocated_to": "", "extinguished": false}
+	var civ: Dictionary = {}
+	for candidate in civilizations:
+		if candidate["id"] == civ_id: civ = candidate
+	if civ.is_empty(): return result
+	var active: Array = []
+	for city in cities:
+		if city["civ_id"] == civ_id and not city["is_ruined"] and city["population"] > 0: active.append(city)
+	if active.is_empty():
+		result["extinguished"] = not civ.get("is_extinct", false)
+		civ["is_extinct"] = true
+		armies = armies.filter(func(army): return army["civ_id"] != civ_id)
+		for cell in get_parent().get_node("WorldGrid").cells:
+			if cell.get("civ_id", "") == civ_id and cell["city_id"].is_empty(): cell["civ_id"] = ""
+	else:
+		civ["is_extinct"] = false
+		var capital_active = false
+		for city in active:
+			if city["id"] == civ["capital_city_id"]: capital_active = true
+		if not capital_active:
+			active.sort_custom(func(a, b): return a["population"] > b["population"] if a["population"] != b["population"] else a["id"] < b["id"])
+			civ["capital_city_id"] = active[0]["id"]
+			result["relocated_to"] = active[0]["name"]
+	return result

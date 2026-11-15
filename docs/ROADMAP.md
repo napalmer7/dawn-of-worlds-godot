@@ -60,9 +60,9 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect population growth and settlement expansion to round completion. Implemented on `codex/population-expansion`: fertility/terrain/agriculture-based growth, connected frontier claims, population-conserving town founding, visible borders, all-settlement inspection and saved simulation metadata.
 - [x] Make NPC actions produce visible world changes. Implemented on `codex/npc-world-actions`: all six deities shape land, found owned realms and research real technologies, with protected territory and truthful history.
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
-- [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat, mana and travel capabilities are labeled for their later systems.
+- [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 395 automated checks pass across six suites: sessions, interface, civilization, geopolitics, NPC and player research. Research screens were rendered and inspected at 1280×720 and 800×480. The next implementation step is the army and conflict loop below. City submergence remains blocked until destruction/relocation rules can keep entity records consistent; water shaping releases uninhabited claims.
+Current validation: 538 automated checks pass across seven suites: sessions, interface, civilization, geopolitics, NPC, player research and armies. Military controls and battle reports were rendered and inspected at 1280×720 and 800×480. The next implementation step is catastrophes. Water shaping continues to protect settlements, ruins and armies; catastrophes require explicit destruction rules.
 
 ## Deferred: interface polish and possible redesign
 
@@ -74,18 +74,25 @@ Current validation: 395 automated checks pass across six suites: sessions, inter
 
 This remains a distinct milestone. Acceptance of the current functional interface does not close the remaining visual work.
 
-## Next: armies and conflict
+## Completed: armies and conflict
 
-Build on the saved civilizations and shared technology effects. This milestone is not implemented yet.
+Implemented on `codex/armies-and-conflict`, using saved civilizations and shared technology effects. NPC warfare policy and diplomacy remain separate work; NPC realms currently defend with their researched garrisons.
 
-- [ ] Mobilize armies from owned inhabited cities with canonical Command City costs (4/3 in Age 2/3), visible forces and saved links to their realm/city.
-- [ ] Give armies legal routes and movement, with naval/logistics technology controlling travel capability.
-- [ ] Connect battle resolution to live martial/arcane/naval and racial bonuses, terrain and walls; apply recorded consequences to actual armies and settlements.
-- [ ] Present battle reports and verify save/load, ruined cities, surviving capitals and extinction consistently with the destruction milestone.
+- [x] Mobilize armies from owned inhabited cities with canonical Command City costs (4/3 in Age 2/3), visible forces and saved links to their realm/city.
+- [x] Give armies legal routes and movement, with naval/logistics technology controlling travel capability.
+- [x] Connect battle resolution to live martial/arcane/naval and racial bonuses, terrain and walls; apply recorded consequences to actual armies and settlements.
+- [x] Present battle reports and verify save/load, ruined cities, surviving capitals and extinction consistently with the destruction milestone.
+
+## Next: catastrophes and survival
+
+- [ ] Replace the placeholder catastrophe routine with validated, paid powers operating on actual registry records.
+- [ ] Apply blast terrain/population effects consistently to cities, armies and map cells, including submerged ruins.
+- [ ] Reuse settlement reconciliation for surviving capitals/extinction and persist the resulting history.
+- [ ] Add targeting, affected-area previews, clear consequences and save/load regression checks.
 
 ## Later: divine systems and graphical expansion
 
-- [ ] Catastrophes, extinction, and capital relocation.
+- [ ] Autonomous NPC military decisions and diplomacy; battle-driven capital relocation/extinction are already implemented.
 - [ ] Orders, miracles, avatars, and race evolution.
 - [ ] Pantheon relationships and richer chronicles.
 - [ ] Map overlays and 3D globe presentation, using the same underlying world state.

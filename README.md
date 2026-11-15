@@ -219,7 +219,7 @@ Saves live in Godot's `user://saves/` folder as versioned JSON records, one per 
 
 The gameplay screen uses the same dark/gold theme as the start and load menus. The atlas and powers dock have separate layout areas. **Hide Powers** expands the atlas area; **Show Powers** restores the dock. Compact windows scroll to keep lower controls reachable.
 
-The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate, city-command/miracle tools and the 3D globe are marked unavailable.
+The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate, miracle tools and the 3D globe are marked unavailable. Cities now opens military commands.
 
 **Pantheon**, **Chronicle**, and **Guide** open themed informational dialogs using the current game data.
 
@@ -230,7 +230,7 @@ The atlas supports click/drag and Shift-click selection, a resource toggle, a te
 3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
 4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
 
-Founding records survive Save, Load and Continue. Water shaping cannot submerge settlements until destruction/relocation mechanics are available. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
+Founding records survive Save, Load and Continue. Water shaping protects settlements, ruins and armies; dedicated catastrophes are a future step. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
 
 ### Growth and Frontier Settlements
 
@@ -254,7 +254,19 @@ The screen shows learned, next and locked tiers, benefits, affordability and tur
 
 Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
 
-Martial, arcane and naval capabilities can be researched now. Their combat, mana and travel uses will connect as those systems become playable; the screen labels them accordingly.
+Martial and arcane bonuses now contribute to army battles. Naval technology determines movement speed and water transit. Mana spending remains future work.
+
+### Armies and Battles
+
+Open **Armies**, or **Cities → Armies & Battle Reports**. Choose an inhabited city you own and mobilize for 4 power in Age 2 or 3 in Age 3. Each city supports one army, and armies cannot stack on a cell. Mobilization does not deduct population. Other realms founded by the same deity are friendly.
+
+Select a destination on the atlas before opening Armies, or enter its cell number in the panel. **Issue March Order** is free; **Hold Position** cancels it. Armies march once after a complete round, before settlement growth. Routes wrap east/west. Naval tiers move 1/2/3/4 cells per round; tier 5 completes any legal route in one round. Tier 1 crosses land/shallow water, tier 2 adds ocean, tier 3 adds deep ocean. Friendly forces are avoided when a detour exists; otherwise the army waits. A terrain change that removes all routes cancels the order.
+
+A hostile army or inhabited rival city along the route triggers a battle and stops the march. Both sides roll 2d6 with live technology, racial and fatigue modifiers. Defenders add high ground and up to 3 wall defense. Positive margins destroy a defending army; negative margins destroy the attacker; a draw preserves both. Surviving forces recover fatigue after an idle round.
+
+Margins 1–4 damage walls but leave the city active. A margin of at least 5 ruins the city, levels its walls and removes 70% of its population. A surviving city becomes the capital if needed; losing every active city marks the realm extinct, removes its remaining armies and releases non-city territory. Ruins remain historical records. Sacking does not transfer sovereignty.
+
+Army banners and ruined-city crosses appear on the atlas; survey and Civilizations show the current records. **Last Battle Report** shows the actual rolls, modifiers, losses and capital/extinction consequences and remains available after loading. Saving or continuing never repeats a march or battle. NPC realms defend with their researched garrisons; autonomous military campaigns, diplomacy and catastrophes are later milestones.
 
 ### Regression Checks
 
@@ -264,7 +276,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its six suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions and player research. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its seven suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research and armies/conflict. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

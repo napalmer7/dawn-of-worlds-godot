@@ -71,6 +71,8 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 	var races: Dictionary = {}
 	var civs: Dictionary = {}
 	var before: Dictionary = {}
+	var occupied: Dictionary = {}
+	for army in registry.armies: occupied[int(army["cell_index"])] = true
 	for race in registry.races: races[race["id"]] = race
 	for civ in registry.civilizations:
 		civs[civ["id"]] = civ
@@ -116,7 +118,7 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 			for city in active_cities:
 				if city["population"] < 500: continue
 				for index in connected_territory(civ["id"], [city], cells):
-					if cells[index]["city_id"].is_empty() and (not donors_by_site.has(index) or city["population"] > donors_by_site[index]["population"]): donors_by_site[index] = city
+					if cells[index]["city_id"].is_empty() and not occupied.has(index) and (not donors_by_site.has(index) or city["population"] > donors_by_site[index]["population"]): donors_by_site[index] = city
 			var target = best_site(donors_by_site.keys(), cells)
 			if target >= 0:
 				var donor: Dictionary = donors_by_site[target]

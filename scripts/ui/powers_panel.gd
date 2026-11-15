@@ -5,6 +5,7 @@ signal power_invoked(message: String)
 signal collapse_requested
 signal create_race_requested
 signal research_requested
+signal armies_requested
 var world_grid: Node
 var action_buttons: Dictionary = {}
 var scope_buttons: Dictionary = {}
@@ -21,6 +22,8 @@ var race_body: VBoxContainer
 var create_race_button: Button
 var race_hint: Label
 var research_button: Button
+var armies_button: Button
+var city_body: VBoxContainer
 var current_category = "Land & Sky"
 
 const ACTIONS = {
@@ -65,6 +68,7 @@ func _ready() -> void:
 		category_buttons[category] = button
 	category_buttons["Land & Sky"].pressed.connect(select_category.bind("Land & Sky"))
 	category_buttons["Races"].pressed.connect(select_category.bind("Races"))
+	category_buttons["Cities"].pressed.connect(select_category.bind("Cities"))
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -116,7 +120,7 @@ func _ready() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_color_override("font_color", Color(ACTIONS[terrain][2]))
 		action_buttons[terrain] = button
-	UI.wrapped_label(body, "Lake creates shallow basins. Sink Ocean opens a deep trench. Climate and civilization tools will follow in later milestones.", 12)
+	UI.wrapped_label(body, "Lake creates shallow basins. Sink Ocean opens a deep trench. Use Races for civilization research or Cities for armies. Climate tools will follow later.", 12)
 	race_body = VBoxContainer.new()
 	race_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(race_body)
@@ -128,6 +132,12 @@ func _ready() -> void:
 	research_button = UI.button(race_body, "Research Civilizations", func(): research_requested.emit())
 	research_button.tooltip_text = "Advance your realms' technologies. No map selection is needed."
 	UI.wrapped_label(race_body, "Race evolution, curses and settlement commands will follow in later milestones.", 12)
+	city_body = VBoxContainer.new()
+	content.add_child(city_body)
+	UI.label(city_body, "ARMIES & CAMPAIGNS", 15, UI.GOLD)
+	UI.wrapped_label(city_body, "Mobilize from inhabited cities you founded, then issue march orders. Forces move and fight when the round completes.")
+	armies_button = UI.button(city_body, "Armies & Battle Reports", func(): armies_requested.emit())
+	UI.wrapped_label(city_body, "Research improves combat and travel. Each city supports one army. Attack routes may encounter rival cities or hosts.", 12)
 	UI.wrapped_label(layout, "Thrift: end with 5 points or fewer to earn +1 next round (up to +3). Unspent power carries over.", 12)
 	refresh_state()
 
@@ -136,7 +146,7 @@ func set_scope(scope: String) -> void:
 	refresh_state()
 
 func select_category(category: String) -> void:
-	if category == "Races" and GameManager.current_age < 2: category = "Land & Sky"
+	if category in ["Races", "Cities"] and GameManager.current_age < 2: category = "Land & Sky"
 	current_category = category
 	refresh_state()
 
@@ -149,11 +159,14 @@ func refresh_state() -> void:
 	var selected = world_grid.selected_indices.size()
 	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	category_buttons["Races"].disabled = GameManager.current_age < 2
+	category_buttons["Cities"].disabled = GameManager.current_age < 2
+	category_buttons["Cities"].tooltip_text = "Armies unlock in Age 2." if GameManager.current_age < 2 else "Mobilize and command armies."
 	category_buttons["Races"].tooltip_text = "Sentient races awaken in Age 2." if GameManager.current_age < 2 else "Create a race and its founding civilization."
-	if current_category == "Races" and GameManager.current_age < 2: current_category = "Land & Sky"
-	for category in ["Land & Sky", "Races"]: category_buttons[category].set_pressed_no_signal(current_category == category)
+	if current_category in ["Races", "Cities"] and GameManager.current_age < 2: current_category = "Land & Sky"
+	for category in ["Land & Sky", "Races", "Cities"]: category_buttons[category].set_pressed_no_signal(current_category == category)
 	land_body.visible = current_category == "Land & Sky"
 	race_body.visible = current_category == "Races"
+	city_body.visible = current_category == "Cities"
 	var race_cost = RulesEngine.get_power_cost("create_race", GameManager.current_age)
 	create_race_button.text = "Create Race · %d Power" % race_cost if GameManager.current_age >= 2 else "Create Race · Age 2"
 	var reason = "Select exactly one empty land cell." if selected != 1 else registry.creation_error(world_grid.selected_indices[0])

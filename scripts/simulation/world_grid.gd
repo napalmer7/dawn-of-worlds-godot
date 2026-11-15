@@ -167,9 +167,14 @@ func _draw() -> void:
 func draw_atlas(canvas: Control) -> void:
 	if atlas_size.x <= 0: return
 	var realm_colors: Dictionary = {}
+	var army_cells: Dictionary = {}
+	var ruined_cells: Dictionary = {}
 	var registry = get_parent().get_node_or_null("CivilizationRegistry")
 	if registry:
 		for civ in registry.civilizations: realm_colors[civ["id"]] = Color.html(civ["color"])
+		for army in registry.armies: army_cells[int(army["cell_index"])] = army["civ_id"]
+		for city in registry.cities:
+			if city["is_ruined"]: ruined_cells[int(city["cell_index"])] = true
 	for cell in cells:
 		var position = atlas_origin - canvas.get_global_rect().position + Vector2(float(cell["col"]) * block_w, float(cell["row"]) * block_h)
 		var rect = Rect2(position, Vector2(block_w, block_h))
@@ -197,6 +202,13 @@ func draw_atlas(canvas: Control) -> void:
 				"river_delta": canvas.draw_circle(center, radius, Color("83d5a4"))
 		if cell["city_id"] != "":
 			canvas.draw_rect(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2), Color("fff1b7"), false, 1.5)
+		if ruined_cells.has(int(cell["index"])):
+			canvas.draw_line(center - Vector2.ONE * radius, center + Vector2.ONE * radius, Color("ed9589"), 2.0)
+			canvas.draw_line(center + Vector2(-radius, radius), center + Vector2(radius, -radius), Color("ed9589"), 2.0)
+		if army_cells.has(int(cell["index"])):
+			var pole = rect.position + Vector2(block_w * 0.15, block_h * 0.1)
+			canvas.draw_line(pole, pole + Vector2(0, block_h * 0.8), Color.WHITE, 1.4)
+			canvas.draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(block_w * 0.65, block_h * 0.2), pole + Vector2(0, block_h * 0.45)]), realm_colors.get(army_cells[int(cell["index"])], Color.WHITE))
 		if selected_indices.has(cell["index"]):
 			canvas.draw_rect(rect, Color(1, 0.83, 0.42, 0.16))
 			canvas.draw_rect(rect.grow(-0.6), Color("f1d08b"), false, 1.8)
@@ -291,11 +303,17 @@ func shape_land(deity_id: String, targets: Array[int], target_terrain: String, s
 	if target_terrain in ["sink_ocean", "shallow_water", "ocean", "deep_ocean"]:
 		var water_radius = 2.8 if target_terrain == "sink_ocean" else (1.5 if target_terrain == "shallow_water" else 2.6)
 		var radius = 0.0 if scope == "pinpoint" else minf(2.2 if scope == "regional" else 4.2, water_radius)
+		var registry = get_parent().get_node("CivilizationRegistry")
+		for army in registry.armies:
+			for index in targets:
+				if compute_distance(cells[int(army["cell_index"])], cells[index]) <= radius:
+					last_power_error = "An army occupies the affected area. Move it before reshaping the waters."
+					return false
 		for cell in cells:
 			if cell["city_id"].is_empty(): continue
 			for index in targets:
 				if compute_distance(cell, cells[index]) <= radius:
-					last_power_error = "A settlement would be submerged. City destruction and relocation are not available yet."
+					last_power_error = "A settlement would be submerged. Water shaping protects cities and ruins; catastrophes will follow later."
 					return false
 	last_power_error = "Wait for your turn and make sure you have enough power."
 	if not GameManager.spend_power(deity_id, "shape_land"):

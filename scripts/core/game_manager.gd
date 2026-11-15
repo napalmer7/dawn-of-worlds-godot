@@ -177,6 +177,8 @@ func conclude_round() -> void:
 	var years_passed = AGE_CONFIG[current_age]["years_per_round"]
 	current_year += years_passed
 	var scene = get_tree().current_scene
+	if scene != null and scene.has_node("ArmySystem"):
+		scene.get_node("ArmySystem").simulate_round(current_round, current_age, current_year)
 	if scene != null and scene.has_node("Geopolitics"):
 		scene.get_node("Geopolitics").simulate_round(current_round, current_age, current_year)
 	EventBus.round_ended.emit(current_round, current_age)

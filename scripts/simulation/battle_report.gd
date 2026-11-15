@@ -1,0 +1,21 @@
+extends RefCounted
+## Validate persisted reports before presentation; legacy plain history is unchanged.
+static func _integer(value: Variant, minimum: int, maximum: int) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value) == floor(float(value)) and value >= minimum and value <= maximum
+
+static func is_valid(data: Variant) -> bool:
+	if not data is Dictionary: return false
+	for side in ["attacker", "defender"]:
+		if not data.get(side + "_name") is String or data[side + "_name"].length() > 80: return false
+		if not data.get(side + "_civ_id") is String: return false
+		if not _integer(data.get(side + "_roll"), 2, 12): return false
+		if not _integer(data.get(side + "_tech"), 0, 10) or not _integer(data.get(side + "_racial"), -100, 100): return false
+		if not _integer(data.get(side + "_fatigue"), 0, 2147483647) or not _integer(data.get(side + "_total"), -2147484000, 2147484000): return false
+		if not data.get(side + "_destroyed") is bool: return false
+	for key in ["population_before", "population_after"]:
+		if not _integer(data.get(key), 0, 2147483647): return false
+	if not _integer(data.get("location_index"), 0, 1151) or not _integer(data.get("margin"), -4294968000, 4294968000): return false
+	if not _integer(data.get("defender_walls"), 0, 3) or not _integer(data.get("defender_terrain"), 0, 1) or not _integer(data.get("wall_damage"), 0, 100): return false
+	if not data.get("city_ruined") is bool or not data.get("extinguished") is bool or not data.get("relocated_to") is String: return false
+	if not data.get("outcome") in ["DECISIVE_VICTORY", "MARGINAL_VICTORY", "STALEMATE", "DEFENDER_HOLDS"]: return false
+	return true
