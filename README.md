@@ -304,6 +304,18 @@ Select one atlas cell and open **Miracles**, or **Miracles → Weave a Miracle**
 
 Positive gifts may bless rival cities. Only one miracle can occupy a cell, and capped effects cannot spend power. Base fertility and walls remain unchanged. Gifts expire after that round's combat, growth and income. Flooding, ruins or extinction end gifts whose targets become unsuitable; disasters preserve gifts on suitable surviving targets. The active roster, map rings, survey, civilization inspector and Chronicle show their status. Save, Load and Continue preserve remaining duration without replaying effects; older saves begin with no active miracles.
 
+### Divine Avatars
+
+Open **Avatars**, or **Miracles → Divine Avatars**. Select one dry-land cell, name your champion, optionally give it a title, and choose Demigod, Celestial Archon or High Wyrm. All forms share the same rules and can fly. Manifesting costs **10/7/8 power in Ages 1/2/3**. Each patron supports one living avatar; fallen records remain and allow a replacement.
+
+Choose a command, select its target on the atlas, then **Review** and **Command**. Commands cost **2/1/1 power by age**, with one successful command per avatar per round:
+
+- **Move:** fly to one neighboring cell, including water and the east/west map seam.
+- **Lead Host:** join a same-patron army at your location, adding 2 attack and defense through this round's combat. The avatar follows its host's march and detaches after the completed round. A destroyed or disbanded host takes its attached leader with it.
+- **Weave a blessing:** apply Abundance, Leyline or Sanctuary at the avatar's location for one completed round. Pay only the command cost; ordinary miracle suitability, capacity and one-miracle-per-cell limits still apply.
+
+Invalid, capped and stale commands spend nothing. The roster shows living/fallen manifestations, current locations and command availability; stars and survey details mark living avatars on the atlas. Catastrophe previews and saved aftermath reports name avatar casualties, including leaders attached to remote hosts lost through extinction. Unattached avatars survive ordinary settlement ruin and can fly above newly submerged terrain. Save/Load/Continue preserve manifestations and cooldowns without repeating actions. Automatic NPC avatar policy and standalone avatar duels remain future work.
+
 ### Regression Checks
 
 From the project folder on Windows:
@@ -312,7 +324,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its ten suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders and miracles. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its eleven suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles and avatars. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

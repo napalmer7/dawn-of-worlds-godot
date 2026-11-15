@@ -8,11 +8,11 @@ func calculate_battle(attacker: Dictionary, defender: Dictionary, cell: Dictiona
 	var walls = clampi(int(defender.get("wall_defense", 0)), 0, 3)
 	var att_total = att_roll + int(attacker.get("tech_bonus", 0)) + int(attacker.get("order_bonus", 0)) + int(attacker.get("racial_bonus", 0)) - int(attacker.get("fatigue", 0))
 	var def_total = def_roll + int(defender.get("tech_bonus", 0)) + int(defender.get("order_bonus", 0)) + int(defender.get("racial_bonus", 0)) + walls + terrain - int(defender.get("fatigue", 0))
-	att_total += int(attacker.get("miracle_bonus", 0))
-	def_total += int(defender.get("miracle_bonus", 0))
+	att_total += int(attacker.get("miracle_bonus", 0)) + int(attacker.get("avatar_bonus", 0))
+	def_total += int(defender.get("miracle_bonus", 0)) + int(defender.get("avatar_bonus", 0))
 	var margin = att_total - def_total
 	return {
-		"attacker_roll": att_roll, "defender_roll": def_roll,
+		"attacker_avatars": int(attacker.get("avatar_bonus", 0)), "defender_avatars": int(defender.get("avatar_bonus", 0)), "attacker_roll": att_roll, "defender_roll": def_roll,
 		"attacker_tech": int(attacker.get("tech_bonus", 0)), "defender_tech": int(defender.get("tech_bonus", 0)),
 		"attacker_racial": int(attacker.get("racial_bonus", 0)), "defender_racial": int(defender.get("racial_bonus", 0)),
 		"attacker_orders": int(attacker.get("order_bonus", 0)), "defender_orders": int(defender.get("order_bonus", 0)),

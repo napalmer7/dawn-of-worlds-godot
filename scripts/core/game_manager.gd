@@ -185,6 +185,8 @@ func conclude_round() -> void:
 		scene.get_node("Geopolitics").simulate_round(current_round, current_age, current_year)
 	if scene != null and scene.has_node("Miracles"):
 		scene.get_node("Miracles").expire_round(current_round, current_age, current_year)
+	if scene != null and scene.has_node("Avatars"):
+		scene.get_node("Avatars").finish_round(current_round)
 	EventBus.round_ended.emit(current_round, current_age)
 
 	if current_age == 1 and age_round >= 5:

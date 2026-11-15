@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 889 automated checks pass across ten suites, including 111 miracle checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is divine avatars.
+Current validation: 980 automated checks pass across eleven suites, including 91 avatar checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is race evolution.
 
 ## Deferred: interface polish and possible redesign
 
@@ -108,16 +108,24 @@ Implemented on `codex/holy-and-arcane-orders`: five chapter roles, canonical fou
 
 Implemented on `codex/custom-miracle-weaving`: named Abundance, Leyline and Sanctuary gifts at 5 power in every age, lasting 1–3 completed rounds. Reviewed previews, active roster, map markers and inspection accompany derived fertility, income and local defense effects. Expiry follows combat and demographics; unsuitable terrain, ruined settlements and extinct recipients cancel gifts. Disasters preserve blessings whose resulting targets remain suitable. Save/Load/Continue preserve effects without replay. Screens were inspected at 1280×720 and 800×480.
 
-## Next: divine avatars
+## Completed: divine avatars
 
-- [ ] Establish named avatars with bounded roles, ownership and saved world locations using canonical creation costs (10/7/8 by age).
-- [ ] Add clear inspection and commands with canonical Command Avatar costs (2/1/1), reviewed targets and real world effects.
-- [ ] Verify command limits, destruction interactions, persistence and accessible native controls.
+- [x] Establish named avatars with bounded roles, ownership and saved world locations using canonical creation costs (10/7/8 by age).
+- [x] Add clear inspection and commands with canonical Command Avatar costs (2/1/1), reviewed targets and real world effects.
+- [x] Verify command limits, destruction interactions, persistence and accessible native controls.
+
+Implemented on `codex/divine-avatars`: named manifestations at canonical costs, one living avatar per patron, reviewed adjacent flight, temporary +2 host leadership and one-round blessings without an additional miracle charge. Real marches/battles, host loss, catastrophe previews/casualties, historical fallen records, map stars, roster and saved cooldowns are connected. Native screens were inspected at 1280×720 and 800×480. NPC avatar policy and standalone duels remain future work.
+
+## Next: race evolution
+
+- [ ] Add founder-controlled race evolution using canonical Advance Race costs (8/6 in Ages 2/3).
+- [ ] Review bounded profile changes and their actual shared effects on existing realms, growth and military capabilities.
+- [ ] Persist evolution history, preserve existing populations/ownership, and verify save/load and accessible controls.
 
 ## Later: divine systems and graphical expansion
 
 - [ ] Autonomous NPC military decisions and diplomacy; battle-driven capital relocation/extinction are already implemented.
-- [ ] Race evolution and rebuilding ruined settlements/chapters.
+- [ ] Rebuilding ruined settlements/chapters.
 - [ ] Pantheon relationships and richer chronicles.
 - [ ] Map overlays and 3D globe presentation, using the same underlying world state.
 

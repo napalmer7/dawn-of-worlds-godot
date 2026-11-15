@@ -173,12 +173,15 @@ func draw_atlas(canvas: Control) -> void:
 	var army_cells: Dictionary = {}
 	var ruined_cells: Dictionary = {}
 	var miracle_cells: Dictionary = {}
+	var avatar_cells: Dictionary = {}
 	var registry = get_parent().get_node_or_null("CivilizationRegistry")
 	if registry:
 		for civ in registry.civilizations: realm_colors[civ["id"]] = Color.html(civ["color"])
 		for army in registry.armies: army_cells[int(army["cell_index"])] = army["civ_id"]
 		for city in registry.cities:
 			if city["is_ruined"]: ruined_cells[int(city["cell_index"])] = true
+		for av in registry.avatars:
+			if av["is_alive"]: avatar_cells[int(av["cell_index"])] = true
 		for miracle in registry.miracles:
 			if miracle["created_round"] <= GameManager.current_round and miracle["expires_after_round"] >= GameManager.current_round and MiracleRules.valid_location(miracle, cells, registry.civilizations, registry.cities): miracle_cells[int(miracle["cell_index"])] = miracle["effect"]
 	for cell in cells:
@@ -228,6 +231,12 @@ func draw_atlas(canvas: Control) -> void:
 		if miracle_cells.has(int(cell["index"])):
 			var color: Color = {"blessing_of_abundance": Color("7ce0b8"), "leyline_conflux": Color("b7a1ee"), "holy_sanctuary": Color("f4d887")}[miracle_cells[int(cell["index"])]]
 			canvas.draw_arc(center, radius * 1.8, 0, TAU, 16, color, 1.5)
+		if avatar_cells.has(int(cell["index"] )):
+			var star = PackedVector2Array()
+			for point in 8:
+				var angle = -PI / 2 + point * PI / 4
+				star.append(center + Vector2(cos(angle), sin(angle)) * radius * (1.5 if point % 2 == 0 else 0.45))
+			canvas.draw_colored_polygon(star, Color("fff0a8"))
 		if miracle_preview_index == int(cell["index"]): canvas.draw_rect(rect.grow(-0.5), Color("c9b2ff"), false, 2.4)
 	canvas.draw_rect(Rect2(atlas_origin - canvas.get_global_rect().position, atlas_size), Color("6b5b3e"), false, 1.0)
 

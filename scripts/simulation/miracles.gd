@@ -74,15 +74,19 @@ func weave_miracle(index: int, effect: String, title: String, duration: Variant,
 		last_error = "The turn or available power changed."
 		busy = false
 		return {}
-	var record = _record(index, effect, title, int(duration), description, actor)
+	var record = _commit_record(index, effect, title, int(duration), description, actor, 5)
+	busy = false
+	last_error = ""
+	return record
+
+func _commit_record(index: int, effect: String, title: String, duration: int, description: String, actor: String, cost: int) -> Dictionary:
+	var record = _record(index, effect, title, duration, description, actor)
 	record["id"] = "miracle_%d_%d" % [Time.get_ticks_usec(), randi()]
 	registry.miracles.append(record)
-	EventBus.chronicle_entry_logged.emit({"text": "%s wove %s (%s) at #%d for %d completed rounds, ending after round %d." % [GameManager.get_deity_by_id(actor)["name"], record["name"], Rules.TYPES[effect]["name"], index, int(duration), record["expires_after_round"]], "category": "miracle", "action": "custom_miracle", "cost": 5, "deity_id": actor, "miracle_id": record["id"], "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year})
+	EventBus.chronicle_entry_logged.emit({"text": "%s wove %s (%s) at #%d for %d completed rounds, ending after round %d." % [GameManager.get_deity_by_id(actor)["name"], record["name"], Rules.TYPES[effect]["name"], index, int(duration), record["expires_after_round"]], "category": "miracle", "action": "custom_miracle", "cost": cost, "deity_id": actor, "miracle_id": record["id"], "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year})
 	EventBus.miracle_woven.emit(index, effect, int(duration))
 	registry.entities_changed.emit()
 	grid.queue_redraw()
-	busy = false
-	last_error = ""
 	return record
 
 func expire_round(round_number: int, age: int, year: int) -> bool:

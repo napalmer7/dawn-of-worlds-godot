@@ -68,6 +68,9 @@ func validate_state(state: Dictionary) -> bool:
 		if entry.has("battle_report") and not BattleReport.is_valid(entry["battle_report"]): return false
 		if entry.has("catastrophe_report") and not CatastropheReport.is_valid(entry["catastrophe_report"]): return false
 	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
+	for av in state["entities"].get("avatars", []):
+		if av["created_round"] > manager["current_round"] or av["last_command_round"] > manager["current_round"]: return false
+		if not av["army_id"].is_empty() and av["last_command_round"] != manager["current_round"]: return false
 	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
 	if state["entities"].get("last_military_round", 0) >= manager["current_round"]: return false
 	if state["entities"].get("last_miracle_round", 0) >= manager["current_round"]: return false

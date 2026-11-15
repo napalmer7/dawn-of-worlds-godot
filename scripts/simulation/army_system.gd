@@ -174,6 +174,7 @@ func _march(army: Dictionary, round_number: int) -> void:
 			return
 		var origin = int(army["cell_index"])
 		army["cell_index"] = target
+		get_parent().get_node("Avatars").sync_hosts()
 		EventBus.army_moved.emit(army["id"], origin, target)
 		if target == army["target_index"]: army["target_index"] = -1
 	_log("%s marched to cell #%d." % [army["name"], army["cell_index"]], "march")
@@ -187,7 +188,7 @@ func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking:
 	var city_orders = orders.effects(city.get("civ_id", ""), city.get("id", ""))
 	var order_bonus = int(realm_orders["attack"] if attacking else realm_orders["defense"] + city_orders["city_defense"])
 	var miracle = get_parent().get_node("Miracles").effects(int(city.get("cell_index", army.get("cell_index", -1))))
-	return {"tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
+	return {"avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
 
 func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target: int, round_number: int) -> void:
 	var enemy_id: String = defender["civ_id"] if not defender.is_empty() else city["civ_id"]
@@ -221,11 +222,13 @@ func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target
 		report["city_ruined"] = false
 		report["wall_damage"] = 0
 	if report["margin"] > 0 and (city.is_empty() or city["is_ruined"]) and army_at(target).is_empty(): attacker["cell_index"] = target
+	report["fallen_avatars"] = get_parent().get_node("Avatars").sync_hosts()
 	last_report = report.duplicate(true)
 	var text = "%s vs %s at #%d: %s (%d vs %d)." % [report["attacker_name"], report["defender_name"], target, report["outcome"].replace("_", " "), report["attacker_total"], report["defender_total"]]
 	if report["city_ruined"]: text += " City ruined; population %d → %d." % [report["population_before"], report["population_after"]]
 	if not report["relocated_to"].is_empty(): text += " Capital relocated to " + report["relocated_to"] + "."
 	if report["extinguished"]: text += " The defending realm became extinct."
+	for av in report["fallen_avatars"]: text += " " + av["name"] + " fell with the lost host."
 	for miracle in report["removed_miracles"]: text += " " + miracle["name"] + " ended with its ruined target."
 	EventBus.chronicle_entry_logged.emit({"text": text, "category": "conflict", "action": "battle", "cost": 0, "age": GameManager.current_age, "round": round_number, "year": GameManager.current_year, "battle_report": report.duplicate(true)})
 	if report["extinguished"]: EventBus.civilization_extinguished.emit(city["civ_id"], "Last active city lost in battle")

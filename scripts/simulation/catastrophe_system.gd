@@ -3,6 +3,7 @@ extends Node
 const TYPES = {"meteor": "Meteor", "supervolcano": "Supervolcano", "deluge": "Deluge", "wildfire": "Wildfire"}
 const RADIUS = 3.8
 const CORE_RADIUS = 2.0
+const AvatarRules = preload("res://scripts/simulation/avatar_rules.gd")
 const MiracleRules = preload("res://scripts/simulation/miracle_rules.gd")
 @onready var grid = get_parent().get_node("WorldGrid")
 @onready var registry = get_parent().get_node("CivilizationRegistry")
@@ -84,6 +85,11 @@ func preview(index: int, kind: String) -> Dictionary:
 	var removed: Array = []
 	for army in registry.armies:
 		if hit.has(int(army["cell_index"])) or collapsed.has(army["civ_id"]): removed.append({"id": army["id"], "name": army["name"], "civ_id": army["civ_id"], "cell_index": int(army["cell_index"])})
+	var fallen_avatars: Array = []
+	var removed_host_ids: Dictionary = {}
+	for army in removed: removed_host_ids[army["id"]] = true
+	for av in registry.avatars:
+		if av["is_alive"] and (hit.has(int(av["cell_index"])) or removed_host_ids.has(av["army_id"])): fallen_avatars.append(AvatarRules.summary(av))
 	var removed_miracles: Array = []
 	var projected_cells: Array = grid.cells.duplicate()
 	for location in cells: projected_cells[int(location)] = cells[location]
@@ -101,10 +107,11 @@ func preview(index: int, kind: String) -> Dictionary:
 	var cell_count = 0
 	for location in cells:
 		if cells[location] != grid.cells[int(location)]: cell_count += 1
-	if cell_count == 0 and lost == 0 and removed.is_empty() and removed_miracles.is_empty() and extinct.is_empty() and relocations.is_empty(): return {}
+	if cell_count == 0 and lost == 0 and removed.is_empty() and fallen_avatars.is_empty() and removed_miracles.is_empty() and extinct.is_empty() and relocations.is_empty(): return {}
 	var updates: Array = []
 	for civ_id in affected_realms: updates.append(realms[civ_id])
 	var report = {"disaster_type": kind, "epicenter_index": index, "cost": 10, "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "affected_indices": indices, "cell_changes_count": cell_count, "city_changes": city_changes, "removed_armies": removed, "extinguished_civs": extinct, "relocations": relocations, "population_lost": lost}
+	report["fallen_avatars"] = fallen_avatars
 	report["removed_miracles"] = removed_miracles
 	return {"signature": _signature(index, kind), "cell_updates": cells, "city_updates": city_updates, "civ_updates": updates, "report": report}
 
@@ -138,6 +145,11 @@ func unleash_catastrophe(index: int, kind: String, actor: String = "player_deity
 	var removed: Dictionary = {}
 	for army in plan["report"]["removed_armies"]: removed[army["id"]] = true
 	registry.armies = registry.armies.filter(func(army): return not removed.has(army["id"]))
+	for casualty in plan["report"]["fallen_avatars"]:
+		for av in registry.avatars:
+			if av["id"] == casualty["id"]:
+				av["is_alive"] = false
+				av["army_id"] = ""
 	var ended_miracles: Dictionary = {}
 	for miracle in plan["report"]["removed_miracles"]: ended_miracles[miracle["id"]] = true
 	registry.miracles = registry.miracles.filter(func(miracle): return not ended_miracles.has(miracle["id"]))
@@ -147,6 +159,7 @@ func unleash_catastrophe(index: int, kind: String, actor: String = "player_deity
 	last_report = report.duplicate(true)
 	var forces = "%d %s" % [report["removed_armies"].size(), "army" if report["removed_armies"].size() == 1 else "armies"]
 	var text = "%s unleashed %s at #%d: %d people lost, %s lost, %d realms extinguished." % [GameManager.get_deity_by_id(actor)["name"], TYPES[kind], index, report["population_lost"], forces, report["extinguished_civs"].size()]
+	for av in report["fallen_avatars"]: text += " " + av["name"] + " fell in the disaster."
 	for miracle in report["removed_miracles"]: text += " " + miracle["name"] + " ended in the disaster."
 	EventBus.chronicle_entry_logged.emit({"text": text, "category": "catastrophe", "action": "catastrophe", "cost": 10, "deity_id": actor, "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "catastrophe_report": report.duplicate(true)})
 	for civ in report["extinguished_civs"]: EventBus.civilization_extinguished.emit(civ["id"], "Extinction by " + TYPES[kind])

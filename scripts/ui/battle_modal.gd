@@ -24,12 +24,14 @@ func show_battle_result(report: Dictionary) -> void:
 		if side == "defender": report_text.text += "Terrain: +%d · Walls: +%d\n" % [report.get("defender_terrain", 0), report.get("defender_walls", 0)]
 		report_text.text += "Orders: +%d\n" % report.get(side + "_orders", 0)
 		report_text.text += "Miracles: +%d\n" % report.get(side + "_miracles", 0)
+		report_text.text += "Avatar: +%d\n" % report.get(side + "_avatars", 0)
 		report_text.text += "Total: %d\n\n" % report.get(side + "_total", 0)
 	report_text.text += "Attacking army: %s\nDefending army: %s\n" % ["Destroyed" if report.get("attacker_destroyed", false) else "Survived", "Destroyed" if report.get("defender_destroyed", false) else "Survived / city garrison"]
 	if report.get("city_ruined", false): report_text.text += "City ruined. Population %d → %d. Walls leveled.\n" % [report.get("population_before", 0), report.get("population_after", 0)]
 	elif report.get("wall_damage", 0) > 0: report_text.text += "City held. Wall defense reduced by %d.\n" % report["wall_damage"]
 	if not str(report.get("relocated_to", "")).is_empty(): report_text.text += "Capital relocated to %s.\n" % report["relocated_to"]
 	if report.get("extinguished", false): report_text.text += "The defending realm lost its last active city and became extinct.\n"
+	for av in report.get("fallen_avatars", []): report_text.text += av["name"] + " fell with the lost host.\n"
 	for miracle in report.get("removed_miracles", []): report_text.text += "%s ended with its ruined target.\n" % miracle["name"]
 	report_text.scroll_to_line(0)
 	var dimensions = get_tree().root.size

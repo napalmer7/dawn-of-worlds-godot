@@ -5,6 +5,7 @@ signal entities_changed
 const RaceModel = preload("res://scripts/simulation/race.gd")
 const Heraldry = preload("res://scripts/simulation/heraldry.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
+const AvatarRules = preload("res://scripts/simulation/avatar_rules.gd")
 const MiracleRules = preload("res://scripts/simulation/miracle_rules.gd")
 const STATURES = ["Small", "Medium", "Large"]
 const LIMBS = ["Bipedal", "Quadrupedal", "Winged", "Many-limbed"]
@@ -16,15 +17,19 @@ var cities: Array[Dictionary] = []
 var armies: Array[Dictionary] = []
 var orders: Array[Dictionary] = []
 var miracles: Array[Dictionary] = []
+var avatars: Array[Dictionary] = []
 var last_miracle_round: int = 0
 var last_military_round: int = 0
 var last_error = ""
 var last_simulated_round: int = 0
 
 func capture_entities() -> Dictionary:
-	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "miracles": miracles.duplicate(true), "last_miracle_round": last_miracle_round, "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
+	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "avatars": avatars.duplicate(true), "miracles": miracles.duplicate(true), "last_miracle_round": last_miracle_round, "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
 
 func restore_entities(data: Dictionary) -> void:
+	avatars.assign(data.get("avatars", []).duplicate(true))
+	for av in avatars:
+		for key in ["cell_index", "created_round", "last_command_round"]: av[key] = int(av[key])
 	last_simulated_round = int(data.get("last_simulated_round", 0))
 	last_military_round = int(data.get("last_military_round", 0))
 	last_miracle_round = int(data.get("last_miracle_round", 0))
@@ -216,6 +221,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		army_ids[army["id"]] = true
 		origins[army["origin_city_id"]] = true
 		occupied[army["cell_index"]] = true
+	if not AvatarRules.validate(data.get("avatars", []), cells, data.get("armies", []), civ_ids, deity_ids): return false
 	return true
 
 static func army_can_enter(cell: Dictionary, naval_tier: int) -> bool:
