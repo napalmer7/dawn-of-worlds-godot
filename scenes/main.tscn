@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://c8r785tq67x1y"]
+[gd_scene load_steps=14 format=3 uid="uid://c8r785tq67x1y"]
 
 [ext_resource type="Script" path="res://scripts/simulation/world_grid.gd" id="1_grid"]
 [ext_resource type="Script" path="res://scripts/simulation/combat_engine.gd" id="2_combat"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/simulation/geopolitics.gd" id="10_geo"]
 [ext_resource type="Script" path="res://scripts/simulation/army_system.gd" id="11_armies"]
 [ext_resource type="Script" path="res://scripts/simulation/orders.gd" id="12_orders"]
+[ext_resource type="Script" path="res://scripts/simulation/miracles.gd" id="13_miracles"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("8_game")
@@ -45,5 +46,8 @@ script = ExtResource("11_armies")
 
 [node name="Orders" type="Node" parent="."]
 script = ExtResource("12_orders")
+
+[node name="Miracles" type="Node" parent="."]
+script = ExtResource("13_miracles")
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]

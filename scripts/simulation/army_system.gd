@@ -186,13 +186,15 @@ func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking:
 	var realm_orders = orders.effects(civ_id)
 	var city_orders = orders.effects(city.get("civ_id", ""), city.get("id", ""))
 	var order_bonus = int(realm_orders["attack"] if attacking else realm_orders["defense"] + city_orders["city_defense"])
-	return {"tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
+	var miracle = get_parent().get_node("Miracles").effects(int(city.get("cell_index", army.get("cell_index", -1))))
+	return {"tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
 
 func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target: int, round_number: int) -> void:
 	var enemy_id: String = defender["civ_id"] if not defender.is_empty() else city["civ_id"]
 	var report: Dictionary = get_parent().get_node("CombatEngine").resolve_battle(_participant(attacker["civ_id"], attacker, {}, true), _participant(enemy_id, defender, city, false), grid.cells[target])
 	report.merge({"attacker_name": attacker["name"], "defender_name": defender.get("name", city.get("name", "Garrison")), "attacker_civ_id": attacker["civ_id"], "defender_civ_id": enemy_id, "city_civ_id": city.get("civ_id", ""), "attacker_destroyed": report["margin"] < 0, "defender_destroyed": not defender.is_empty() and report["margin"] > 0, "population_before": city.get("population", 0), "population_after": city.get("population", 0), "relocated_to": "", "extinguished": false, "walls_before": city.get("wall_defense", 0), "walls_after": city.get("wall_defense", 0)})
 	attacker["target_index"] = -1
+	report["removed_miracles"] = []
 	attacker["last_battle_round"] = round_number
 	attacker["fatigue"] = mini(int(attacker["fatigue"]) + 1, 2147483647)
 	if not defender.is_empty():
@@ -211,6 +213,7 @@ func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target
 			var consequences = registry.reconcile_civilization(city["civ_id"])
 			report["relocated_to"] = consequences["relocated_to"]
 			report["extinguished"] = consequences["extinguished"]
+			report["removed_miracles"] = consequences["removed_miracles"]
 		report["population_after"] = city["population"]
 		report["walls_after"] = city["wall_defense"]
 		report["wall_damage"] = int(report["walls_before"]) - int(report["walls_after"])
@@ -223,6 +226,7 @@ func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target
 	if report["city_ruined"]: text += " City ruined; population %d → %d." % [report["population_before"], report["population_after"]]
 	if not report["relocated_to"].is_empty(): text += " Capital relocated to " + report["relocated_to"] + "."
 	if report["extinguished"]: text += " The defending realm became extinct."
+	for miracle in report["removed_miracles"]: text += " " + miracle["name"] + " ended with its ruined target."
 	EventBus.chronicle_entry_logged.emit({"text": text, "category": "conflict", "action": "battle", "cost": 0, "age": GameManager.current_age, "round": round_number, "year": GameManager.current_year, "battle_report": report.duplicate(true)})
 	if report["extinguished"]: EventBus.civilization_extinguished.emit(city["civ_id"], "Last active city lost in battle")
 	EventBus.battle_resolved.emit(report.duplicate(true))

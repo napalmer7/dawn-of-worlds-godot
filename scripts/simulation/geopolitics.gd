@@ -9,9 +9,14 @@ var simulating = false
 func fertility(cell: Dictionary) -> float:
 	return clampf(float(cell.get("fertility", FERTILITY.get(cell["terrain"], 0.0))), 0.0, 1.0)
 
+func effective_fertility(cell: Dictionary, civ: Dictionary) -> float:
+	var order_effects = get_parent().get_node("Orders").effects(civ.get("id", ""), cell.get("city_id", ""))
+	var miracle = get_parent().get_node("Miracles").effects(int(cell.get("index", -1)))
+	var base = fertility(cell) if miracle["fertility_override"] < 0 else float(miracle["fertility_override"])
+	return minf(1.0, base * order_effects["fertility_multiplier"])
+
 func growth_rate(cell: Dictionary, race: Dictionary, civ: Dictionary) -> float:
-	var order_effects = get_parent().get_node("Orders").effects(civ["id"], cell.get("city_id", ""))
-	var rate = 0.05 + minf(1.0, fertility(cell) * order_effects["fertility_multiplier"]) * 0.08
+	var rate = 0.05 + effective_fertility(cell, civ) * 0.08
 	if cell["terrain"] in ["plains", "forest"]: rate += 0.03
 	if cell["terrain"] in ["desert", "tundra"]: rate -= 0.04
 	var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
@@ -86,7 +91,8 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		var civ: Dictionary = civs[city["civ_id"]]
 		var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
 		var order_effects = get_parent().get_node("Orders").effects(civ["id"], city["id"])
-		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]) + int(order_effects["wealth_income"]), MAX_POPULATION)
+		var miracle = get_parent().get_node("Miracles").effects(int(city["cell_index"]))
+		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]) + int(order_effects["wealth_income"]) + int(miracle["wealth_income"]), MAX_POPULATION)
 		var old_population = int(city["population"])
 		var growth = int(floor(old_population * growth_rate(cells[int(city["cell_index"])], races[civ["race_id"]], civ)))
 		city["population"] = mini(old_population + growth, MAX_POPULATION)

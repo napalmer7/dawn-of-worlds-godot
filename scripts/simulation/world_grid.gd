@@ -6,6 +6,7 @@ extends Node2D
 const ROWS: int = 24
 const COLS: int = 48
 const TOTAL_BLOCKS: int = 1152
+const MiracleRules = preload("res://scripts/simulation/miracle_rules.gd")
 
 const TERRAIN_TYPES = {
 	"deep_ocean": { "color": Color("102a40"), "name": "Deep Ocean", "is_water": true },
@@ -30,6 +31,7 @@ var show_resources: bool = true
 var atlas_canvas: Control
 var last_power_error = ""
 var catastrophe_preview: Dictionary = {} # Transient UI overlay; never serialized.
+var miracle_preview_index = -1 # Transient weaving target, never serialized.
 
 var atlas_origin: Vector2 = Vector2(24, 80)
 var atlas_size: Vector2 = Vector2(880, 440)
@@ -170,12 +172,15 @@ func draw_atlas(canvas: Control) -> void:
 	var realm_colors: Dictionary = {}
 	var army_cells: Dictionary = {}
 	var ruined_cells: Dictionary = {}
+	var miracle_cells: Dictionary = {}
 	var registry = get_parent().get_node_or_null("CivilizationRegistry")
 	if registry:
 		for civ in registry.civilizations: realm_colors[civ["id"]] = Color.html(civ["color"])
 		for army in registry.armies: army_cells[int(army["cell_index"])] = army["civ_id"]
 		for city in registry.cities:
 			if city["is_ruined"]: ruined_cells[int(city["cell_index"])] = true
+		for miracle in registry.miracles:
+			if miracle["created_round"] <= GameManager.current_round and miracle["expires_after_round"] >= GameManager.current_round and MiracleRules.valid_location(miracle, cells, registry.civilizations, registry.cities): miracle_cells[int(miracle["cell_index"])] = miracle["effect"]
 	for cell in cells:
 		var position = atlas_origin - canvas.get_global_rect().position + Vector2(float(cell["col"]) * block_w, float(cell["row"]) * block_h)
 		var rect = Rect2(position, Vector2(block_w, block_h))
@@ -220,6 +225,10 @@ func draw_atlas(canvas: Control) -> void:
 			var preview_color = Color("ef7567") if catastrophe_preview[int(cell["index"])] else Color("edbc69")
 			canvas.draw_rect(rect, Color(preview_color, 0.38))
 			canvas.draw_rect(rect.grow(-0.5), preview_color, false, 1.2)
+		if miracle_cells.has(int(cell["index"])):
+			var color: Color = {"blessing_of_abundance": Color("7ce0b8"), "leyline_conflux": Color("b7a1ee"), "holy_sanctuary": Color("f4d887")}[miracle_cells[int(cell["index"])]]
+			canvas.draw_arc(center, radius * 1.8, 0, TAU, 16, color, 1.5)
+		if miracle_preview_index == int(cell["index"]): canvas.draw_rect(rect.grow(-0.5), Color("c9b2ff"), false, 2.4)
 	canvas.draw_rect(Rect2(atlas_origin - canvas.get_global_rect().position, atlas_size), Color("6b5b3e"), false, 1.0)
 
 func _input(event: InputEvent) -> void:
@@ -393,6 +402,8 @@ func shape_land(deity_id: String, targets: Array[int], target_terrain: String, s
 	if released_claim:
 		var registry = get_parent().get_node_or_null("CivilizationRegistry")
 		if registry: registry.entities_changed.emit()
+	var miracles = get_parent().get_node_or_null("Miracles")
+	if miracles: miracles.cancel_invalid("terrain changed")
 	queue_redraw()
 	return true
 

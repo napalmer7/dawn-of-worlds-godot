@@ -1,6 +1,6 @@
 # Dawn of Worlds development roadmap
 
-Updated November 14, 2026.
+Updated November 15, 2026.
 
 The Godot game is a partial port of the original TypeScript game. Use the original application and source as references for established interactions and visual hierarchy, alongside GAME_SPECIFICATION.md. Resolve differences between implemented rules and the specification explicitly rather than assuming they agree.
 
@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 778 automated checks pass across nine suites, including 131 order checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is custom miracle weaving.
+Current validation: 889 automated checks pass across ten suites, including 111 miracle checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is divine avatars.
 
 ## Deferred: interface polish and possible redesign
 
@@ -100,16 +100,24 @@ Implemented on codex/catastrophes-and-survival: four disasters at 10 power, shar
 
 Implemented on `codex/holy-and-arcane-orders`: five chapter roles, canonical founding/command costs, derived combat/fertility/income effects, one command per order per round, saved cooldowns, dormant ruined chapters, owned controls and world roster. Native controls were rendered at 1280×720 and 800×480. NPC founding and chapter relocation/rebuilding remain planned.
 
-## Next: custom miracle weaving
+## Completed: custom miracle weaving
 
-- [ ] Replace the miracle placeholder with named, bounded effects and canonical 5-power spending.
-- [ ] Add targeting, effect previews, clear durations/limits and real consequences in the shared world.
-- [ ] Persist effects/history and verify expiry, destruction interactions and save/load without replay.
+- [x] Replace the miracle placeholder with named, bounded effects and canonical 5-power spending.
+- [x] Add targeting, effect previews, clear durations/limits and real consequences in the shared world.
+- [x] Persist effects/history and verify expiry, destruction interactions and save/load without replay.
+
+Implemented on `codex/custom-miracle-weaving`: named Abundance, Leyline and Sanctuary gifts at 5 power in every age, lasting 1–3 completed rounds. Reviewed previews, active roster, map markers and inspection accompany derived fertility, income and local defense effects. Expiry follows combat and demographics; unsuitable terrain, ruined settlements and extinct recipients cancel gifts. Disasters preserve blessings whose resulting targets remain suitable. Save/Load/Continue preserve effects without replay. Screens were inspected at 1280×720 and 800×480.
+
+## Next: divine avatars
+
+- [ ] Establish named avatars with bounded roles, ownership and saved world locations using canonical creation costs (10/7/8 by age).
+- [ ] Add clear inspection and commands with canonical Command Avatar costs (2/1/1), reviewed targets and real world effects.
+- [ ] Verify command limits, destruction interactions, persistence and accessible native controls.
 
 ## Later: divine systems and graphical expansion
 
 - [ ] Autonomous NPC military decisions and diplomacy; battle-driven capital relocation/extinction are already implemented.
-- [ ] Avatars, race evolution and rebuilding ruined settlements/chapters.
+- [ ] Race evolution and rebuilding ruined settlements/chapters.
 - [ ] Pantheon relationships and richer chronicles.
 - [ ] Map overlays and 3D globe presentation, using the same underlying world state.
 

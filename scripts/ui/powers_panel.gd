@@ -8,6 +8,7 @@ signal research_requested
 signal armies_requested
 signal catastrophe_requested
 signal orders_requested
+signal weave_requested
 var world_grid: Node
 var action_buttons: Dictionary = {}
 var scope_buttons: Dictionary = {}
@@ -29,6 +30,7 @@ var city_body: VBoxContainer
 var miracle_body: VBoxContainer
 var catastrophe_button: Button
 var orders_button: Button
+var weave_button: Button
 var current_category = "Land & Sky"
 
 const ACTIONS = {
@@ -146,13 +148,16 @@ func _ready() -> void:
 	UI.wrapped_label(city_body, "Research improves combat and travel. Each city supports one army. Attack routes may encounter rival cities or hosts.", 12)
 	miracle_body = VBoxContainer.new()
 	content.add_child(miracle_body)
+	UI.label(miracle_body, "CUSTOM MIRACLE WEAVING", 15, UI.GOLD)
+	UI.wrapped_label(miracle_body, "Name a blessing, choose abundance, leyline income or sanctuary defense, and review 1–3 completed rounds of effect. Cost: 5 power in every age.")
+	weave_button = UI.button(miracle_body, "Weave Miracle · 5 Power", func(): weave_requested.emit())
 	UI.label(miracle_body, "HOLY & ARCANE ORDERS", 15, UI.GOLD)
 	UI.wrapped_label(miracle_body, "Found chapters in your cities for lasting active benefits, then command their role once per round. Orders unlock in Age 2.")
 	orders_button = UI.button(miracle_body, "Orders & Chapters", func(): orders_requested.emit())
 	UI.label(miracle_body, "CATASTROPHES", 15, UI.GOLD)
 	UI.wrapped_label(miracle_body, "Meteor, Supervolcano, Deluge and Wildfire cost 10 power in every age. Select one atlas cell, preview the blast, then review the consequences before unleashing.")
 	catastrophe_button = UI.button(miracle_body, "Catastrophes · 10 Power", func(): catastrophe_requested.emit())
-	UI.wrapped_label(miracle_body, "The core ruins cities; fringe survivors need an active city outside the blast to sustain their realm. Custom miracles and avatars remain planned.", 12)
+	UI.wrapped_label(miracle_body, "The core ruins cities; fringe survivors need an active city outside the blast to sustain their realm. Avatars remain planned.", 12)
 	UI.wrapped_label(layout, "Thrift: end with 5 points or fewer to earn +1 next round (up to +3). Unspent power carries over.", 12)
 	refresh_state()
 
@@ -176,7 +181,7 @@ func refresh_state() -> void:
 	category_buttons["Races"].disabled = GameManager.current_age < 2
 	category_buttons["Cities"].disabled = GameManager.current_age < 2
 	category_buttons["Miracles"].disabled = false
-	category_buttons["Miracles"].tooltip_text = "Found and command orders, or review catastrophes. Custom miracles and avatars remain planned."
+	category_buttons["Miracles"].tooltip_text = "Found and command orders, or review catastrophes. Avatars remain planned."
 	category_buttons["Cities"].tooltip_text = "Armies unlock in Age 2." if GameManager.current_age < 2 else "Mobilize and command armies."
 	category_buttons["Races"].tooltip_text = "Sentient races awaken in Age 2." if GameManager.current_age < 2 else "Create a race and its founding civilization."
 	if current_category in ["Races", "Cities"] and GameManager.current_age < 2: current_category = "Land & Sky"

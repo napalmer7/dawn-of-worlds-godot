@@ -1,4 +1,5 @@
 extends RefCounted
+const MiracleRules = preload("res://scripts/simulation/miracle_rules.gd")
 const NAMES = {"meteor": "Meteor", "supervolcano": "Supervolcano", "deluge": "Deluge", "wildfire": "Wildfire"}
 static func _integer(value: Variant, minimum: int, maximum: int) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and floor(float(value)) == float(value) and value >= minimum and value <= maximum
@@ -39,6 +40,7 @@ static func is_valid(data: Variant) -> bool:
 		if not civ is Dictionary or not _text(civ.get("id")) or not _text(civ.get("name"), 64): return false
 	for move in data["relocations"]:
 		if not move is Dictionary or not _text(move.get("civ_id")) or not _text(move.get("city_id")) or not _text(move.get("city_name"), 64): return false
+	if not MiracleRules.valid_removed(data.get("removed_miracles", [])): return false
 	return true
 
 static func describe(data: Dictionary) -> String:
@@ -50,4 +52,5 @@ static func describe(data: Dictionary) -> String:
 	for move in data["relocations"]: text += "Capital relocates to %s.\n" % move["city_name"]
 	for civ in data["extinguished_civs"]: text += "%s becomes extinct; no active city survived outside the blast.\n" % civ["name"]
 	for army in data["removed_armies"]: text += "%s lost at #%d.\n" % [army["name"], army["cell_index"]]
+	for miracle in data.get("removed_miracles", []): text += "%s ends at #%d.\n" % [miracle["name"], miracle["cell_index"]]
 	return text

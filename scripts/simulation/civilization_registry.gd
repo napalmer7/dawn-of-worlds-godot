@@ -5,6 +5,7 @@ signal entities_changed
 const RaceModel = preload("res://scripts/simulation/race.gd")
 const Heraldry = preload("res://scripts/simulation/heraldry.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
+const MiracleRules = preload("res://scripts/simulation/miracle_rules.gd")
 const STATURES = ["Small", "Medium", "Large"]
 const LIMBS = ["Bipedal", "Quadrupedal", "Winged", "Many-limbed"]
 const METABOLISMS = ["Warm-blooded", "Cold-blooded", "Magical"]
@@ -14,16 +15,22 @@ var civilizations: Array[Dictionary] = []
 var cities: Array[Dictionary] = []
 var armies: Array[Dictionary] = []
 var orders: Array[Dictionary] = []
+var miracles: Array[Dictionary] = []
+var last_miracle_round: int = 0
 var last_military_round: int = 0
 var last_error = ""
 var last_simulated_round: int = 0
 
 func capture_entities() -> Dictionary:
-	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
+	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "miracles": miracles.duplicate(true), "last_miracle_round": last_miracle_round, "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
 
 func restore_entities(data: Dictionary) -> void:
 	last_simulated_round = int(data.get("last_simulated_round", 0))
 	last_military_round = int(data.get("last_military_round", 0))
+	last_miracle_round = int(data.get("last_miracle_round", 0))
+	miracles.assign(data.get("miracles", []).duplicate(true))
+	for miracle in miracles:
+		for key in ["cell_index", "created_round", "duration_rounds", "expires_after_round"]: miracle[key] = int(miracle[key])
 	armies.assign(data.get("armies", []).duplicate(true))
 	orders.assign(data.get("orders", []).duplicate(true))
 	for order in orders:
@@ -137,6 +144,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 	if not data is Dictionary: return false
 	if not integer_between(data.get("last_simulated_round", 0), 0, 2147483647): return false
 	if not integer_between(data.get("last_military_round", 0), 0, 2147483647): return false
+	if not integer_between(data.get("last_miracle_round", 0), 0, 2147483647): return false
 	for key in ["races", "civilizations", "cities"]:
 		if not data.get(key) is Array or data[key].size() > cells.size(): return false
 	var race_ids: Dictionary = {}
@@ -186,6 +194,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not cell["city_id"].is_empty() and (not cell["city_id"] in city_ids or city_ids[cell["city_id"]]["cell_index"] != cell["index"]): return false
 		if not cell.get("civ_id", "").is_empty() and not cell["civ_id"] in civ_ids: return false
 	if not OrderRules.validate(data.get("orders", []), civ_ids, city_ids, deity_ids): return false
+	if not MiracleRules.validate(data.get("miracles", []), cells, civ_ids, city_ids, deity_ids): return false
 	var forces = data.get("armies", [])
 	if not forces is Array or forces.size() > cells.size(): return false
 	var army_ids: Dictionary = {}
@@ -216,7 +225,7 @@ static func army_can_enter(cell: Dictionary, naval_tier: int) -> bool:
 	return cell["elevation"] > 0
 
 func reconcile_civilization(civ_id: String) -> Dictionary:
-	var result = {"relocated_to": "", "extinguished": false}
+	var result = {"relocated_to": "", "extinguished": false, "removed_miracles": []}
 	var civ: Dictionary = {}
 	for candidate in civilizations:
 		if candidate["id"] == civ_id: civ = candidate
@@ -239,4 +248,14 @@ func reconcile_civilization(civ_id: String) -> Dictionary:
 			active.sort_custom(func(a, b): return a["population"] > b["population"] if a["population"] != b["population"] else a["id"] < b["id"])
 			civ["capital_city_id"] = active[0]["id"]
 			result["relocated_to"] = active[0]["name"]
+	result["removed_miracles"] = prune_miracles()
 	return result
+
+func prune_miracles() -> Array:
+	var removed: Array = []
+	var cells: Array = get_parent().get_node("WorldGrid").cells
+	for record in miracles.duplicate():
+		if not MiracleRules.valid_location(record, cells, civilizations, cities):
+			removed.append(MiracleRules.summary(record))
+			miracles.erase(record)
+	return removed

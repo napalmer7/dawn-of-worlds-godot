@@ -9,7 +9,7 @@ try {
     New-Item -ItemType Directory -Force -Path $testDataPath | Out-Null
     $env:APPDATA = $testDataPath
     $env:DAWN_TEST_RUN = '1'
-    foreach ($suite in @('test_sessions', 'test_gameplay_ui', 'test_civilizations', 'test_geopolitics', 'test_npc_actions', 'test_research', 'test_armies', 'test_catastrophes', 'test_orders')) {
+    foreach ($suite in @('test_sessions', 'test_gameplay_ui', 'test_civilizations', 'test_geopolitics', 'test_npc_actions', 'test_research', 'test_armies', 'test_catastrophes', 'test_orders', 'test_miracles')) {
         $logPath = Join-Path $testDataPath ($suite + '.log')
         $output = & $GodotExecutable --headless --path $projectPath --log-file $logPath --script "res://tests/$suite.gd" 2>&1 | Out-String
         $result = $LASTEXITCODE

@@ -219,7 +219,7 @@ Saves live in Godot's `user://saves/` folder as versioned JSON records, one per 
 
 The gameplay screen uses the same dark/gold theme as the start and load menus. The atlas and powers dock have separate layout areas. **Hide Powers** expands the atlas area; **Show Powers** restores the dock. Compact windows scroll to keep lower controls reachable.
 
-The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate, miracle tools and the 3D globe are marked unavailable. Cities now opens military commands.
+The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate tools and the 3D globe are marked unavailable. Cities now opens military commands.
 
 **Pantheon**, **Chronicle**, and **Guide** open themed informational dialogs using the current game data.
 
@@ -294,6 +294,16 @@ Commands cost **3/2 power in Ages 2/3**, with one successful command per order p
 
 A ruined or empty chapter becomes **dormant**: its benefits and commands stop immediately. Orders remain historical records when a realm survives or becomes extinct. Their records, cooldowns and host relationships survive Save, Load and Continue without repeating founding wealth or commands. Older saves begin with no orders. NPC automatic founding and chapter relocation/rebuilding remain future work.
 
+### Custom Miracle Weaving
+
+Select one atlas cell and open **Miracles**, or **Miracles → Weave a Miracle**. Give the blessing a name, choose an effect and a duration of 1–3 completed rounds, then **Review** and **Weave**. Each gift costs **5 power in every age**, including the current round in its duration. Browsing and cancelling are free. Changing the form, target or world invalidates the review.
+
+- **Blessing of Abundance** makes effective fertility 1.0 on dry land, including unoccupied land that may later be settled.
+- **Leyline Conflux** grants an inhabited city up to 10 additional wealth per completed round, subject to its wealth cap.
+- **Holy Sanctuary** adds 2 local city defense, shown separately in battle reports.
+
+Positive gifts may bless rival cities. Only one miracle can occupy a cell, and capped effects cannot spend power. Base fertility and walls remain unchanged. Gifts expire after that round's combat, growth and income. Flooding, ruins or extinction end gifts whose targets become unsuitable; disasters preserve gifts on suitable surviving targets. The active roster, map rings, survey, civilization inspector and Chronicle show their status. Save, Load and Continue preserve remaining duration without replaying effects; older saves begin with no active miracles.
+
 ### Regression Checks
 
 From the project folder on Windows:
@@ -302,7 +312,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its nine suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival and orders. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its ten suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders and miracles. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 
