@@ -230,7 +230,7 @@ The atlas supports click/drag and Shift-click selection, a resource toggle, a te
 3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
 4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
 
-Founding records survive Save, Load and Continue. Water shaping protects settlements, ruins and armies; dedicated catastrophes are a future step. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
+Founding records survive Save, Load and Continue. Water shaping protects settlements, ruins and armies; use the reviewed Catastrophes controls for destructive changes. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
 
 ### Growth and Frontier Settlements
 
@@ -266,7 +266,17 @@ A hostile army or inhabited rival city along the route triggers a battle and sto
 
 Margins 1–4 damage walls but leave the city active. A margin of at least 5 ruins the city, levels its walls and removes 70% of its population. A surviving city becomes the capital if needed; losing every active city marks the realm extinct, removes its remaining armies and releases non-city territory. Ruins remain historical records. Sacking does not transfer sovereignty.
 
-Army banners and ruined-city crosses appear on the atlas; survey and Civilizations show the current records. **Last Battle Report** shows the actual rolls, modifiers, losses and capital/extinction consequences and remains available after loading. Saving or continuing never repeats a march or battle. NPC realms defend with their researched garrisons; autonomous military campaigns, diplomacy and catastrophes are later milestones.
+Army banners and ruined-city crosses appear on the atlas; survey and Civilizations show the current records. **Last Battle Report** shows the actual rolls, modifiers, losses and capital/extinction consequences and remains available after loading. Saving or continuing never repeats a march or battle. NPC realms defend with their researched garrisons; autonomous military campaigns and diplomacy are later milestones.
+
+### Catastrophes and Survival
+
+Select exactly one atlas cell and open **Catastrophes**, or **Miracles → Catastrophes**. Meteor, Supervolcano, Deluge and Wildfire each cost **10 power in every age**. The popup sits beside the atlas: red cells mark the core, amber cells the fringe, within a wrapped 3.8-cell radius. Browse freely, then press **Review Impact** before **Unleash**. The impact summary predicts the actual population/army losses, ruins, capital relocation and extinction. Cancel spends nothing; changing target, type or world invalidates review.
+
+Meteor leaves a flooded crater; Supervolcano raises volcanic land; Deluge submerges the blast region; Wildfire burns dry land/forests and lowers fertility while sparing water. Core cities retain 10% of their population as ruins; fringe cities retain 30% and survive if dry. Deluge ruins every flooded city. Forces in the effective blast are lost.
+
+A damaged realm needs an active city **outside** the blast to survive. Otherwise its remaining fringe settlements collapse into ruins, remote armies disband and non-city claims are released. Surviving realms move affected capitals to their largest outside city. Sunken ruins remain linked historical records; they do not grow, earn income or mobilize.
+
+The aftermath opens after casting. **Last Report** reopens it after saving/loading, including exact losses and surviving capitals. No disaster replays on Load or Continue. No-effect targets and stale reviews cannot spend power. Catastrophes remain player-directed; automatic NPC disasters and rebuilding ruins are future work.
 
 ### Regression Checks
 
@@ -276,7 +286,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its seven suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research and armies/conflict. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its eight suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict and catastrophes/survival. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

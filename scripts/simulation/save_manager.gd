@@ -3,6 +3,7 @@ extends Node
 const VERSION = 2
 const Registry = preload("res://scripts/simulation/civilization_registry.gd")
 const BattleReport = preload("res://scripts/simulation/battle_report.gd")
+const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 const TERRAINS = ["deep_ocean", "ocean", "shallow_water", "plains", "forest", "hills", "mountains", "swamp", "desert", "tundra", "volcanic"]
 var save_directory: String = "user://saves"
 var last_error: String = ""
@@ -65,6 +66,7 @@ func validate_state(state: Dictionary) -> bool:
 	for entry in state["history"]:
 		if not entry is Dictionary: return false
 		if entry.has("battle_report") and not BattleReport.is_valid(entry["battle_report"]): return false
+		if entry.has("catastrophe_report") and not CatastropheReport.is_valid(entry["catastrophe_report"]): return false
 	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
 	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
 	if state["entities"].get("last_military_round", 0) >= manager["current_round"]: return false

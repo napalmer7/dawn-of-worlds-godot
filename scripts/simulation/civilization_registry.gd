@@ -168,7 +168,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not integer_between(city.get("wealth", 0), 0, 2147483647): return false
 		var cell: Dictionary = cells[int(city["cell_index"])]
 		if cell["city_id"] != city["id"] or cell.get("civ_id") != city["civ_id"] or cell["city_name"] != city["name"] or cell["population"] != city["population"]: return false
-		if cell["terrain"] in ["deep_ocean", "ocean", "shallow_water"] or cell["elevation"] <= 0: return false
+		if not city["is_ruined"] and (cell["terrain"] in ["deep_ocean", "ocean", "shallow_water"] or cell["elevation"] <= 0): return false
 		city_ids[city["id"]] = city
 	for civ in data["civilizations"]:
 		if not civ.get("capital_city_id") in city_ids or city_ids[civ["capital_city_id"]]["civ_id"] != civ["id"]: return false

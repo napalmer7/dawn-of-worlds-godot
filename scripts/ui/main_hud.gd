@@ -7,6 +7,8 @@ const RaceDialog = preload("res://scripts/ui/race_creation_dialog.gd")
 const ResearchDialog = preload("res://scripts/ui/tech_tree_modal.gd")
 const ArmyDialog = preload("res://scripts/ui/army_panel.gd")
 const BattleDialog = preload("res://scripts/ui/battle_modal.gd")
+const CatastropheDialog = preload("res://scripts/ui/catastrophe_panel.gd")
+const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 var world_grid: Node2D
 var map_surface: Control
 var powers_panel: PanelContainer
@@ -34,6 +36,8 @@ var research_button: Button
 var armies_button: Button
 var army_dialog: PopupPanel
 var battle_dialog: PopupPanel
+var catastrophe_dialog: PopupPanel
+var catastrophes_button: Button
 
 func _ready() -> void:
 	world_grid = get_tree().root.find_child("WorldGrid", true, false)
@@ -95,6 +99,8 @@ func _build_layout() -> void:
 	research_button.tooltip_text = "Guide technology in your civilizations. Unlocks in Age 2."
 	armies_button = UI.button(navigation, "Armies", _open_armies)
 	armies_button.tooltip_text = "Mobilize, march and inspect your forces and battle reports."
+	catastrophes_button = UI.button(navigation, "Catastrophes", _open_catastrophes)
+	catastrophes_button.tooltip_text = "Preview and review a disaster before unleashing it for 10 power."
 	var globe = UI.button(navigation, "3D Globe · Soon")
 	globe.disabled = true
 	globe.tooltip_text = "The 3D globe is planned; the 2D atlas is available now."
@@ -156,6 +162,7 @@ func _build_layout() -> void:
 	powers_panel.create_race_requested.connect(_open_race_form)
 	powers_panel.research_requested.connect(_open_research)
 	powers_panel.armies_requested.connect(_open_armies)
+	powers_panel.catastrophe_requested.connect(_open_catastrophes)
 	body.add_child(powers_panel)
 	var footer = HBoxContainer.new()
 	layout.add_child(footer)
@@ -185,6 +192,17 @@ func _build_layout() -> void:
 	battle_dialog = BattleDialog.new()
 	surface.add_child(battle_dialog)
 	army_dialog.report_requested.connect(battle_dialog.show_battle_result)
+	catastrophe_dialog = CatastropheDialog.new()
+	catastrophe_dialog.system = world_grid.get_parent().get_node("CatastropheSystem")
+	catastrophe_dialog.world_grid = world_grid
+	surface.add_child(catastrophe_dialog)
+	catastrophe_dialog.report_requested.connect(_show_catastrophe_report)
+
+func _open_catastrophes() -> void:
+	catastrophe_dialog.open_panel()
+
+func _show_catastrophe_report(report: Dictionary) -> void:
+	_open_dialog("Catastrophe Aftermath", CatastropheReport.describe(report))
 
 func _open_armies() -> void:
 	army_dialog.open_panel()
@@ -314,7 +332,7 @@ func _show_chronicle() -> void:
 	_open_dialog("The Great Chronicle", content)
 
 func _show_guide() -> void:
-	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Mana spending, climate and 3D tools will follow later.")
+	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Open Catastrophes, or Miracles → Catastrophes, with exactly one atlas cell selected. All four disasters cost 10 power in every age. The colored atlas overlay shows the core and fringe; Review Impact lists the actual losses, ruins, capital relocations and extinction before Unleash is enabled. Changing the target, type or world requires another review. A realm needs an active city outside the blast to survive. Last Report reopens the saved aftermath. Mana spending, custom miracles, climate and 3D tools will follow later.")
 
 func _open_race_form() -> void:
 	if world_grid.selected_indices.size() != 1:

@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 538 automated checks pass across seven suites: sessions, interface, civilization, geopolitics, NPC, player research and armies. Military controls and battle reports were rendered and inspected at 1280×720 and 800×480. The next implementation step is catastrophes. Water shaping continues to protect settlements, ruins and armies; catastrophes require explicit destruction rules.
+Current validation: 647 automated checks pass across eight suites, including 109 catastrophe checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is holy and arcane orders.
 
 ## Deferred: interface polish and possible redesign
 
@@ -83,17 +83,25 @@ Implemented on `codex/armies-and-conflict`, using saved civilizations and shared
 - [x] Connect battle resolution to live martial/arcane/naval and racial bonuses, terrain and walls; apply recorded consequences to actual armies and settlements.
 - [x] Present battle reports and verify save/load, ruined cities, surviving capitals and extinction consistently with the destruction milestone.
 
-## Next: catastrophes and survival
+## Completed: catastrophes and survival
 
-- [ ] Replace the placeholder catastrophe routine with validated, paid powers operating on actual registry records.
-- [ ] Apply blast terrain/population effects consistently to cities, armies and map cells, including submerged ruins.
-- [ ] Reuse settlement reconciliation for surviving capitals/extinction and persist the resulting history.
-- [ ] Add targeting, affected-area previews, clear consequences and save/load regression checks.
+- [x] Replace the placeholder catastrophe routine with validated, paid powers operating on actual registry records.
+- [x] Apply blast terrain/population effects consistently to cities, armies and map cells, including submerged ruins.
+- [x] Reuse settlement reconciliation for surviving capitals/extinction and persist the resulting history.
+- [x] Add targeting, affected-area previews, clear consequences and save/load regression checks.
+
+Implemented on codex/catastrophes-and-survival: four disasters at 10 power, shared pure forecast/commit plan, state/type/target-bound review, core/fringe atlas overlay, outside-city survival rule, sunken historical ruins and validated persistent aftermath reports. NPC disaster policies and rebuilding remain future work.
+
+## Next: holy and arcane orders
+
+- [ ] Establish named holy/arcane orders in owned civilizations using canonical Create Order costs.
+- [ ] Persist each order's realm, patron, founding location and role; expose inspection and clear costs/locks.
+- [ ] Connect Command Order to a bounded, visible effect and record real outcomes in the Chronicle.
 
 ## Later: divine systems and graphical expansion
 
 - [ ] Autonomous NPC military decisions and diplomacy; battle-driven capital relocation/extinction are already implemented.
-- [ ] Orders, miracles, avatars, and race evolution.
+- [ ] Custom miracles, avatars, race evolution and rebuilding ruined settlements.
 - [ ] Pantheon relationships and richer chronicles.
 - [ ] Map overlays and 3D globe presentation, using the same underlying world state.
 

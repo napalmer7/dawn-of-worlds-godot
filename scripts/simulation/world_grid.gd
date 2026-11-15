@@ -29,6 +29,7 @@ var ripple_scope: String = "cascade"
 var show_resources: bool = true
 var atlas_canvas: Control
 var last_power_error = ""
+var catastrophe_preview: Dictionary = {} # Transient UI overlay; never serialized.
 
 var atlas_origin: Vector2 = Vector2(24, 80)
 var atlas_size: Vector2 = Vector2(880, 440)
@@ -215,6 +216,10 @@ func draw_atlas(canvas: Control) -> void:
 		elif cell["index"] == hovered_index:
 			canvas.draw_rect(rect, Color(1, 1, 1, 0.12))
 			canvas.draw_rect(rect.grow(-0.5), Color("d4e5f5"), false, 1.2)
+		if catastrophe_preview.has(int(cell["index"])):
+			var preview_color = Color("ef7567") if catastrophe_preview[int(cell["index"])] else Color("edbc69")
+			canvas.draw_rect(rect, Color(preview_color, 0.38))
+			canvas.draw_rect(rect.grow(-0.5), preview_color, false, 1.2)
 	canvas.draw_rect(Rect2(atlas_origin - canvas.get_global_rect().position, atlas_size), Color("6b5b3e"), false, 1.0)
 
 func _input(event: InputEvent) -> void:
@@ -313,7 +318,7 @@ func shape_land(deity_id: String, targets: Array[int], target_terrain: String, s
 			if cell["city_id"].is_empty(): continue
 			for index in targets:
 				if compute_distance(cell, cells[index]) <= radius:
-					last_power_error = "A settlement would be submerged. Water shaping protects cities and ruins; catastrophes will follow later."
+					last_power_error = "A settlement would be submerged. Water shaping protects cities and ruins; use a reviewed catastrophe for destructive changes."
 					return false
 	last_power_error = "Wait for your turn and make sure you have enough power."
 	if not GameManager.spend_power(deity_id, "shape_land"):

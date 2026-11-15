@@ -6,6 +6,7 @@ signal collapse_requested
 signal create_race_requested
 signal research_requested
 signal armies_requested
+signal catastrophe_requested
 var world_grid: Node
 var action_buttons: Dictionary = {}
 var scope_buttons: Dictionary = {}
@@ -24,6 +25,8 @@ var race_hint: Label
 var research_button: Button
 var armies_button: Button
 var city_body: VBoxContainer
+var miracle_body: VBoxContainer
+var catastrophe_button: Button
 var current_category = "Land & Sky"
 
 const ACTIONS = {
@@ -69,6 +72,7 @@ func _ready() -> void:
 	category_buttons["Land & Sky"].pressed.connect(select_category.bind("Land & Sky"))
 	category_buttons["Races"].pressed.connect(select_category.bind("Races"))
 	category_buttons["Cities"].pressed.connect(select_category.bind("Cities"))
+	category_buttons["Miracles"].pressed.connect(select_category.bind("Miracles"))
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -138,6 +142,12 @@ func _ready() -> void:
 	UI.wrapped_label(city_body, "Mobilize from inhabited cities you founded, then issue march orders. Forces move and fight when the round completes.")
 	armies_button = UI.button(city_body, "Armies & Battle Reports", func(): armies_requested.emit())
 	UI.wrapped_label(city_body, "Research improves combat and travel. Each city supports one army. Attack routes may encounter rival cities or hosts.", 12)
+	miracle_body = VBoxContainer.new()
+	content.add_child(miracle_body)
+	UI.label(miracle_body, "CATASTROPHES", 15, UI.GOLD)
+	UI.wrapped_label(miracle_body, "Meteor, Supervolcano, Deluge and Wildfire cost 10 power in every age. Select one atlas cell, preview the blast, then review the consequences before unleashing.")
+	catastrophe_button = UI.button(miracle_body, "Catastrophes · 10 Power", func(): catastrophe_requested.emit())
+	UI.wrapped_label(miracle_body, "The core ruins cities; fringe survivors need an active city outside the blast to sustain their realm. Custom miracles and avatars remain planned.", 12)
 	UI.wrapped_label(layout, "Thrift: end with 5 points or fewer to earn +1 next round (up to +3). Unspent power carries over.", 12)
 	refresh_state()
 
@@ -160,13 +170,16 @@ func refresh_state() -> void:
 	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	category_buttons["Races"].disabled = GameManager.current_age < 2
 	category_buttons["Cities"].disabled = GameManager.current_age < 2
+	category_buttons["Miracles"].disabled = false
+	category_buttons["Miracles"].tooltip_text = "Review catastrophes; custom miracles and avatars remain planned."
 	category_buttons["Cities"].tooltip_text = "Armies unlock in Age 2." if GameManager.current_age < 2 else "Mobilize and command armies."
 	category_buttons["Races"].tooltip_text = "Sentient races awaken in Age 2." if GameManager.current_age < 2 else "Create a race and its founding civilization."
 	if current_category in ["Races", "Cities"] and GameManager.current_age < 2: current_category = "Land & Sky"
-	for category in ["Land & Sky", "Races", "Cities"]: category_buttons[category].set_pressed_no_signal(current_category == category)
+	for category in ["Land & Sky", "Races", "Cities", "Miracles"]: category_buttons[category].set_pressed_no_signal(current_category == category)
 	land_body.visible = current_category == "Land & Sky"
 	race_body.visible = current_category == "Races"
 	city_body.visible = current_category == "Cities"
+	miracle_body.visible = current_category == "Miracles"
 	var race_cost = RulesEngine.get_power_cost("create_race", GameManager.current_age)
 	create_race_button.text = "Create Race · %d Power" % race_cost if GameManager.current_age >= 2 else "Create Race · Age 2"
 	var reason = "Select exactly one empty land cell." if selected != 1 else registry.creation_error(world_grid.selected_indices[0])

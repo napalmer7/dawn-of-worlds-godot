@@ -18,12 +18,14 @@ var turn_order: Array[String] = []
 var active_deity_index: int = 0
 var is_game_active: bool = false
 var ending_turn: bool = false
+var notifying_spend: bool = false
 
 func _ready() -> void:
 	initialize_default_pantheon()
 
 func reset_game() -> void:
 	ending_turn = false
+	notifying_spend = false
 	current_age = 1
 	current_round = 1
 	age_round = 1
@@ -38,7 +40,7 @@ func reset_game() -> void:
 	start_round()
 
 func is_deity_turn(deity_id: String) -> bool:
-	return is_game_active and not ending_turn and active_deity_index >= 0 and active_deity_index < turn_order.size() and turn_order[active_deity_index] == deity_id
+	return is_game_active and not ending_turn and not notifying_spend and active_deity_index >= 0 and active_deity_index < turn_order.size() and turn_order[active_deity_index] == deity_id
 
 func initialize_default_pantheon() -> void:
 	deities = [
@@ -212,7 +214,10 @@ func spend_power(deity_id: String, action_key: String) -> bool:
 	if deity["power"] < cost:
 		return false
 	deity["power"] -= cost
+	# Notifications may refresh views, but cannot start another action or handoff.
+	notifying_spend = true
 	EventBus.deity_power_changed.emit(deity_id, deity["power"], -cost)
+	notifying_spend = false
 	return true
 
 func get_deity_by_id(deity_id: String) -> Dictionary:
