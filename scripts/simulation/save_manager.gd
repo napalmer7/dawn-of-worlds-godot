@@ -70,6 +70,8 @@ func validate_state(state: Dictionary) -> bool:
 	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
 	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
 	if state["entities"].get("last_military_round", 0) >= manager["current_round"]: return false
+	for order_record in state["entities"].get("orders", []):
+		if order_record["last_command_round"] > manager["current_round"]: return false
 	last_error = ""
 	return true
 

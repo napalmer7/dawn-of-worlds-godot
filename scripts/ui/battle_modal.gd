@@ -22,6 +22,7 @@ func show_battle_result(report: Dictionary) -> void:
 	for side in ["attacker", "defender"]:
 		report_text.text += "%s\n2d6: %d · Technology: %+d · Racial: %+d · Fatigue: -%d\n" % [side.capitalize(), report.get(side + "_roll", 0), report.get(side + "_tech", 0), report.get(side + "_racial", 0), report.get(side + "_fatigue", 0)]
 		if side == "defender": report_text.text += "Terrain: +%d · Walls: +%d\n" % [report.get("defender_terrain", 0), report.get("defender_walls", 0)]
+		report_text.text += "Orders: +%d\n" % report.get(side + "_orders", 0)
 		report_text.text += "Total: %d\n\n" % report.get(side + "_total", 0)
 	report_text.text += "Attacking army: %s\nDefending army: %s\n" % ["Destroyed" if report.get("attacker_destroyed", false) else "Survived", "Destroyed" if report.get("defender_destroyed", false) else "Survived / city garrison"]
 	if report.get("city_ruined", false): report_text.text += "City ruined. Population %d → %d. Walls leveled.\n" % [report.get("population_before", 0), report.get("population_after", 0)]

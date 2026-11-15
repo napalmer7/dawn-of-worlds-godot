@@ -10,6 +10,7 @@ static func is_valid(data: Variant) -> bool:
 		if not data.get(side + "_civ_id") is String: return false
 		if not _integer(data.get(side + "_roll"), 2, 12): return false
 		if not _integer(data.get(side + "_tech"), 0, 10) or not _integer(data.get(side + "_racial"), -100, 100): return false
+		if not _integer(data.get(side + "_orders", 0), 0, 4): return false
 		if not _integer(data.get(side + "_fatigue"), 0, 2147483647) or not _integer(data.get(side + "_total"), -2147484000, 2147484000): return false
 		if not data.get(side + "_destroyed") is bool: return false
 	for key in ["population_before", "population_after"]:

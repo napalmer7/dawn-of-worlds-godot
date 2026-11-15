@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 647 automated checks pass across eight suites, including 109 catastrophe checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is holy and arcane orders.
+Current validation: 778 automated checks pass across nine suites, including 131 order checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is custom miracle weaving.
 
 ## Deferred: interface polish and possible redesign
 
@@ -92,16 +92,24 @@ Implemented on `codex/armies-and-conflict`, using saved civilizations and shared
 
 Implemented on codex/catastrophes-and-survival: four disasters at 10 power, shared pure forecast/commit plan, state/type/target-bound review, core/fringe atlas overlay, outside-city survival rule, sunken historical ruins and validated persistent aftermath reports. NPC disaster policies and rebuilding remain future work.
 
-## Next: holy and arcane orders
+## Completed: holy and arcane orders
 
-- [ ] Establish named holy/arcane orders in owned civilizations using canonical Create Order costs.
-- [ ] Persist each order's realm, patron, founding location and role; expose inspection and clear costs/locks.
-- [ ] Connect Command Order to a bounded, visible effect and record real outcomes in the Chronicle.
+- [x] Establish named holy/arcane orders in owned civilizations using canonical Create Order costs.
+- [x] Persist each order's realm, patron, founding location and role; expose inspection and clear costs/locks.
+- [x] Connect Command Order to a bounded, visible effect and record real outcomes in the Chronicle.
+
+Implemented on `codex/holy-and-arcane-orders`: five chapter roles, canonical founding/command costs, derived combat/fertility/income effects, one command per order per round, saved cooldowns, dormant ruined chapters, owned controls and world roster. Native controls were rendered at 1280×720 and 800×480. NPC founding and chapter relocation/rebuilding remain planned.
+
+## Next: custom miracle weaving
+
+- [ ] Replace the miracle placeholder with named, bounded effects and canonical 5-power spending.
+- [ ] Add targeting, effect previews, clear durations/limits and real consequences in the shared world.
+- [ ] Persist effects/history and verify expiry, destruction interactions and save/load without replay.
 
 ## Later: divine systems and graphical expansion
 
 - [ ] Autonomous NPC military decisions and diplomacy; battle-driven capital relocation/extinction are already implemented.
-- [ ] Custom miracles, avatars, race evolution and rebuilding ruined settlements.
+- [ ] Avatars, race evolution and rebuilding ruined settlements/chapters.
 - [ ] Pantheon relationships and richer chronicles.
 - [ ] Map overlays and 3D globe presentation, using the same underlying world state.
 

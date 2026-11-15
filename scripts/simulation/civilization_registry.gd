@@ -4,6 +4,7 @@ extends Node
 signal entities_changed
 const RaceModel = preload("res://scripts/simulation/race.gd")
 const Heraldry = preload("res://scripts/simulation/heraldry.gd")
+const OrderRules = preload("res://scripts/simulation/order_rules.gd")
 const STATURES = ["Small", "Medium", "Large"]
 const LIMBS = ["Bipedal", "Quadrupedal", "Winged", "Many-limbed"]
 const METABOLISMS = ["Warm-blooded", "Cold-blooded", "Magical"]
@@ -12,17 +13,21 @@ var races: Array[Dictionary] = []
 var civilizations: Array[Dictionary] = []
 var cities: Array[Dictionary] = []
 var armies: Array[Dictionary] = []
+var orders: Array[Dictionary] = []
 var last_military_round: int = 0
 var last_error = ""
 var last_simulated_round: int = 0
 
 func capture_entities() -> Dictionary:
-	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
+	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
 
 func restore_entities(data: Dictionary) -> void:
 	last_simulated_round = int(data.get("last_simulated_round", 0))
 	last_military_round = int(data.get("last_military_round", 0))
 	armies.assign(data.get("armies", []).duplicate(true))
+	orders.assign(data.get("orders", []).duplicate(true))
+	for order in orders:
+		for key in ["founded_year", "last_command_round"]: order[key] = int(order[key])
 	for army in armies:
 		for key in ["cell_index", "target_index", "fatigue", "last_moved_round", "last_battle_round"]: army[key] = int(army[key])
 	races.assign(data["races"].duplicate(true))
@@ -180,6 +185,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 	for cell in cells:
 		if not cell["city_id"].is_empty() and (not cell["city_id"] in city_ids or city_ids[cell["city_id"]]["cell_index"] != cell["index"]): return false
 		if not cell.get("civ_id", "").is_empty() and not cell["civ_id"] in civ_ids: return false
+	if not OrderRules.validate(data.get("orders", []), civ_ids, city_ids, deity_ids): return false
 	var forces = data.get("armies", [])
 	if not forces is Array or forces.size() > cells.size(): return false
 	var army_ids: Dictionary = {}

@@ -182,7 +182,11 @@ func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking:
 	var civ = record(registry.civilizations, civ_id)
 	var race = record(registry.races, civ["race_id"])
 	var effects = technology.get_effects(civ["tech_tiers"])
-	return {"tech_bonus": effects["atk" if attacking else "def"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
+	var orders = get_parent().get_node("Orders")
+	var realm_orders = orders.effects(civ_id)
+	var city_orders = orders.effects(city.get("civ_id", ""), city.get("id", ""))
+	var order_bonus = int(realm_orders["attack"] if attacking else realm_orders["defense"] + city_orders["city_defense"])
+	return {"tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
 
 func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target: int, round_number: int) -> void:
 	var enemy_id: String = defender["civ_id"] if not defender.is_empty() else city["civ_id"]

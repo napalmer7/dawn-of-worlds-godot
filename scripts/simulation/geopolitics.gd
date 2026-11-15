@@ -10,7 +10,8 @@ func fertility(cell: Dictionary) -> float:
 	return clampf(float(cell.get("fertility", FERTILITY.get(cell["terrain"], 0.0))), 0.0, 1.0)
 
 func growth_rate(cell: Dictionary, race: Dictionary, civ: Dictionary) -> float:
-	var rate = 0.05 + fertility(cell) * 0.08
+	var order_effects = get_parent().get_node("Orders").effects(civ["id"], cell.get("city_id", ""))
+	var rate = 0.05 + minf(1.0, fertility(cell) * order_effects["fertility_multiplier"]) * 0.08
 	if cell["terrain"] in ["plains", "forest"]: rate += 0.03
 	if cell["terrain"] in ["desert", "tundra"]: rate -= 0.04
 	var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
@@ -84,7 +85,8 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		if city["is_ruined"] or city["population"] <= 0: continue
 		var civ: Dictionary = civs[city["civ_id"]]
 		var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
-		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]), MAX_POPULATION)
+		var order_effects = get_parent().get_node("Orders").effects(civ["id"], city["id"])
+		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]) + int(order_effects["wealth_income"]), MAX_POPULATION)
 		var old_population = int(city["population"])
 		var growth = int(floor(old_population * growth_rate(cells[int(city["cell_index"])], races[civ["race_id"]], civ)))
 		city["population"] = mini(old_population + growth, MAX_POPULATION)

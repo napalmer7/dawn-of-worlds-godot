@@ -278,6 +278,22 @@ A damaged realm needs an active city **outside** the blast to survive. Otherwise
 
 The aftermath opens after casting. **Last Report** reopens it after saving/loading, including exact losses and surviving capitals. No disaster replays on Load or Continue. No-effect targets and stale reviews cannot spend power. Catastrophes remain player-directed; automatic NPC disasters and rebuilding ruins are future work.
 
+### Holy and Arcane Orders
+
+Open **Orders**, or **Miracles → Orders & Chapters**, in Age 2/3. Choose an inhabited city in a realm you founded, a role, a unique title and an optional creed. Founding costs **6 power in Age 2 or 4 in Age 3** and grants 15 city wealth (35 for syndicates). There is one order of each role per realm, including dormant historical chapters.
+
+| Role | Active benefit | Command |
+|---|---|---|
+| Knightly Chapter | +1 realm attack; +2 host defense | Rally one same-realm army to clear fatigue |
+| Holy Monastic Order | +1 realm defense | Raise alignment by 1, capped at +1 |
+| Arcane College | +1 realm defense | Repair host base walls by 1, up to 3 |
+| Druidic Circle | Host fertility ×1.3, capped at 1 | Restore host base fertility by 0.1, up to 1 |
+| Shadow Syndicate | +5 host wealth each completed round | Trade mission grants up to 15 host wealth |
+
+Commands cost **3/2 power in Ages 2/3**, with one successful command per order per round. Capped/no-effect commands spend nothing. Rally preserves army movement/battle timing. The screen shows current host wealth, walls, fertility, alignment and selected-army fatigue; the Chronicle records the actual result. Battle reports show order modifiers separately from technology and walls.
+
+A ruined or empty chapter becomes **dormant**: its benefits and commands stop immediately. Orders remain historical records when a realm survives or becomes extinct. Their records, cooldowns and host relationships survive Save, Load and Continue without repeating founding wealth or commands. Older saves begin with no orders. NPC automatic founding and chapter relocation/rebuilding remain future work.
+
 ### Regression Checks
 
 From the project folder on Windows:
@@ -286,7 +302,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its eight suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict and catastrophes/survival. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its nine suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival and orders. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

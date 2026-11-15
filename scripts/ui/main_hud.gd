@@ -9,6 +9,8 @@ const ArmyDialog = preload("res://scripts/ui/army_panel.gd")
 const BattleDialog = preload("res://scripts/ui/battle_modal.gd")
 const CatastropheDialog = preload("res://scripts/ui/catastrophe_panel.gd")
 const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
+const OrdersDialog = preload("res://scripts/ui/orders_panel.gd")
+const OrderRules = preload("res://scripts/simulation/order_rules.gd")
 var world_grid: Node2D
 var map_surface: Control
 var powers_panel: PanelContainer
@@ -38,6 +40,8 @@ var army_dialog: PopupPanel
 var battle_dialog: PopupPanel
 var catastrophe_dialog: PopupPanel
 var catastrophes_button: Button
+var orders_dialog: PopupPanel
+var orders_button: Button
 
 func _ready() -> void:
 	world_grid = get_tree().root.find_child("WorldGrid", true, false)
@@ -101,6 +105,8 @@ func _build_layout() -> void:
 	armies_button.tooltip_text = "Mobilize, march and inspect your forces and battle reports."
 	catastrophes_button = UI.button(navigation, "Catastrophes", _open_catastrophes)
 	catastrophes_button.tooltip_text = "Preview and review a disaster before unleashing it for 10 power."
+	orders_button = UI.button(navigation, "Orders", _open_orders)
+	orders_button.tooltip_text = "Found chapters and command their real role effects."
 	var globe = UI.button(navigation, "3D Globe · Soon")
 	globe.disabled = true
 	globe.tooltip_text = "The 3D globe is planned; the 2D atlas is available now."
@@ -163,6 +169,7 @@ func _build_layout() -> void:
 	powers_panel.research_requested.connect(_open_research)
 	powers_panel.armies_requested.connect(_open_armies)
 	powers_panel.catastrophe_requested.connect(_open_catastrophes)
+	powers_panel.orders_requested.connect(_open_orders)
 	body.add_child(powers_panel)
 	var footer = HBoxContainer.new()
 	layout.add_child(footer)
@@ -197,6 +204,13 @@ func _build_layout() -> void:
 	catastrophe_dialog.world_grid = world_grid
 	surface.add_child(catastrophe_dialog)
 	catastrophe_dialog.report_requested.connect(_show_catastrophe_report)
+	orders_dialog = OrdersDialog.new()
+	orders_dialog.system = world_grid.get_parent().get_node("Orders")
+	orders_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	surface.add_child(orders_dialog)
+
+func _open_orders() -> void:
+	orders_dialog.open_panel()
 
 func _open_catastrophes() -> void:
 	catastrophe_dialog.open_panel()
@@ -250,6 +264,7 @@ func refresh_state() -> void:
 	resource_button.set_pressed_no_signal(world_grid.show_resources)
 	resource_button.text = "Resources · " + ("On" if world_grid.show_resources else "Off")
 	armies_button.text = "Armies · %d" % registry.armies.size()
+	orders_button.text = "Orders · %d" % registry.orders.size()
 	if world_grid.selected_indices.is_empty():
 		survey_label.text = "Select a cell to survey its terrain, elevation and resources."
 	else:
@@ -332,7 +347,7 @@ func _show_chronicle() -> void:
 	_open_dialog("The Great Chronicle", content)
 
 func _show_guide() -> void:
-	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Open Catastrophes, or Miracles → Catastrophes, with exactly one atlas cell selected. All four disasters cost 10 power in every age. The colored atlas overlay shows the core and fringe; Review Impact lists the actual losses, ruins, capital relocations and extinction before Unleash is enabled. Changing the target, type or world requires another review. A realm needs an active city outside the blast to survive. Last Report reopens the saved aftermath. Mana spending, custom miracles, climate and 3D tools will follow later.")
+	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Open Catastrophes, or Miracles → Catastrophes, with exactly one atlas cell selected. All four disasters cost 10 power in every age. The colored atlas overlay shows the core and fringe; Review Impact lists the actual losses, ruins, capital relocations and extinction before Unleash is enabled. Changing the target, type or world requires another review. A realm needs an active city outside the blast to survive. Last Report reopens the saved aftermath. Open Orders, or Miracles → Orders & Chapters, in Age 2/3. Found an order in an inhabited city you own for 6/4 power; command it once per round for 3/2. Knightly chapters strengthen armies and host defense and can rally fatigue; holy orders defend the realm and can consecrate its alignment; arcane colleges defend and repair host walls; druids improve fertility and can restore their grove; syndicates earn wealth and can run trade missions. The Orders screen shows current host stats, active benefits and command results. Ruined or empty chapters become dormant and lose their benefits. Mana spending, custom miracles, climate and 3D tools will follow later.")
 
 func _open_race_form() -> void:
 	if world_grid.selected_indices.size() != 1:
@@ -377,6 +392,10 @@ func _show_civilizations() -> void:
 			for category in civ["tech_tiers"]: branches.append("%s %d/5" % [category.capitalize(), civ["tech_tiers"][category]])
 			content += "Research: " + " · ".join(branches) + "\n"
 			if civ.get("is_extinct", false): content += "EXTINCT · No active settlements survive.\n"
+			for order in registry.orders:
+				if order["civ_id"] != civ["id"]: continue
+				var chapter = OrderRules.find(registry.cities, order["city_id"])
+				content += "Order: %s · %s · Chapter: %s · %s\n" % [order["name"], OrderRules.TYPES[order["type"]]["name"], chapter["name"], "Active" if OrderRules.active(order, registry.civilizations, registry.cities) else "Dormant"]
 			var effects = world_grid.get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
 			content += "Growth multiplier: %.2f× · Knowledge income: +%d wealth per inhabited city each round\n" % [effects["growth_multiplier"], effects["wealth_per_city"]]
 			content += "Army technology: +%d attack · +%d defense · Logistics range %d\n" % [effects["atk"], effects["def"], effects["range"]]
