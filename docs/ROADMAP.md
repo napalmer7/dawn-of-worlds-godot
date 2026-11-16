@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,265 automated checks pass across fifteen suites, including 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is branching knowledge and research trees.
+Current validation: 1,328 automated checks pass across sixteen suites, including 63 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is expanding branching research beyond the delivered Warfare tree, beginning with Arcane.
 
 ## Age-based power balance
 
@@ -169,14 +169,24 @@ Implemented on `codex/npc-pantheons`. No-argument new_game retains the six prese
 - [x] Show forecasts, progress, focus and actual causes in Research; inspect all realms' progress in Civilizations and record discoveries in Chronicle. Existing tier effects apply from subsequent rounds.
 - [x] Save partial progress, causes and completed-round timing; support older worlds and Load/Continue without replay. Freeze neighbor tiers to avoid ordering cascades.
 
-Implemented on `codex/organic-learning`. Natural study resolves after combat and demographics/income, before blessing expiry. Free player focus and enabled NPC research preferences each grant the same +3 base points. Trade networks, independent magical practice, rebuilding/recovery mechanics and deeper diplomacy remain separate; local adjacency represents contact only. Learning uses current linear tiers until the next milestone.
+Implemented on `codex/organic-learning`. Natural study resolves after combat and demographics/income, before blessing expiry. Free player focus and enabled NPC research preferences each grant the same +3 base points. Trade networks, independent magical practice, rebuilding/recovery mechanics and deeper diplomacy remain separate; local adjacency represents contact only. Learning now supports the Warfare graph; the other disciplines keep linear tiers until their own tree slices.
+
+## Completed: first Warfare research tree
+
+- [x] Deliver three connected paths from Stone: existing Bronze/Iron/Steel/Mithril equipment, Archery/Ironwood/Composite Bows/Runic Bows, and Husbandry/Scouting/Cavalry/War Beasts.
+- [x] Enforce real Knowledge/Arcane/Agriculture cross-prerequisites, shared advancement costs and player/NPC ownership/turn rules.
+- [x] Support per-node natural progress, selectable study paths, paid discoveries, frozen same-round prerequisites and saved optional metadata without replacing historical equipment tiers.
+- [x] Add selectable realm doctrines with actual ranged/wall and mounted/rough-terrain tradeoffs; apply supported racial senses, locomotion and cognition. Report tactics and racial fit separately from existing equipment/racial bonuses.
+- [x] Provide a connected Warfare graph with node states, costs, prerequisites, race fit and study/doctrine controls; compact scrolling and keyboard access preserve fixed Close.
+
+Implemented on `codex/warfare-research`. This is the first playable slice of branching research, not completion of the full multi-discipline milestone. Other disciplines stay linear; future Agriculture/Knowledge graphs must migrate existing tier cross-links to equivalent nodes. Arcane is the next tree to design and implement. No flying units, movement changes, mana spending or upkeep were introduced by Warfare nodes.
 
 ## Next: branching knowledge and research trees
 
 
-Replace the current five linear five-tier branches with connected skill-tree style choices. The paths below are starting examples from the player, not a finalized technology roster; resolve missing nodes during design.
+Extend the delivered Warfare graph to the other four disciplines, replacing their linear ladders with connected skill-tree style choices. The paths below are starting examples from the player, not a finalized technology roster; resolve missing nodes during design.
 
-- [ ] Design War specializations: Stone → Bronze → Iron → Steel → Mithril; Stone → Archery → Ironwood → two advanced ranged nodes; Stone → Husbandry → Scouting → Cavalry → an advanced mounted node. Define shared roots, prerequisites, cross-links and optional/exclusive choices.
+- [x] Deliver War specializations and their first connected tree (above): metallurgy, ranged through Runic Bows, mounted through War Beasts, shared Stone root and cross-discipline prerequisites. All paths can be learned; one doctrine is active at a time.
 - [ ] Design Arcane specializations: Spiritualism → Arcane Weaving → advanced mage paths; Spiritualism → Naturalism → Druidcraft → Wild Magic → a final nature path; Spiritualism → Apostate → Cleric → advanced divine/cleric/warlock paths. Clarify terminology, philosophies and prerequisites before fixing the final node names.
 - [ ] Design Knowledge specializations: Oral Traditions → Clay Tablets → Written Word → Libraries; Oral Traditions → Community → Roads → Logistics; explore further knowledge/cultural branches and intersections with agriculture, naval travel and magic.
 - [ ] Explore Agriculture branches with shared Foodways roots: Seed Keeping → Crop Rotation → Selective Breeding → Living Granaries; Irrigation → Canals → Reservoirs → Watershed Stewardship; Pastoralism → Animal Husbandry → Managed Pastures → Great Herds; Foraging → Herbalism → Agroforestry → Sacred Groves.
@@ -185,9 +195,9 @@ Replace the current five linear five-tier branches with connected skill-tree sty
 - [ ] Give agricultural builds distinct outcomes (food security, climate resilience, population growth, medicine, resource use) and naval builds distinct outcomes (range, navigation, trade, combat, hull capacity). Define costs and limits such as available water for irrigation, habitat suitability, mounted terrain penalties, heavy-ship shallow-water restrictions and upkeep before promising their effects.
 - [ ] Expand useful research options across existing disciplines rather than treating every branch as a universal tier ladder. Specify each node's cost, prerequisites, unlocks, caps and actual world effect.
 - [ ] Link research to proper racial bonuses and drawbacks: physiology, locomotion, senses, culture, habitats, magical affinity and existing adaptations can affect availability, learning and realized benefits. Show reasons and avoid arbitrary race-name checks.
-- [ ] Support contextual combat benefits and penalties, including mounted forces struggling in hills/mountains, ranged tactics, equipment and unit capabilities. Apply actual army/location/race modifiers and show them separately in battle reports.
-- [ ] Integrate gradual organic NPC learning and deity/race priorities with branch choices; make unlocks and progress persistent without repeating paid or natural advancement.
-- [ ] Build a readable connected-tree interface with node details, prerequisite links, selected/available/locked states, visible costs, racial fit and tradeoffs, plus compact-window and keyboard support.
+- [x] Deliver contextual Warfare tactics: mounted terrain penalties, ranged/wall tradeoffs and racial senses/locomotion modifiers. Apply them to actual realm armies and garrisons and expose separate battle-report fields. Distinct unit types and their upkeep remain future work.
+- [ ] Extend delivered Warfare natural study and NPC racial path selection to other disciplines; make unlocks and progress persistent without repeating paid or natural advancement.
+- [ ] Extend the delivered Warfare connected-tree interface to the remaining disciplines, with node details, prerequisite links, selected/available/locked states, visible costs, racial fit and tradeoffs, plus compact-window and keyboard support.
 - [ ] Migrate existing tier-based saves into equivalent researched nodes while preserving learned benefits and historical records; validate graph links, cycles, prerequisites and save/load behavior.
 - [ ] Balance and test alternative builds, meaningful tradeoffs, racial interactions and combat/growth/wealth/movement outcomes before replacing the linear system.
 

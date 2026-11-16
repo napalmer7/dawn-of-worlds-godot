@@ -48,13 +48,15 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		civ.learning_last_gains = plan.gains.duplicate(true)
 		civ.learning_last_causes = plan.causes.duplicate(true)
 		civ.tech_tiers = plan.tiers_after.duplicate(true)
+		civ.warfare_study_progress = plan.warfare_study_progress.duplicate(true)
+		civ.warfare_discoveries = plan.warfare_discoveries.duplicate()
 		for upgrade in plan.upgrades: discoveries.append({"civ": civ, "upgrade": upgrade})
 	for discovery in discoveries:
 		var civ: Dictionary = discovery.civ
 		var upgrade: Dictionary = discovery.upgrade
-		var name: String = get_parent().get_node("TechTree").CATEGORIES[upgrade.branch].tiers[upgrade.tier - 1].name
+		var name: String = Rules.Warfare.NODES[upgrade.node_id].name if upgrade.has("node_id") else get_parent().get_node("TechTree").CATEGORIES[upgrade.branch].tiers[upgrade.tier - 1].name
 		EventBus.tech_researched.emit(civ.id, upgrade.branch, upgrade.tier, name)
-		EventBus.chronicle_entry_logged.emit({"text": "%s discovered %s through natural study (tier %d). %s" % [civ.name, name, upgrade.tier, "; ".join(civ.learning_last_causes[upgrade.branch])], "category": "research", "action": "natural_research", "cost": 0, "civ_id": civ.id, "branch": upgrade.branch, "tier": upgrade.tier, "age": age, "round": round_number, "year": year})
+		EventBus.chronicle_entry_logged.emit({"text": "%s discovered %s through natural study (tier %d). %s" % [civ.name, name, upgrade.tier, "; ".join(civ.learning_last_causes[upgrade.branch])], "category": "research", "action": "natural_research", "cost": 0, "civ_id": civ.id, "branch": upgrade.branch, "tier": upgrade.tier, "node_id": upgrade.get("node_id", ""), "age": age, "round": round_number, "year": year})
 	for civ in registry.civilizations:
 		if plans[civ.id].disrupted: EventBus.chronicle_entry_logged.emit({"text": civ.name + " continued studying after destruction, with this round's learning halved.", "category": "research", "action": "learning_disrupted", "cost": 0, "civ_id": civ.id, "age": age, "round": round_number, "year": year})
 	registry.entities_changed.emit()

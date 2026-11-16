@@ -258,7 +258,7 @@ NPCs repeatedly choose useful legal actions until none fit their available budge
 
 Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle records actual paid effects plus one turn summary explaining spending and its stopping reason; Pantheon shows full profiles and priorities.
 
-NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Research is still linear, one paid tier per advancement; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
+NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Warfare now has connected specialization paths; the other four disciplines remain linear. Each confirmed discovery pays the shared advancement cost; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
 
 ### Player Research
 
@@ -277,6 +277,20 @@ Living player and NPC civilizations gain progress in all five disciplines after 
 **Research** shows progress, thresholds, current-condition forecasts, latest actual gains and their causes. Choose a free study focus in an owned inhabited realm for +3 base points in that discipline, or clear it. NPCs with enabled research priorities use their first preferred branch when no explicit focus is set. All realms use the same learning rules.
 
 Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations** shows every realm's progress and **Chronicle** records discoveries. Connected research trees, actual trade, diplomacy and rebuilding remain later milestones.
+
+### Branching Warfare Research
+
+Open **Research → Warfare Paths** to inspect three connected paths from Stone:
+
+- **Metallurgy:** Bronze → Iron → Steel → Mithril. Existing martial equipment tiers and their bonuses remain intact.
+- **Ranged:** Archery → Ironwood → Composite Bows → Runic Bows. Composite Bows requires Knowledge2; Runic Bows requires Arcane3.
+- **Mounted:** Husbandry → Scouting → Cavalry → War Beasts. Cavalry requires Agriculture2; War Beasts requires Agriculture3.
+
+Select a node to see its prerequisites, benefits, real cost and partial study. Confirm research for 6 power in Age2 or 4 in Age3. Choose **Study this path** to direct natural martial progress; switching retains partial work. Each side node has separate progress, using thresholds100/160/240/340. Natural discoveries can carry remaining points into the next node, bounded below its threshold; cross-discipline prerequisites learned this round become usable next round. Other disciplines still use their linear research screens while their trees are developed.
+
+**Use doctrine** chooses one free realm-wide fighting style. Equipment bonuses remain shared. Metallurgy keeps standard tactics; Archery unlocks Ranged and Cavalry unlocks Mounted. Ranged attack gains +1/+1/+2/+3 against unwalled targets along its path, but suffers -1 attacking walls; forest defense gains +1. Mounted gains +2 attack (+3 with War Beasts) and +1 defense on plains/desert; attack suffers -2 in hills/forest/swamp or -3 in mountains, and defense suffers -1 on those rough terrains. Other terrain is neutral. Learning every path does not stack doctrines.
+
+Racial features affect the actual choices: keen/low-light senses add +1 Ranged attack against unwalled targets; agile/quadrupedal locomotion adds +1 Mounted open-ground attack, while slithering/scuttling subtracts1. Cunning cognition adds2 base natural Ranged study; Instinctual adds2 Mounted study. Node details explain the current race's fit. NPC research uses these features to choose legal paths and pays the same costs. **Armies**, **Civilizations**, and saved battle reports expose doctrines and separate tactics/fit modifiers. Older worlds retain their equipment and default to Metallurgy; discoveries, study progress and doctrine survive Save/Load/Continue.
 
 ### Armies and Battles
 

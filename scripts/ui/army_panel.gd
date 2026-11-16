@@ -147,6 +147,7 @@ func refresh_state() -> void:
 		var civ = military.record(registry.civilizations, army["civ_id"])
 		var tier = int(civ["tech_tiers"]["naval"])
 		army_label.text = "Cell #%d · %s · Fatigue %d\nNaval tier %d · %s" % [army["cell_index"], "Holding" if army["target_index"] < 0 else "Marching toward #%d" % army["target_index"], army["fatigue"], tier, "Global routes in one round" if tier == 5 else "%d cells per round" % tier]
+		army_label.text += "\nDoctrine: " + str(civ.get("warfare_doctrine", "metallurgy")).capitalize()
 	reason = military.order_error(selected_army, int(target_field.value))
 	march_button.disabled = not reason.is_empty()
 	march_button.tooltip_text = reason

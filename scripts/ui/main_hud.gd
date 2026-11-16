@@ -11,6 +11,7 @@ const CatastropheDialog = preload("res://scripts/ui/catastrophe_panel.gd")
 const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 const OrdersDialog = preload("res://scripts/ui/orders_panel.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
+const WarfareDialog = preload("res://scripts/ui/warfare_tree_panel.gd")
 const LearningRules = preload("res://scripts/simulation/learning_rules.gd")
 const Pantheon = preload("res://scripts/ai/pantheon.gd")
 const EvolutionDialog = preload("res://scripts/ui/evolution_panel.gd")
@@ -44,6 +45,7 @@ var research_dialog: PopupPanel
 var research_button: Button
 var armies_button: Button
 var army_dialog: PopupPanel
+var warfare_dialog: PopupPanel
 var battle_dialog: PopupPanel
 var catastrophe_dialog: PopupPanel
 var catastrophes_button: Button
@@ -216,6 +218,12 @@ func _build_layout() -> void:
 	army_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	army_dialog.world_grid = world_grid
 	surface.add_child(army_dialog)
+	warfare_dialog = WarfareDialog.new()
+	warfare_dialog.technology = world_grid.get_parent().get_node("TechTree")
+	warfare_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	surface.add_child(warfare_dialog)
+	research_dialog.warfare_requested.connect(warfare_dialog.open_for_civilization)
+	warfare_dialog.research_requested.connect(research_dialog.open_for_civilization)
 	battle_dialog = BattleDialog.new()
 	surface.add_child(battle_dialog)
 	army_dialog.report_requested.connect(battle_dialog.show_battle_result)
@@ -456,6 +464,12 @@ func _show_civilizations() -> void:
 			content += "Natural learning · Focus: %s · Last studied round: %d\n" % [learning.learning_focus if not learning.learning_focus.is_empty() else "Automatic / none", learning.learning_last_round]
 			for branch in LearningRules.BRANCHES:
 				var limit = LearningRules.THRESHOLDS[int(civ.tech_tiers[branch])]
+				if branch == "martial" and civ.get("warfare_study_path", "metallurgy") != "metallurgy":
+					var war = LearningRules.Warfare.metadata(civ)
+					var target = LearningRules.Warfare.next_node(civ, war.warfare_study_path)
+					content += "Warfare: %s study · Doctrine: %s\n" % [war.warfare_study_path.capitalize(), war.warfare_doctrine.capitalize()]
+					limit = LearningRules.Warfare.THRESHOLDS[LearningRules.Warfare.NODES[target].depth] if not target.is_empty() else 0
+					learning.learning_progress.martial = war.warfare_study_progress[target] if not target.is_empty() else 0
 				content += "%s: %s · Last gain +%d\n" % [str(branch).capitalize(), "%d/%d" % [learning.learning_progress[branch], limit] if limit > 0 else "Complete", learning.learning_last_gains[branch]]
 			if civ.get("is_extinct", false): content += "EXTINCT · No active settlements survive.\n"
 			for order in registry.orders:
@@ -464,6 +478,7 @@ func _show_civilizations() -> void:
 				content += "Order: %s · %s · Chapter: %s · %s\n" % [order["name"], OrderRules.TYPES[order["type"]]["name"], chapter["name"], "Active" if OrderRules.active(order, registry.civilizations, registry.cities) else "Dormant"]
 			var effects = world_grid.get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
 			content += "Growth multiplier: %.2f× · Knowledge income: +%d wealth per inhabited city each round\n" % [effects["growth_multiplier"], effects["wealth_per_city"]]
+			content += "Warfare discoveries: %s · Doctrine: %s\n" % [", ".join(civ.get("warfare_discoveries", [])), civ.get("warfare_doctrine", "metallurgy").capitalize()]
 			content += "Army technology: +%d attack · +%d defense · Logistics range %d\n" % [effects["atk"], effects["def"], effects["range"]]
 			for settlement in settlements:
 				content += "%s%s · Cell #%d · %d people · +%d growth last round\n" % ["Capital: " if settlement["id"] == civ["capital_city_id"] else "Town: ", settlement["name"], settlement["cell_index"], settlement["population"], settlement.get("last_growth", 0)]

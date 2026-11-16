@@ -179,7 +179,7 @@ func _march(army: Dictionary, round_number: int) -> void:
 		if target == army["target_index"]: army["target_index"] = -1
 	_log("%s marched to cell #%d." % [army["name"], army["cell_index"]], "march")
 
-func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking: bool) -> Dictionary:
+func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking: bool, target: int = -1, target_walls: int = 0) -> Dictionary:
 	var civ = record(registry.civilizations, civ_id)
 	var race = record(registry.races, civ["race_id"])
 	var effects = technology.get_effects(civ["tech_tiers"])
@@ -188,11 +188,12 @@ func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking:
 	var city_orders = orders.effects(city.get("civ_id", ""), city.get("id", ""))
 	var order_bonus = int(realm_orders["attack"] if attacking else realm_orders["defense"] + city_orders["city_defense"])
 	var miracle = get_parent().get_node("Miracles").effects(int(city.get("cell_index", army.get("cell_index", -1))))
-	return {"avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
+	var tactics = technology.Warfare.tactical(civ, race, grid.cells[target].terrain if target >= 0 else "plains", attacking, target_walls)
+	return {"tactics_bonus": tactics.tactics, "fit_bonus": tactics.fit, "tactics_reason": tactics.reason, "avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
 
 func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target: int, round_number: int) -> void:
 	var enemy_id: String = defender["civ_id"] if not defender.is_empty() else city["civ_id"]
-	var report: Dictionary = get_parent().get_node("CombatEngine").resolve_battle(_participant(attacker["civ_id"], attacker, {}, true), _participant(enemy_id, defender, city, false), grid.cells[target])
+	var report: Dictionary = get_parent().get_node("CombatEngine").resolve_battle(_participant(attacker["civ_id"], attacker, {}, true, target, int(city.get("wall_defense", 0))), _participant(enemy_id, defender, city, false, target), grid.cells[target])
 	report.merge({"attacker_name": attacker["name"], "defender_name": defender.get("name", city.get("name", "Garrison")), "attacker_civ_id": attacker["civ_id"], "defender_civ_id": enemy_id, "city_civ_id": city.get("civ_id", ""), "attacker_destroyed": report["margin"] < 0, "defender_destroyed": not defender.is_empty() and report["margin"] > 0, "population_before": city.get("population", 0), "population_after": city.get("population", 0), "relocated_to": "", "extinguished": false, "walls_before": city.get("wall_defense", 0), "walls_after": city.get("wall_defense", 0)})
 	attacker["target_index"] = -1
 	report["removed_miracles"] = []

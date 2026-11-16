@@ -76,7 +76,13 @@ func _candidate(action: String, id: String, p: Dictionary) -> Dictionary:
 		"advance_civ":
 			for branch in p.branches:
 				for civ in _realms(id):
-					if get_parent().get_node("TechTree").research_error(civ.id, branch, id).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch}
+					var tech = get_parent().get_node("TechTree")
+					if branch == "martial":
+						var race = Common.find(reg.races, civ.race_id)
+						for path in tech.Warfare.preferences(race):
+							var node = tech.Warfare.next_node(civ, path)
+							if not node.is_empty() and tech.warfare_node_error(civ.id, node, id).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch, "node_id": node}
+					elif tech.research_error(civ.id, branch, id).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch}
 		"advance_race":
 			var service = get_parent().get_node("RaceEvolution")
 			for race in reg.races:
@@ -154,7 +160,15 @@ func _apply(plan: Dictionary, id: String) -> bool:
 			if ok: EventBus.chronicle_entry_logged.emit({"text": "%s shaped %s at #%d." % [GameManager.get_deity_by_id(id).name, plan.terrain, plan.target], "deity_id": id, "action": "shape_land", "cost": RulesEngine.get_power_cost("shape_land", GameManager.current_age), "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "category": "creation"})
 			return ok
 		"create_race": return not get_parent().get_node("CivilizationRegistry").found_race(plan.profile, plan.target, id).is_empty()
-		"advance_civ": return get_parent().get_node("TechTree").research(plan.civ_id, plan.category, id)
+		"advance_civ":
+			var tech = get_parent().get_node("TechTree")
+			if not plan.has("node_id"): return tech.research(plan.civ_id, plan.category, id)
+			if not tech.research_warfare(plan.civ_id, plan.node_id, id): return false
+			var path = tech.Warfare.NODES[plan.node_id].path
+			tech.set_warfare_path(plan.civ_id, path, id)
+			var civ = Common.find(get_parent().get_node("CivilizationRegistry").civilizations, plan.civ_id)
+			if tech.Warfare.doctrine_unlocked(civ, path): tech.set_warfare_doctrine(plan.civ_id, path, id)
+			return true
 		"advance_race": return get_parent().get_node("RaceEvolution").advance(plan.race_id, plan.preset, plan.name, plan.demonym, id)
 		"create_order": return not get_parent().get_node("Orders").establish_order(plan.city_id, plan.role, plan.title, "", id).is_empty()
 		"custom_miracle": return not get_parent().get_node("Miracles").weave_miracle(plan.target, plan.effect, plan.title, 3, "", id).is_empty()

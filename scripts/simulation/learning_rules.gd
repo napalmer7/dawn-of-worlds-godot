@@ -1,4 +1,5 @@
 extends RefCounted
+const Warfare = preload("res://scripts/simulation/warfare_research.gd")
 const Common = preload("res://scripts/simulation/miracle_rules.gd")
 const Orders = preload("res://scripts/simulation/order_rules.gd")
 const Miracles = preload("res://scripts/simulation/miracle_rules.gd")
@@ -70,6 +71,15 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	var active = cities.filter(func(city): return city.civ_id == civ.id and not city.is_ruined and city.population > 0)
 	var eligible = age >= 2 and not civ.get("is_extinct", false) and not active.is_empty()
 	var result = {"eligible": eligible, "gains": points, "causes": causes, "thresholds": thresholds, "progress_before": data.learning_progress.duplicate(true), "progress_after": data.learning_progress.duplicate(true), "tiers_after": civ.tech_tiers.duplicate(true), "upgrades": [], "focus": data.learning_focus, "disrupted": false}
+	var warfare = Warfare.metadata(civ)
+	var side_path = warfare.warfare_study_path != "metallurgy"
+	var target = Warfare.next_node(civ, warfare.warfare_study_path)
+	result.warfare_target = target
+	result.warfare_study_progress = warfare.warfare_study_progress.duplicate(true)
+	result.warfare_discoveries = warfare.warfare_discoveries.duplicate()
+	if side_path:
+		thresholds.martial = Warfare.THRESHOLDS[Warfare.NODES[target].depth] if not target.is_empty() else 0
+		result.progress_before.martial = warfare.warfare_study_progress[target] if not target.is_empty() else 0
 	if not eligible:
 		for branch in BRANCHES: causes[branch].append("Learning begins in Age 2." if age < 2 else "Paused: no living inhabited settlement.")
 		return result
@@ -141,7 +151,16 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	result.disrupted = disrupted
 	var affinity = float(race.get("tech_affinity", 1.0))
 	for branch in BRANCHES:
-		if int(civ.tech_tiers[branch]) == 5:
+		var side_study = branch == "martial" and side_path
+		if side_study:
+			var missing = Warfare.missing(civ, target) if not target.is_empty() else []
+			if target.is_empty() or not missing.is_empty():
+				points[branch] = 0
+				causes[branch] = ["Path complete." if target.is_empty() else "Requires: " + ", ".join(missing)]
+				continue
+			var cognition = race.get("intelligence_level", "")
+			if (warfare.warfare_study_path == "ranged" and cognition == "Cunning") or (warfare.warfare_study_path == "mounted" and cognition == "Instinctual"): _add(points, causes, branch, 2, "Path cognitive fit")
+		if not side_study and int(civ.tech_tiers[branch]) == 5:
 			points[branch] = 0
 			result.progress_after[branch] = 0
 			causes[branch] = ["Fully researched."]
@@ -152,6 +171,21 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 			points[branch] = maxi(1, int(points[branch] / 2))
 			causes[branch].append("Sack or disaster disrupted study (half gain).")
 		causes[branch] = causes[branch].slice(0, 24)
+		if side_study:
+			var side_progress = int(warfare.warfare_study_progress[target]) + int(points[branch])
+			if side_progress >= int(thresholds[branch]):
+				result.warfare_discoveries.append(target)
+				result.warfare_study_progress[target] = 0
+				result.upgrades.append({"branch": "martial", "tier": Warfare.NODES[target].depth, "node_id": target})
+				var after = civ.duplicate(true)
+				after.warfare_discoveries = result.warfare_discoveries
+				var following = Warfare.next_node(after, warfare.warfare_study_path)
+				if not following.is_empty():
+					# Accepted independent node progress must stay saveable after carry.
+					var maximum = int(Warfare.THRESHOLDS[Warfare.NODES[following].depth]) - 1
+					result.warfare_study_progress[following] = mini(maximum, int(result.warfare_study_progress[following]) + side_progress - int(thresholds[branch]))
+			else: result.warfare_study_progress[target] = side_progress
+			continue
 		var progress = int(data.learning_progress[branch]) + int(points[branch])
 		if progress >= int(thresholds[branch]):
 			progress -= int(thresholds[branch])

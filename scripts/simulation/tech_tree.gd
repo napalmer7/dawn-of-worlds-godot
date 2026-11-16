@@ -1,6 +1,6 @@
 extends Node
-## 5-Tier Technology Tree System (res://scripts/simulation/tech_tree.gd)
-## Implements the full DEFAULT_TECH_TREE from the specification across all 5 branches.
+## Shared tier backbone and branching Warfare commands.
+## Other disciplines retain their linear tiers while their graphs are developed.
 var last_error = ""
 var researching = false
 
@@ -53,7 +53,7 @@ const CATEGORIES = {
 		"tiers": [
 			{ "tier": 1, "name": "Stone Weapons & Wooden Clubs", "cost": 0, "atk": 0, "def": 0 },
 			{ "tier": 2, "name": "Bronze Armaments & Tower Shields", "cost": 4, "atk": 1, "def": 1 },
-			{ "tier": 3, "name": "Iron Forging & Heavy Cavalry", "cost": 6, "atk": 2, "def": 1 },
+			{ "tier": 3, "name": "Iron Forging & Heavy Armaments", "cost": 6, "atk": 2, "def": 1 },
 			{ "tier": 4, "name": "Tempered Steel & Siege Engines", "cost": 8, "atk": 3, "def": 2 },
 			{ "tier": 5, "name": "Mithril Warblades & Adamantine Armor", "cost": 10, "atk": 5, "def": 4 }
 		]
@@ -120,3 +120,69 @@ func get_effects(researched_tiers: Dictionary) -> Dictionary:
 func get_combat_tech_bonus(researched_tiers: Dictionary) -> Dictionary:
 	var effects = get_effects(researched_tiers)
 	return {"atk": effects["atk"], "def": effects["def"]}
+
+# Branch commands share existing costs and ownership; side nodes never duplicate equipment.
+const Warfare = preload("res://scripts/simulation/warfare_research.gd")
+func _warfare_owner_error(civ_id: String, actor: String) -> String:
+	if researching or get_parent().get_node("OrganicLearning").busy or get_parent().get_node("ArmySystem").busy: return "Research or battle is resolving."
+	if GameManager.current_age < 2: return "Research unlocks in Age 2."
+	if not GameManager.is_deity_turn(actor): return "Wait for the founder's turn."
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Warfare.Common.find(reg.civilizations, civ_id)
+	if civ.is_empty() or civ.creator_deity_id != actor: return "Choose a realm you founded."
+	if civ.get("is_extinct", false) or not reg.cities.any(func(city): return city.civ_id == civ_id and not city.is_ruined and city.population > 0): return "This realm has no living inhabited settlement."
+	return ""
+
+func warfare_node_error(civ_id: String, id: String, actor: String = "player_deity") -> String:
+	var reason = _warfare_owner_error(civ_id, actor)
+	if not reason.is_empty(): return reason
+	if not Warfare.NODES.has(id): return "Choose a known Warfare node."
+	var civ = Warfare.Common.find(get_parent().get_node("CivilizationRegistry").civilizations, civ_id)
+	if id in Warfare.known(civ): return "Already researched."
+	var requirements = Warfare.missing(civ, id)
+	if not requirements.is_empty(): return "Requires: " + ", ".join(requirements)
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	if GameManager.get_deity_by_id(actor).power < cost: return "Research requires %d power." % cost
+	return ""
+
+func research_warfare(civ_id: String, id: String, actor: String = "player_deity") -> bool:
+	last_error = warfare_node_error(civ_id, id, actor)
+	if not last_error.is_empty(): return false
+	if Warfare.NODES[id].path == "metallurgy": return research(civ_id, "martial", actor)
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Warfare.Common.find(reg.civilizations, civ_id)
+	researching = true
+	if not GameManager.spend_power(actor, "advance_civ"):
+		researching = false
+		return false
+	civ.warfare_discoveries.append(id)
+	civ.warfare_study_progress[id] = 0
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	EventBus.tech_researched.emit(civ_id, "martial", Warfare.NODES[id].depth, Warfare.NODES[id].name)
+	EventBus.chronicle_entry_logged.emit({"text": "%s granted %s to %s through the %s path." % [GameManager.get_deity_by_id(actor).name, Warfare.NODES[id].name, civ.name, Warfare.PATHS[Warfare.NODES[id].path]], "deity_id": actor, "action": "advance_civ", "cost": cost, "node_id": id, "civ_id": civ_id, "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "category": "research"})
+	reg.entities_changed.emit()
+	researching = false
+	return true
+
+func set_warfare_path(civ_id: String, path: String, actor: String = "player_deity") -> bool:
+	last_error = _warfare_owner_error(civ_id, actor)
+	if not last_error.is_empty(): return false
+	if not Warfare.PATHS.has(path):
+		last_error = "Choose a valid Warfare study path."
+		return false
+	var reg = get_parent().get_node("CivilizationRegistry")
+	Warfare.Common.find(reg.civilizations, civ_id).warfare_study_path = path
+	reg.entities_changed.emit()
+	return true
+
+func set_warfare_doctrine(civ_id: String, doctrine: String, actor: String = "player_deity") -> bool:
+	last_error = _warfare_owner_error(civ_id, actor)
+	if not last_error.is_empty(): return false
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Warfare.Common.find(reg.civilizations, civ_id)
+	if not Warfare.doctrine_unlocked(civ, doctrine):
+		last_error = "Research Archery for Ranged or Cavalry for Mounted doctrine."
+		return false
+	civ.warfare_doctrine = doctrine
+	reg.entities_changed.emit()
+	return true
