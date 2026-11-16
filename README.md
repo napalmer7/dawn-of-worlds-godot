@@ -236,7 +236,7 @@ Founding records survive Save, Load and Continue. Water shaping protects settlem
 
 **Races → Create Race** now opens a larger three-view creator:
 
-- **Synthesizer:** create a profile manually or generate one; roll species/demonym and realm names; edit skin, anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner color, habitats and traits. Military (0–6) and growth (0.4–3) values affect combat and demographics. Research affinity is saved profile data for future organic advancement.
+- **Synthesizer:** create a profile manually or generate one; roll species/demonym and realm names; edit skin, anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner color, habitats and traits. Military (0–6) and growth (0.4–3) values affect combat and demographics. Research affinity and inhabited favored habitats affect natural learning from Age 2.
 - **Fantasy Archetypes:** filter Civilized, Monstrous or Aberration peoples. Humans, Elves, Dwarves, Halflings, Orcs, Goblins, Kobolds, Lizardmen, Troglodytes, Revenants and Demonic Chitin all have complete editable profiles. **Customize / Synthesize** loads a copy into the form; **Adapt to Cradle** regenerates the card's myth and culture for its location.
 - **Current Races:** inspect founded peoples, their profiles, lore and stats without altering them.
 
@@ -258,7 +258,7 @@ NPCs repeatedly choose useful legal actions until none fit their available budge
 
 Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle records actual paid effects plus one turn summary explaining spending and its stopping reason; Pantheon shows full profiles and priorities.
 
-NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Research is still linear, one paid tier per advancement; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and organic research remain later milestones.
+NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Research is still linear, one paid tier per advancement; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
 
 ### Player Research
 
@@ -269,6 +269,14 @@ The screen shows learned, next and locked tiers, benefits, affordability and tur
 Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
 
 Martial and arcane bonuses now contribute to army battles. Naval technology determines movement speed and water transit. Mana spending remains future work.
+
+### Natural Learning
+
+Living player and NPC civilizations gain progress in all five disciplines after completed rounds from Age 2, without spending divine power. Age, population, settlements, cognition, culture, supported trait tags, inhabited favored habitats, resources, coasts, active orders and blessings influence the gains. Research affinity scales their learning pace. Nearby living cultures share knowledge; advanced neighbors help their weaker disciplines. Conflict provides martial experience, while sacking and disasters halve that round's learning for surviving realms.
+
+**Research** shows progress, thresholds, current-condition forecasts, latest actual gains and their causes. Choose a free study focus in an owned inhabited realm for +3 base points in that discipline, or clear it. NPCs with enabled research priorities use their first preferred branch when no explicit focus is set. All realms use the same learning rules.
+
+Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations** shows every realm's progress and **Chronicle** records discoveries. Connected research trees, actual trade, diplomacy and rebuilding remain later milestones.
 
 ### Armies and Battles
 

@@ -37,6 +37,7 @@ func research(civ_id: String, category: String, deity_id: String) -> bool:
 		return false
 	var next_tier = current_tier + 1
 	civilization["tech_tiers"][category] = next_tier
+	if next_tier == 5 and civilization.has("learning_progress"): civilization["learning_progress"][category] = 0
 	var technology_name: String = CATEGORIES[category]["tiers"][next_tier - 1]["name"]
 	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
 	EventBus.tech_researched.emit(civ_id, category, next_tier, technology_name)

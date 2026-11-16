@@ -2,6 +2,7 @@ extends Node
 ## Authoritative race, realm and settlement records for the current world.
 
 signal entities_changed
+const LearningRules = preload("res://scripts/simulation/learning_rules.gd")
 const Synthesis = preload("res://scripts/simulation/race_synthesis.gd")
 const EvolutionRules = preload("res://scripts/simulation/evolution_rules.gd")
 const RaceModel = preload("res://scripts/simulation/race.gd")
@@ -20,15 +21,17 @@ var armies: Array[Dictionary] = []
 var orders: Array[Dictionary] = []
 var miracles: Array[Dictionary] = []
 var avatars: Array[Dictionary] = []
+var last_learning_round: int = 0
 var last_miracle_round: int = 0
 var last_military_round: int = 0
 var last_error = ""
 var last_simulated_round: int = 0
 
 func capture_entities() -> Dictionary:
-	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "avatars": avatars.duplicate(true), "miracles": miracles.duplicate(true), "last_miracle_round": last_miracle_round, "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
+	return {"races": races.duplicate(true), "civilizations": civilizations.duplicate(true), "cities": cities.duplicate(true), "armies": armies.duplicate(true), "orders": orders.duplicate(true), "avatars": avatars.duplicate(true), "miracles": miracles.duplicate(true), "last_learning_round": last_learning_round, "last_miracle_round": last_miracle_round, "last_military_round": last_military_round, "last_simulated_round": last_simulated_round}
 
 func restore_entities(data: Dictionary) -> void:
+	last_learning_round = int(data.get("last_learning_round", 0))
 	avatars.assign(data.get("avatars", []).duplicate(true))
 	for av in avatars:
 		for key in ["cell_index", "created_round", "last_command_round"]: av[key] = int(av[key])
@@ -57,6 +60,7 @@ func restore_entities(data: Dictionary) -> void:
 			for profile in [entry["before"], entry["after"]]: profile["military_bonus"] = int(profile["military_bonus"])
 		for key in ["lifespan_years", "base_alignment", "military_bonus"]: race[key] = int(race[key])
 	for civ in civilizations:
+		civ.merge(LearningRules.metadata(civ), true)
 		civ["alignment"] = int(civ["alignment"])
 		for branch in BRANCHES: civ["tech_tiers"][branch] = int(civ["tech_tiers"][branch])
 	for city in cities:
@@ -140,6 +144,7 @@ func found_race(profile: Dictionary, cell_index: int, deity_id: String = "player
 	var civ_id = "civ_" + suffix
 	var city_id = "city_" + suffix
 	var civ = {"id": civ_id, "name": civ_name, "race_id": model.id, "creator_deity_id": deity_id, "capital_city_id": city_id, "alignment": model.base_alignment, "color": race_data["banner_color"] if not race_data["banner_color"].is_empty() else GameManager.get_deity_by_id(deity_id)["color"].to_html(), "heraldry": Heraldry.generate_arms_for_civ(civ_name), "tech_tiers": {"martial": 1, "agriculture": 1, "philosophy": 1, "arcane": 1, "naval": 1}}
+	civ.merge(LearningRules.metadata(civ), true)
 	var city = {"id": city_id, "name": city_name, "civ_id": civ_id, "cell_index": cell_index, "population": 500, "wall_defense": 0, "is_ruined": false, "founded_year": GameManager.current_year, "wealth": 0}
 	# All validation and construction precede spending. Nothing below can reject.
 	if not GameManager.spend_power(deity_id, "create_race"):
@@ -167,6 +172,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 	if not data is Dictionary: return false
 	if not integer_between(data.get("last_simulated_round", 0), 0, 2147483647): return false
 	if not integer_between(data.get("last_military_round", 0), 0, 2147483647): return false
+	if not integer_between(data.get("last_learning_round", 0), 0, 2147483647): return false
 	if not integer_between(data.get("last_miracle_round", 0), 0, 2147483647): return false
 	for key in ["races", "civilizations", "cities"]:
 		if not data.get(key) is Array or data[key].size() > cells.size(): return false
@@ -196,6 +202,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not civ.get("tech_tiers") is Dictionary: return false
 		for branch in BRANCHES:
 			if not integer_between(civ["tech_tiers"].get(branch), 1, 5): return false
+		if not LearningRules.validate(civ, int(data.get("last_learning_round", 0))): return false
 		civ_ids[civ["id"]] = civ
 	var city_ids: Dictionary = {}
 	for city in data["cities"]:

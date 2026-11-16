@@ -1,6 +1,7 @@
 extends PopupPanel
 ## A view of authoritative technology state; only TechTree may purchase a tier.
 const UI = preload("res://scripts/ui/game_theme.gd")
+const Learning = preload("res://scripts/simulation/learning_rules.gd")
 const BRANCH_NAMES = {"martial": "Martial", "agriculture": "Agriculture", "philosophy": "Knowledge", "arcane": "Arcane", "naval": "Naval"}
 var tech_tree: Node
 var registry: Node
@@ -14,6 +15,9 @@ var tier_panels: Dictionary = {}
 var status_label: Label
 var power_label: Label
 var economy_label: Label
+var learning_label: Label
+var focus_button: Button
+var clear_focus_button: Button
 var heading_label: Label
 var feedback_label: Label
 var close_button: Button
@@ -55,6 +59,12 @@ func _ready() -> void:
 	scroll.add_child(content)
 	heading_label = UI.wrapped_label(content, "", 16, UI.GOLD)
 	economy_label = UI.wrapped_label(content, "", 12)
+	learning_label = UI.wrapped_label(content, "", 12, UI.GOLD)
+	var focus_actions = HBoxContainer.new()
+	content.add_child(focus_actions)
+	focus_button = UI.button(focus_actions, "Focus Natural Study Here · Free", _set_study_focus.bind(false))
+	clear_focus_button = UI.button(focus_actions, "Clear Focus", _set_study_focus.bind(true))
+	for button in [focus_button, clear_focus_button]: button.focus_entered.connect(_reveal_focus.bind(button))
 	for tier in range(1, 6):
 		var panel = PanelContainer.new()
 		content.add_child(panel)
@@ -179,16 +189,41 @@ func refresh_state() -> void:
 			if not city["is_ruined"] and city["population"] > 0: active += 1
 		var effects = tech_tree.get_effects(civ["tech_tiers"])
 		economy_label.text = "City wealth: %d · Knowledge income: +%d per completed round across %d inhabited cities" % [total, active * effects["wealth_per_city"], active]
+	var plan = registry.get_parent().get_node("OrganicLearning").preview(selected_civ_id)
+	learning_label.text = "Natural learning begins in Age 2, in living inhabited realms."
+	focus_button.disabled = not registry.get_parent().get_node("OrganicLearning").focus_error(selected_civ_id, selected_category).is_empty()
+	clear_focus_button.disabled = focus_button.disabled or civ.get("learning_focus", "").is_empty()
+	if not plan.is_empty():
+		var threshold = int(plan.thresholds[selected_category])
+		var metadata = Learning.metadata(civ)
+		learning_label.text = "Natural study: %d/%d toward the next tier" % [metadata.learning_progress[selected_category], threshold] if threshold > 0 else "Natural study: fully researched"
+		learning_label.text += "\nCurrent-condition forecast: +%d after the next completed round.\nStudy focus: %s · Research affinity %.2f×" % [plan.gains[selected_category], BRANCH_NAMES.get(plan.focus, "None"), Learning.Common.find(registry.races, civ.race_id).get("tech_affinity", 1.0)]
+		learning_label.text += "\nForecast causes: " + "; ".join(plan.causes[selected_category])
+		if metadata.learning_last_round > 0: learning_label.text += "\nLast completed round %d: +%d. %s" % [metadata.learning_last_round, metadata.learning_last_gains[selected_category], "; ".join(metadata.learning_last_causes[selected_category])]
+		learning_label.text += "\nMovement, conflict and destruction can change this forecast. New discoveries affect subsequent rounds."
 	for tier in range(1, 6):
 		var data = tech_tree.branch_effects(selected_category, tier)
 		var state = "Researched" if tier <= current_tier else ("Next advancement" if tier == current_tier + 1 else "Locked · research earlier tiers first")
 		tier_labels[tier].text = "TIER %d · %s\n%s\n%s" % [tier, state, data["name"], _benefits(data)]
+		if tier == current_tier + 1 and not plan.is_empty(): tier_labels[tier].text += "\nNatural study: %d/%d · Current forecast +%d per completed round" % [plan.progress_before[selected_category], plan.thresholds[selected_category], plan.gains[selected_category]]
 		var button: Button = research_buttons[tier]
 		button.disabled = tier != current_tier + 1 or civ.is_empty() or not tech_tree.research_error(selected_civ_id, selected_category, "player_deity").is_empty()
 		button.text = "Researched" if tier <= current_tier else ("Research · %d Power" % cost if age >= 2 else "Unlocks in Age 2")
 		button.tooltip_text = state if tier != current_tier + 1 else tech_tree.research_error(selected_civ_id, selected_category, "player_deity")
 		if civ.is_empty(): button.tooltip_text = status_label.text
 		tier_panels[tier].add_theme_stylebox_override("panel", UI.box(Color("142c2b") if tier <= current_tier else Color("0b1424"), UI.GOLD if tier == current_tier + 1 else Color("29354a"), 10))
+
+func _reveal_focus(control: Control) -> void:
+	var rect = control.get_global_rect()
+	var viewport = scroll.get_global_rect()
+	if rect.position.y < viewport.position.y: scroll.scroll_vertical += int(rect.position.y - viewport.position.y)
+	elif rect.end.y > viewport.end.y: scroll.scroll_vertical += int(rect.end.y - viewport.end.y)
+
+func _set_study_focus(clear: bool) -> void:
+	var service = registry.get_parent().get_node("OrganicLearning")
+	if service.set_focus(selected_civ_id, "" if clear else selected_category): feedback_label.text = "Natural study focus updated."
+	else: feedback_label.text = service.last_error
+	refresh_state()
 
 func _benefits(data: Dictionary) -> String:
 	var parts: Array[String] = []

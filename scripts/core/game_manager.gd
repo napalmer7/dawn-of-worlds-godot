@@ -192,6 +192,8 @@ func conclude_round() -> void:
 		scene.get_node("ArmySystem").simulate_round(current_round, current_age, current_year)
 	if scene != null and scene.has_node("Geopolitics"):
 		scene.get_node("Geopolitics").simulate_round(current_round, current_age, current_year)
+	if scene != null and scene.has_node("OrganicLearning"):
+		scene.get_node("OrganicLearning").simulate_round(current_round, current_age, current_year)
 	if scene != null and scene.has_node("Miracles"):
 		scene.get_node("Miracles").expire_round(current_round, current_age, current_year)
 	if scene != null and scene.has_node("Avatars"):

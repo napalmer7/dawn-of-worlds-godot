@@ -84,6 +84,7 @@ func validate_state(state: Dictionary) -> bool:
 		if not av["army_id"].is_empty() and av["last_command_round"] != manager["current_round"]: return false
 	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
 	if state["entities"].get("last_military_round", 0) >= manager["current_round"]: return false
+	if state["entities"].get("last_learning_round", 0) >= manager["current_round"]: return false
 	if state["entities"].get("last_miracle_round", 0) >= manager["current_round"]: return false
 	for miracle in state["entities"].get("miracles", []):
 		if miracle["created_round"] > manager["current_round"] or miracle["expires_after_round"] < manager["current_round"]: return false

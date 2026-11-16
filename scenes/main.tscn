@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://c8r785tq67x1y"]
+[gd_scene load_steps=17 format=3 uid="uid://c8r785tq67x1y"]
 
 [ext_resource type="Script" path="res://scripts/simulation/world_grid.gd" id="1_grid"]
 [ext_resource type="Script" path="res://scripts/simulation/combat_engine.gd" id="2_combat"]
@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/simulation/avatars.gd" id="14_avatars"]
 
 [ext_resource type="Script" path="res://scripts/simulation/race_evolution.gd" id="15_evolution"]
+
+[ext_resource type="Script" path="res://scripts/simulation/organic_learning.gd" id="16_learning"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("8_game")
@@ -59,5 +61,8 @@ script = ExtResource("14_avatars")
 
 [node name="RaceEvolution" type="Node" parent="."]
 script = ExtResource("15_evolution")
+
+[node name="OrganicLearning" type="Node" parent="."]
+script = ExtResource("16_learning")
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]

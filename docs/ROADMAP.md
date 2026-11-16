@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,211 automated checks pass across fourteen suites, including 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is organic advancement of NPC peoples.
+Current validation: 1,265 automated checks pass across fifteen suites, including 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is branching knowledge and research trees.
 
 ## Age-based power balance
 
@@ -137,10 +137,10 @@ Implemented on `codex/race-evolution`: six bounded permanent adaptations, founde
 - [x] Add Synthesizer, Fantasy Archetypes and Current Races views with civilized/monstrous/aberration filtering.
 - [x] Include Humans, High Elves, Mountain Dwarves, Meadow Halflings; Steppe Orcs, Deep Goblins, Cavern Kobolds, Lizardmen, Marsh Troglodytes; Graveborn Revenants and Demonic Chitin Brood.
 - [x] Load complete archetype profiles into the synthesizer for customization, with free profile/name/realm generation and editable cradle-aware myth and culture.
-- [x] Expose anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner, habitats, traits and bounded military/growth/affinity values. Apply real growth/combat values; preserve affinity/habitats for planned organic research.
+- [x] Expose anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner, habitats, traits and bounded military/growth/affinity values. Apply real growth/combat values; apply affinity and inhabited favored habitats to natural learning.
 - [x] Persist rich profiles and actual civilization banners, keep legacy worlds compatible, protect against stale founding targets, and verify scrolling controls at 1280×720 and 800×480.
 
-Implemented on `codex/race-synthesizer`. Generation works locally without external services and does not consume simulation randomness. Context uses terrain, coordinates, coast/resources and culture; regenerate explicitly to preserve manual prose. Browsing/loading/generation are free; confirmed founding uses current12/6/9 costs. Current Races and Civilizations inspect stored profiles. Derived subraces, organic research affinities and physiological movement/immunity rules remain separate work.
+Implemented on `codex/race-synthesizer`. Generation works locally without external services and does not consume simulation randomness. Context uses terrain, coordinates, coast/resources and culture; regenerate explicitly to preserve manual prose. Browsing/loading/generation are free; confirmed founding uses current12/6/9 costs. Current Races and Civilizations inspect stored profiles. Derived subraces and physiological movement/immunity rules remain separate work; organic research affinities now affect learning.
 
 ## Completed: configurable NPC pantheons and deliberate spending
 
@@ -160,16 +160,19 @@ Implemented on `codex/npc-pantheons`. No-argument new_game retains the six prese
 - [ ] Support alliances, grudges and deity/race/realm attitudes with actual diplomacy and military campaign decisions, including responses to threats and losses.
 - [ ] Extend preferred-race customization beyond archetype/biome/alignment/research choices to detailed physiology, growth/expansion tendencies and cultural priorities, integrating organic development and the branching tree.
 
-## Next: organic advancement of NPC peoples
+## Completed: organic civilization learning foundation
 
-- [ ] Give NPC races/civilizations natural progress in knowledge/philosophy, magic, warfare, agriculture, naval/logistics and other supported disciplines over completed rounds, beyond direct divine research purchases.
-- [ ] Let race traits, culture, population, settlements, resources, environment, age and deity priorities influence rates and branches, so different peoples develop distinct strengths.
-- [ ] Tie learning and setbacks to real events: conflict and military experience, trade/contact and knowledge exchange, magical practice, prosperity, isolation, disasters, city sacking, capital relocation, extinction and recovery. Preserve historical discoveries where appropriate rather than arbitrarily rerolling tiers.
-- [ ] Define gradual progress thresholds, sensible caps and pacing for each age; natural growth should complement paid divine advancement without duplicate upgrades, free runaway tiers or NPC-only rule bypasses.
-- [ ] Show progress, discoveries and their causes in civilization inspection and Chronicle; connect attained tiers to actual growth, wealth, magic/combat and movement effects.
-- [ ] Save partial progress and simulation timing; verify once-per-round advancement, older-world migration and Load/Continue without replay, including wars and ruined/extinct realms.
+- [x] Give living player and NPC realms gradual progress in all five current disciplines from Age 2, beyond paid divine research.
+- [x] Let age, population, settlements, racial affinity, cognition, society, supported trait tags, inhabited favored habitats, resources/coasts, orders, blessings and study focus influence learning.
+- [x] Use recorded current-round conflict for martial experience, local living cultural contact for diffusion, and sacks/disasters for reduced gains. Ruin/extinction pause progress while preserving discoveries.
+- [x] Cap gains at 80 per discipline/round, with thresholds 100/160/240/340 and at most one natural tier per discipline/round. Share rules across player and NPC realms; preserve partial progress after paid advancement.
+- [x] Show forecasts, progress, focus and actual causes in Research; inspect all realms' progress in Civilizations and record discoveries in Chronicle. Existing tier effects apply from subsequent rounds.
+- [x] Save partial progress, causes and completed-round timing; support older worlds and Load/Continue without replay. Freeze neighbor tiers to avoid ordering cascades.
 
-## Planned: branching knowledge and research trees
+Implemented on `codex/organic-learning`. Natural study resolves after combat and demographics/income, before blessing expiry. Free player focus and enabled NPC research preferences each grant the same +3 base points. Trade networks, independent magical practice, rebuilding/recovery mechanics and deeper diplomacy remain separate; local adjacency represents contact only. Learning uses current linear tiers until the next milestone.
+
+## Next: branching knowledge and research trees
+
 
 Replace the current five linear five-tier branches with connected skill-tree style choices. The paths below are starting examples from the player, not a finalized technology roster; resolve missing nodes during design.
 

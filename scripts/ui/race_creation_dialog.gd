@@ -131,7 +131,7 @@ func _build_synthesizer(body: VBoxContainer) -> void:
 	_add_spin("lifespan_years", "Lifespan · years", 1, 10000, 1)
 	_add_spin("military_bonus", "Racial military · attack and defense", 0, 6, 1)
 	_add_spin("procreation_rate", "Growth / procreation multiplier", 0.4, 3, 0.05)
-	_add_spin("tech_affinity", "Research affinity · future organic progress", 0.5, 2, 0.05)
+	_add_spin("tech_affinity", "Research affinity · natural learning", 0.5, 2, 0.05)
 	var color = ColorPickerButton.new()
 	color.edit_alpha = false
 	color.custom_minimum_size.y = 36
@@ -156,7 +156,7 @@ func _build_synthesizer(body: VBoxContainer) -> void:
 		body.add_child(prose_field)
 		fields[entry[0]] = prose_field
 	stats_label = UI.wrapped_label(body, "", 13, UI.GOLD)
-	UI.wrapped_label(body, "Military and growth values affect combat and population rules. Research affinity and habitats are saved for planned organic development. Descriptive traits and anatomy add no hidden immunities or travel powers.", 12)
+	UI.wrapped_label(body, "Military and growth values affect combat and population rules. Research affinity and inhabited favored habitats influence natural learning. Descriptive traits and anatomy add no hidden immunities or travel powers.", 12)
 
 func _field_box(title: String) -> VBoxContainer:
 	var box = VBoxContainer.new()
@@ -204,7 +204,7 @@ func _build_archetypes(body: VBoxContainer) -> void:
 		UI.label(box, profile.name, 17, Color.html(profile.banner_color))
 		UI.wrapped_label(box, "%s · %s\n%s" % [S.CATEGORIES[profile.category], profile.societal_behavior, profile.traits], 12)
 		card_lore[id] = UI.wrapped_label(box, "", 12)
-		UI.wrapped_label(box, "Military +%d · Growth %.2f×\nResearch affinity %.2f× (profile)" % [profile.military_bonus, profile.procreation_rate, profile.tech_affinity], 12, UI.GOLD)
+		UI.wrapped_label(box, "Military +%d · Growth %.2f×\nResearch affinity %.2f×" % [profile.military_bonus, profile.procreation_rate, profile.tech_affinity], 12, UI.GOLD)
 		UI.button(box, "Adapt to Cradle", _adapt_archetype.bind(id))
 		archetype_load_buttons[id] = UI.button(box, "Customize / Synthesize", load_archetype.bind(id))
 		_refresh_card(id)
@@ -278,7 +278,7 @@ func _refresh_current() -> void:
 	current_label.text = ""
 	for race in registry.races:
 		if race.get("category", "civilized") != category_filter: continue
-		current_label.text += "%s · %s\n%s\n%s · %s · %s\nTraits: %s\nMilitary %+d · Growth %.2f× · Affinity %.2f× (profile)\nHabitats: %s\n\n%s\n\n%s\n\n" % [race.name, race.demonym, GameManager.get_deity_by_id(race.creator_deity_id).name, race.carapace_or_skin, race.get("locomotion", "Normal Bipedal Gait"), race.get("sensory", "Normal Trichromatic Vision"), ", ".join(race.traits), race.military_bonus, race.get("procreation_rate", 1.0), race.get("tech_affinity", 1.0), ", ".join(race.get("favored_biomes", [])), race.get("myth", ""), race.get("culture", "")]
+		current_label.text += "%s · %s\n%s\n%s · %s · %s\nTraits: %s\nMilitary %+d · Growth %.2f× · Research affinity %.2f×\nHabitats: %s\n\n%s\n\n%s\n\n" % [race.name, race.demonym, GameManager.get_deity_by_id(race.creator_deity_id).name, race.carapace_or_skin, race.get("locomotion", "Normal Bipedal Gait"), race.get("sensory", "Normal Trichromatic Vision"), ", ".join(race.traits), race.military_bonus, race.get("procreation_rate", 1.0), race.get("tech_affinity", 1.0), ", ".join(race.get("favored_biomes", [])), race.get("myth", ""), race.get("culture", "")]
 	if current_label.text.is_empty(): current_label.text = "No %s peoples have awakened yet." % S.CATEGORIES[category_filter].to_lower()
 
 func open_for_cell(index: int) -> void:
@@ -385,7 +385,7 @@ func _refresh() -> void:
 	submit_button.tooltip_text = reason if active_tab == "synthesizer" else "Load an archetype into the synthesizer to customize and awaken it."
 	error_label.text = reason if active_tab == "synthesizer" else ""
 	context_label.text = "Custom or archetypal lore. Adapt to Cradle regenerates only myth and culture." if context_cradle < 0 else "Context generated for cradle #%d.%s" % [context_cradle, " Select Adapt to Cradle to update it for this location." if context_cradle != target_index else ""]
-	stats_label.text = "MILITARY %+d · GROWTH %.2f× · RESEARCH AFFINITY %.2f× (profile)" % [profile.military_bonus, profile.procreation_rate, profile.tech_affinity]
+	stats_label.text = "MILITARY %+d · GROWTH %.2f× · RESEARCH AFFINITY %.2f×" % [profile.military_bonus, profile.procreation_rate, profile.tech_affinity]
 	tab_buttons.current.text = "Current Races (%d)" % registry.races.size()
 	_refresh_current()
 	call_deferred("_fit_after_layout")
