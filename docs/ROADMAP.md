@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,075 automated checks pass across twelve suites, including 95 race-evolution and age-cost checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is custom and generated NPC deities.
+Current validation: 1,181 automated checks pass across thirteen suites, including 106 race-synthesis checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is custom and generated NPC deities.
 
 ## Age-based power balance
 
@@ -132,6 +132,16 @@ Implemented on `codex/race-evolution`: six bounded permanent adaptations, founde
 
 - [ ] Create divergent lineages and splinter realms with explicit population/territory transfer and canonical Create Subrace pricing (6 from Age2). In-place advancement must not silently split populations or charge this separate power.
 
+## Completed: race synthesizer and fantasy archetypes
+
+- [x] Add Synthesizer, Fantasy Archetypes and Current Races views with civilized/monstrous/aberration filtering.
+- [x] Include Humans, High Elves, Mountain Dwarves, Meadow Halflings; Steppe Orcs, Deep Goblins, Cavern Kobolds, Lizardmen, Marsh Troglodytes; Graveborn Revenants and Demonic Chitin Brood.
+- [x] Load complete archetype profiles into the synthesizer for customization, with free profile/name/realm generation and editable cradle-aware myth and culture.
+- [x] Expose anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner, habitats, traits and bounded military/growth/affinity values. Apply real growth/combat values; preserve affinity/habitats for planned organic research.
+- [x] Persist rich profiles and actual civilization banners, keep legacy worlds compatible, protect against stale founding targets, and verify scrolling controls at 1280×720 and 800×480.
+
+Implemented on `codex/race-synthesizer`. Generation works locally without external services and does not consume simulation randomness. Context uses terrain, coordinates, coast/resources and culture; regenerate explicitly to preserve manual prose. Browsing/loading/generation are free; confirmed founding uses current12/6/9 costs. Current Races and Civilizations inspect stored profiles. Derived subraces, organic research affinities and physiological movement/immunity rules remain separate work.
+
 ## Next: custom and generated NPC deities
 
 The current six-deity pantheon and ID-specific AI profiles are a baseline. This milestone adds configurable rivals and profile-driven behavior, not just new names or portraits.
@@ -155,6 +165,25 @@ The current six-deity pantheon and ID-specific AI profiles are a baseline. This 
 - [ ] Define gradual progress thresholds, sensible caps and pacing for each age; natural growth should complement paid divine advancement without duplicate upgrades, free runaway tiers or NPC-only rule bypasses.
 - [ ] Show progress, discoveries and their causes in civilization inspection and Chronicle; connect attained tiers to actual growth, wealth, magic/combat and movement effects.
 - [ ] Save partial progress and simulation timing; verify once-per-round advancement, older-world migration and Load/Continue without replay, including wars and ruined/extinct realms.
+
+## Planned: branching knowledge and research trees
+
+Replace the current five linear five-tier branches with connected skill-tree style choices. The paths below are starting examples from the player, not a finalized technology roster; resolve missing nodes during design.
+
+- [ ] Design War specializations: Stone → Bronze → Iron → Steel → Mithril; Stone → Archery → Ironwood → two advanced ranged nodes; Stone → Husbandry → Scouting → Cavalry → an advanced mounted node. Define shared roots, prerequisites, cross-links and optional/exclusive choices.
+- [ ] Design Arcane specializations: Spiritualism → Arcane Weaving → advanced mage paths; Spiritualism → Naturalism → Druidcraft → Wild Magic → a final nature path; Spiritualism → Apostate → Cleric → advanced divine/cleric/warlock paths. Clarify terminology, philosophies and prerequisites before fixing the final node names.
+- [ ] Design Knowledge specializations: Oral Traditions → Clay Tablets → Written Word → Libraries; Oral Traditions → Community → Roads → Logistics; explore further knowledge/cultural branches and intersections with agriculture, naval travel and magic.
+- [ ] Explore Agriculture branches with shared Foodways roots: Seed Keeping → Crop Rotation → Selective Breeding → Living Granaries; Irrigation → Canals → Reservoirs → Watershed Stewardship; Pastoralism → Animal Husbandry → Managed Pastures → Great Herds; Foraging → Herbalism → Agroforestry → Sacred Groves.
+- [ ] Explore Seamanship/Naval branches with shared Watercraft roots: Coastal Sailing → Navigation → Ocean Voyaging → Celestial Navigation; Fishing Boats → Trade Galleys → Merchant Fleets → Maritime Networks; Boarding Tactics → War Galleys → Heavy Warships → Mithrilclads; Boatbuilding → Drydocks → Reinforced Hulls → Sky-Skiffs.
+- [ ] Connect disciplines through shared prerequisites: Husbandry into cavalry; Herbalism into Druidcraft; Navigation and trade into Knowledge/Logistics; Mithrilclads into Mithril metallurgy; magical agriculture, celestial navigation and flying vessels into the appropriate Arcane paths. Magical endpoint names remain provisional.
+- [ ] Give agricultural builds distinct outcomes (food security, climate resilience, population growth, medicine, resource use) and naval builds distinct outcomes (range, navigation, trade, combat, hull capacity). Define costs and limits such as available water for irrigation, habitat suitability, mounted terrain penalties, heavy-ship shallow-water restrictions and upkeep before promising their effects.
+- [ ] Expand useful research options across existing disciplines rather than treating every branch as a universal tier ladder. Specify each node's cost, prerequisites, unlocks, caps and actual world effect.
+- [ ] Link research to proper racial bonuses and drawbacks: physiology, locomotion, senses, culture, habitats, magical affinity and existing adaptations can affect availability, learning and realized benefits. Show reasons and avoid arbitrary race-name checks.
+- [ ] Support contextual combat benefits and penalties, including mounted forces struggling in hills/mountains, ranged tactics, equipment and unit capabilities. Apply actual army/location/race modifiers and show them separately in battle reports.
+- [ ] Integrate gradual organic NPC learning and deity/race priorities with branch choices; make unlocks and progress persistent without repeating paid or natural advancement.
+- [ ] Build a readable connected-tree interface with node details, prerequisite links, selected/available/locked states, visible costs, racial fit and tradeoffs, plus compact-window and keyboard support.
+- [ ] Migrate existing tier-based saves into equivalent researched nodes while preserving learned benefits and historical records; validate graph links, cycles, prerequisites and save/load behavior.
+- [ ] Balance and test alternative builds, meaningful tradeoffs, racial interactions and combat/growth/wealth/movement outcomes before replacing the linear system.
 
 ## Later: divine systems and graphical expansion
 

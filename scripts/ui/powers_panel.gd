@@ -144,7 +144,7 @@ func _ready() -> void:
 	evolution_button = UI.button(race_body, "Advance a People", func(): evolution_requested.emit())
 	research_button = UI.button(race_body, "Research Civilizations", func(): research_requested.emit())
 	research_button.tooltip_text = "Advance your realms' technologies. No map selection is needed."
-	UI.wrapped_label(race_body, "Advance a people in place from Age 2. Divergent subraces, curses and settlement commands remain planned.", 12)
+	UI.wrapped_label(race_body, "Create Race opens the Synthesizer and eleven customizable archetypes with cradle-based lore. Advance a people in place from Age 2. Divergent subraces, curses and settlement commands remain planned.", 12)
 	city_body = VBoxContainer.new()
 	content.add_child(city_body)
 	UI.label(city_body, "ARMIES & CAMPAIGNS", 15, UI.GOLD)

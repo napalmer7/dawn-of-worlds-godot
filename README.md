@@ -232,6 +232,16 @@ The atlas supports click/drag and Shift-click selection, a resource toggle, a te
 
 Founding records survive Save, Load and Continue. Water shaping protects settlements, ruins and armies; use the reviewed Catastrophes controls for destructive changes. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
 
+### Race Synthesis and Fantasy Archetypes
+
+**Races → Create Race** now opens a larger three-view creator:
+
+- **Synthesizer:** create a profile manually or generate one; roll species/demonym and realm names; edit skin, anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner color, habitats and traits. Military (0–6) and growth (0.4–3) values affect combat and demographics. Research affinity is saved profile data for future organic advancement.
+- **Fantasy Archetypes:** filter Civilized, Monstrous or Aberration peoples. Humans, Elves, Dwarves, Halflings, Orcs, Goblins, Kobolds, Lizardmen, Troglodytes, Revenants and Demonic Chitin all have complete editable profiles. **Customize / Synthesize** loads a copy into the form; **Adapt to Cradle** regenerates the card's myth and culture for its location.
+- **Current Races:** inspect founded peoples, their profiles, lore and stats without altering them.
+
+**Adapt Myth and Culture to Cradle** uses the selected terrain, latitude/longitude, nearby coast, resources and culture. Prose is editable; regeneration is explicit. The context label identifies its original cradle and warns after retargeting. Local generation works without a network service and does not change simulation randomness. Browsing, loading, name rolls and generation spend no power; **Awaken Species** uses current 12/6/9 costs. Save/Load/Continue preserve the profile and selected civilization banner; earlier saves receive safe defaults. Descriptive traits and anatomy do not grant unimplemented immunities or water movement.
+
 ### Growth and Frontier Settlements
 
 After every complete round in Age 2/3, active cities grow from a 5% base rate modified by terrain, fertility, the race's procreation rate and agriculture. Each realm may claim one adjacent unowned land cell; it cannot overwrite a rival's land or cross water.
@@ -341,7 +351,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its twelve suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its thirteen suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs and synthesis/archetype profiles. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 
