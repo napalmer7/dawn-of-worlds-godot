@@ -88,14 +88,14 @@ func scenarios(hud: Node) -> void:
 	var resources_before = grid.show_resources
 	hud.resource_button.pressed.emit()
 	check(grid.show_resources != resources_before, "resource toggle changes rendering state")
-	check(panel.climate_button.disabled and panel.category_buttons["Races"].disabled, "unfinished features clearly unavailable")
+	check(panel.climate_button.disabled and not panel.category_buttons["Races"].disabled, "climate remains unavailable while races work in Age1")
 	manager.current_age = 3
-	player["power"] = 9
+	player["power"] = 12
 	grid.selected_indices.assign([700])
 	hud.refresh_state()
-	check(panel.action_buttons["forest"].text.contains("8"), "cost updates with age")
+	check(panel.action_buttons["forest"].text.contains("10"), "cost updates with age")
 	panel.action_buttons["forest"].pressed.emit()
-	check(player["power"] == 1, "age-3 action charges 8 points")
+	check(player["power"] == 2, "age-3 action charges 10 points")
 	manager.is_game_active = false
 	hud.refresh_state()
 	check(panel.action_buttons["forest"].disabled and hud.end_turn_btn.disabled, "inactive game rejects actions")

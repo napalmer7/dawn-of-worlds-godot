@@ -135,7 +135,7 @@ func scenarios() -> void:
 	root.get_node("EventBus").deity_power_changed.connect(listener)
 	ai.execute_turn(manager.get_deity_by_id("solaria"), 3)
 	root.get_node("EventBus").deity_power_changed.disconnect(listener)
-	check(reentries[0] == 1 and manager.get_deity_by_id("solaria")["power"] == 12 and manager.is_deity_turn("player_deity"), "reentrant execution spends once and hands off once")
+	check(reentries[0] == 1 and manager.get_deity_by_id("solaria")["power"] == 10 and manager.is_deity_turn("player_deity"), "reentrant execution spends once and hands off once")
 	prepare_turn("solaria", 3, 20)
 	var handoff_round = manager.current_round
 	var handoff_attempts: Array[int] = [0]
@@ -146,7 +146,7 @@ func scenarios() -> void:
 	root.get_node("EventBus").deity_turn_ended.connect(handoff_listener)
 	ai.execute_turn(manager.get_deity_by_id("solaria"), 3)
 	root.get_node("EventBus").deity_turn_ended.disconnect(handoff_listener)
-	check(handoff_attempts[0] == 1 and manager.current_round == handoff_round and manager.get_deity_by_id("solaria")["power"] == 12 and manager.is_deity_turn("player_deity"), "handoff callbacks cannot replay NPC actions or skip the player")
+	check(handoff_attempts[0] == 1 and manager.current_round == handoff_round and manager.get_deity_by_id("solaria")["power"] == 10 and manager.is_deity_turn("player_deity"), "handoff callbacks cannot replay NPC actions or skip the player")
 	prepare_turn("solaria", 3, 3)
 	before = grid.cells.duplicate(true)
 	ai.execute_turn(manager.get_deity_by_id("solaria"), 3)
@@ -178,7 +178,7 @@ func scenarios() -> void:
 		cell["elevation"] = -0.75
 	prepare_turn("nyxathor", 2, 20)
 	ai.execute_turn(manager.get_deity_by_id("nyxathor"), 2)
-	check(registry.civilizations.is_empty() and manager.get_deity_by_id("nyxathor")["power"] == 14, "no-land NPC first raises a valid founding site for one paid action")
+	check(registry.civilizations.is_empty() and manager.get_deity_by_id("nyxathor")["power"] == 12, "no-land NPC first raises a valid founding site for one paid action")
 	manager.current_round += 1
 	prepare_turn("nyxathor", 2, 20)
 	ai.execute_turn(manager.get_deity_by_id("nyxathor"), 2)

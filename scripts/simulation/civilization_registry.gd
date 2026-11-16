@@ -2,6 +2,7 @@ extends Node
 ## Authoritative race, realm and settlement records for the current world.
 
 signal entities_changed
+const EvolutionRules = preload("res://scripts/simulation/evolution_rules.gd")
 const RaceModel = preload("res://scripts/simulation/race.gd")
 const Heraldry = preload("res://scripts/simulation/heraldry.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
@@ -46,6 +47,11 @@ func restore_entities(data: Dictionary) -> void:
 	civilizations.assign(data["civilizations"].duplicate(true))
 	cities.assign(data["cities"].duplicate(true))
 	for race in races:
+		if not race.has("evolutions"): race["evolutions"] = []
+		if not race.has("procreation_rate"): race["procreation_rate"] = 1.0
+		for entry in race["evolutions"]:
+			for key in ["round", "age", "cost"]: entry[key] = int(entry[key])
+			for profile in [entry["before"], entry["after"]]: profile["military_bonus"] = int(profile["military_bonus"])
 		for key in ["lifespan_years", "base_alignment", "military_bonus"]: race[key] = int(race[key])
 	for civ in civilizations:
 		civ["alignment"] = int(civ["alignment"])
@@ -58,7 +64,6 @@ func restore_entities(data: Dictionary) -> void:
 
 func creation_error(cell_index: int, deity_id: String = "player_deity") -> String:
 	if not GameManager.is_deity_turn(deity_id): return "Wait for your turn to create a race."
-	if GameManager.current_age < 2: return "Sentient races awaken in Age 2."
 	var grid = get_parent().get_node("WorldGrid")
 	if cell_index < 0 or cell_index >= grid.cells.size(): return "Select one empty land cell for the founding city."
 	var cell: Dictionary = grid.cells[cell_index]
@@ -119,6 +124,7 @@ func found_race(profile: Dictionary, cell_index: int, deity_id: String = "player
 	model.lifespan_years = int(profile.get("lifespan_years", 80))
 	model.base_alignment = int(profile.get("base_alignment", 0))
 	var race_data = model.to_dictionary()
+	race_data["evolutions"] = []
 	var civ_id = "civ_" + suffix
 	var city_id = "city_" + suffix
 	var civ = {"id": civ_id, "name": civ_name, "race_id": model.id, "creator_deity_id": deity_id, "capital_city_id": city_id, "alignment": model.base_alignment, "color": GameManager.get_deity_by_id(deity_id)["color"].to_html(), "heraldry": Heraldry.generate_arms_for_civ(civ_name), "tech_tiers": {"martial": 1, "agriculture": 1, "philosophy": 1, "arcane": 1, "naval": 1}}
@@ -164,6 +170,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not integer_between(race.get("lifespan_years"), 1, 10000) or not integer_between(race.get("base_alignment"), -1, 1) or not integer_between(race.get("military_bonus"), -100, 100): return false
 		var rate = race.get("procreation_rate", 1.0)
 		if not (rate is float or rate is int) or not is_finite(float(rate)) or rate < 0 or rate > 5: return false
+		if not EvolutionRules.validate(race): return false
 		race_ids[race["id"]] = race
 	var civ_ids: Dictionary = {}
 	for civ in data["civilizations"]:

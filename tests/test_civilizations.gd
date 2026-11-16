@@ -41,8 +41,9 @@ func scenarios() -> void:
 	var hud = current_scene.get_node("HUD")
 	var profile = {"name": "Aelori", "demonym": "Aelorian", "civilization_name": "Aelorian Concord", "city_name": "Firstlight", "traits": "Curious, Seafaring", "base_alignment": 1, "carapace_or_skin": "Scaled", "stature": "Medium", "limbs": "Bipedal", "lifespan_years": 160, "metabolism": "Warm-blooded"}
 	manager.get_deity_by_id("player_deity")["power"] = 30
-	check(registry.found_race(profile, 700).is_empty(), "Age 1 forbids race creation")
-	check(manager.get_deity_by_id("player_deity")["power"] == 30 and registry.races.is_empty(), "rejected age leaves power and entities untouched")
+	manager.get_deity_by_id("player_deity")["power"] = 11
+	check(registry.found_race(profile, 700).is_empty(), "Age 1 creation requires its doubled cost")
+	check(manager.get_deity_by_id("player_deity")["power"] == 11 and registry.races.is_empty(), "unaffordable founding leaves power and entities untouched")
 	manager.current_age = 2
 	check(registry.found_race(profile, 0).is_empty(), "water target rejected")
 	check(registry.found_race(profile, -1).is_empty(), "invalid cell rejected")
@@ -141,7 +142,7 @@ func scenarios() -> void:
 	second_profile["city_name"] = "Stonehaven"
 	second_profile["civilization_name"] = "Duran League"
 	check(not registry.found_race(second_profile, 701).is_empty(), "a second independent realm can be founded")
-	check(manager.get_deity_by_id("player_deity")["power"] == 4, "Age 3 charges exactly 8")
+	check(manager.get_deity_by_id("player_deity")["power"] == 3, "Age 3 charges exactly 9")
 	check(registry.civilizations[0]["id"] != registry.civilizations[1]["id"], "realms have distinct identities")
 	manager.get_deity_by_id("player_deity")["power"] = 12
 	grid.selected_indices.assign([702])

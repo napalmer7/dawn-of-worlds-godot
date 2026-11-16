@@ -11,6 +11,8 @@ const CatastropheDialog = preload("res://scripts/ui/catastrophe_panel.gd")
 const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 const OrdersDialog = preload("res://scripts/ui/orders_panel.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
+const EvolutionDialog = preload("res://scripts/ui/evolution_panel.gd")
+const EvolutionRules = preload("res://scripts/simulation/evolution_rules.gd")
 const AvatarDialog = preload("res://scripts/ui/avatar_panel.gd")
 const MiracleDialog = preload("res://scripts/ui/miracle_panel.gd")
 const MiracleRules = preload("res://scripts/simulation/miracle_rules.gd")
@@ -49,6 +51,8 @@ var miracle_dialog: PopupPanel
 var miracles_button: Button
 var avatar_dialog: PopupPanel
 var avatars_button: Button
+var evolution_dialog: PopupPanel
+var evolution_button: Button
 
 func _ready() -> void:
 	world_grid = get_tree().root.find_child("WorldGrid", true, false)
@@ -114,6 +118,7 @@ func _build_layout() -> void:
 	catastrophes_button.tooltip_text = "Preview and review a disaster before unleashing it for 10 power."
 	orders_button = UI.button(navigation, "Orders", _open_orders)
 	orders_button.tooltip_text = "Found chapters and command their real role effects."
+	evolution_button = UI.button(navigation, "Evolve Race", _open_evolution)
 	avatars_button = UI.button(navigation, "Avatars", _open_avatars)
 	miracles_button = UI.button(navigation, "Miracles", _open_miracles)
 	miracles_button.tooltip_text = "Weave a named, temporary blessing for 5 power."
@@ -180,6 +185,7 @@ func _build_layout() -> void:
 	powers_panel.armies_requested.connect(_open_armies)
 	powers_panel.catastrophe_requested.connect(_open_catastrophes)
 	powers_panel.orders_requested.connect(_open_orders)
+	powers_panel.evolution_requested.connect(_open_evolution)
 	powers_panel.avatars_requested.connect(_open_avatars)
 	powers_panel.weave_requested.connect(_open_miracles)
 	body.add_child(powers_panel)
@@ -228,6 +234,12 @@ func _build_layout() -> void:
 	avatar_dialog.system = world_grid.get_parent().get_node("Avatars")
 	avatar_dialog.world_grid = world_grid
 	surface.add_child(avatar_dialog)
+	evolution_dialog = EvolutionDialog.new()
+	evolution_dialog.system = world_grid.get_parent().get_node("RaceEvolution")
+	surface.add_child(evolution_dialog)
+
+func _open_evolution() -> void:
+	evolution_dialog.open_panel()
 
 func _open_avatars() -> void:
 	avatar_dialog.open_panel()
@@ -380,7 +392,7 @@ func _show_chronicle() -> void:
 	_open_dialog("The Great Chronicle", content)
 
 func _show_guide() -> void:
-	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost.\n\nIn Age 2, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Open Catastrophes, or Miracles → Catastrophes, with exactly one atlas cell selected. All four disasters cost 10 power in every age. The colored atlas overlay shows the core and fringe; Review Impact lists the actual losses, ruins, capital relocations and extinction before Unleash is enabled. Changing the target, type or world requires another review. A realm needs an active city outside the blast to survive. Last Report reopens the saved aftermath. Open Orders, or Miracles → Orders & Chapters, in Age 2/3. Found an order in an inhabited city you own for 6/4 power; command it once per round for 3/2. Knightly chapters strengthen armies and host defense and can rally fatigue; holy orders defend the realm and can consecrate its alignment; arcane colleges defend and repair host walls; druids improve fertility and can restore their grove; syndicates earn wealth and can run trade missions. The Orders screen shows current host stats, active benefits and command results. Ruined or empty chapters become dormant and lose their benefits. Open Miracles, or Miracles → Weave Miracle, with one atlas cell selected. Name the blessing, choose its effect and 1–3 completed rounds, then Review before Weave. Every miracle costs 5 power. Abundance raises effective fertility to 1 without changing the base, Leyline adds up to 10 city wealth each completed round, and Sanctuary gives +2 local defense. Gifts can aid rivals. Only one miracle fits a cell. Effects last through their final combat/growth round and then expire; unsuitable terrain, ruined cities and disasters can cancel them sooner. The roster, map rings and survey show active blessings and their expiry. Open Avatars, or Miracles → Divine Avatars, to manifest one champion per patron on dry land for 10/7/8 power by age. All forms can fly. Select a neighboring atlas cell to Move, or the avatar cell to Lead Host or weave a one-round blessing. Review before Command; costs are 2/1/1, one successful command each round. Lead gives +2 attack/defense to a same-patron host through this combat round and follows its march. A lost host takes its attached avatar with it. Catastrophe forecasts name fallen avatars; unattached champions survive ordinary city ruin. Fallen records remain, allowing another manifestation. Mana spending, the full climate model and 3D tools will follow later.")
+	_open_dialog("A Guide to Creation", "Select a cell on the atlas, or drag across several cells. Shift-click adds or removes a cell.\n\nChoose Cascade, Regional, or Pinpoint to set the area of effect, then invoke a terrain power. Each card shows its actual power cost. Land shaping costs 5/8/10 in Ages 1/2/3 (base 5 × 1/1.5/2, rounded up). Creating a race costs 12/6/9 (base 6 × 2/1/1.5).\n\nIn any age, select one empty land cell and open Races → Create Race. Name your people, their realm and their founding city. Inspect them with Civilizations.\n\nEnd Turn lets the other deities act and advances the round. End with 5 points or fewer to increase your Thrift bonus, up to +3.\n\nSave World preserves your progress. Menu saves before leaving; Continue resumes your latest world.\n\nAfter complete rounds in Age 2/3, cities grow and realms claim adjacent land. Four territory cells per active settlement and a city of at least 500 people can support a new town: 180 colonists migrate along a land route. Inspect realm totals and every town with Civilizations.\n\nOther deities shape unclaimed land, found realms in Age 2/3 and research their technologies. Inspect research tiers in Civilizations and actual actions in Chronicle. Open Research or Races → Research Civilizations to advance one tier in a realm you founded. Research costs 6 power in Age 2 or 4 in Age 3. Agriculture increases growth; knowledge earns each inhabited city 5/15/30/60 wealth per completed round at tiers 2–5. New towns earn from their next round. Open Armies or Cities → Armies & Battle Reports to mobilize from an inhabited city you own for 4 power in Age 2 or 3 in Age 3. Select an atlas destination before opening the panel, or enter its cell number. March orders are free; forces move and fight after the full round. Naval research improves speed and water transit; martial and arcane research affect battle scores. A decisive sack ruins the city, kills 70% of its population, and relocates its capital if another city survives. Last Battle Report shows the rolls and consequences. Open Catastrophes, or Miracles → Catastrophes, with exactly one atlas cell selected. All four disasters cost 10 power in every age. The colored atlas overlay shows the core and fringe; Review Impact lists the actual losses, ruins, capital relocations and extinction before Unleash is enabled. Changing the target, type or world requires another review. A realm needs an active city outside the blast to survive. Last Report reopens the saved aftermath. Open Orders, or Miracles → Orders & Chapters, in Age 2/3. Found an order in an inhabited city you own for 6/4 power; command it once per round for 3/2. Knightly chapters strengthen armies and host defense and can rally fatigue; holy orders defend the realm and can consecrate its alignment; arcane colleges defend and repair host walls; druids improve fertility and can restore their grove; syndicates earn wealth and can run trade missions. The Orders screen shows current host stats, active benefits and command results. Ruined or empty chapters become dormant and lose their benefits. Open Miracles, or Miracles → Weave Miracle, with one atlas cell selected. Name the blessing, choose its effect and 1–3 completed rounds, then Review before Weave. Every miracle costs 5 power. Abundance raises effective fertility to 1 without changing the base, Leyline adds up to 10 city wealth each completed round, and Sanctuary gives +2 local defense. Gifts can aid rivals. Only one miracle fits a cell. Effects last through their final combat/growth round and then expire; unsuitable terrain, ruined cities and disasters can cancel them sooner. The roster, map rings and survey show active blessings and their expiry. Open Avatars, or Miracles → Divine Avatars, to manifest one champion per patron on dry land for 10/7/8 power by age. All forms can fly. Select a neighboring atlas cell to Move, or the avatar cell to Lead Host or weave a one-round blessing. Review before Command; costs are 2/1/1, one successful command each round. Lead gives +2 attack/defense to a same-patron host through this combat round and follows its march. A lost host takes its attached avatar with it. Catastrophe forecasts name fallen avatars; unattached champions survive ordinary city ruin. Fallen records remain, allowing another manifestation. Open Evolve Race, or Races → Advance a People, in Age 2/3. Choose a people you created, one permanent adaptation and optional new names. Review the profile and settlement growth changes, then Advance for 8 power in Age 2 or 3. All realms of that race share the racial military and procreation changes; population, sovereignty and research stay intact. Each preset can be learned once, with one advancement per race per round. The race needs a living inhabited settlement and room for its added trait. Evolution history survives saving and appears in Civilizations. Creating a divergent subrace remains planned. Mana spending, the full climate model and 3D tools will follow later.")
 
 func _open_race_form() -> void:
 	if world_grid.selected_indices.size() != 1:
@@ -399,7 +411,7 @@ func _on_race_founded(civ: Dictionary) -> void:
 
 func _show_civilizations() -> void:
 	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
-	var content = "No civilizations have awakened yet.\n\nIn Age 2, select one empty land cell, open Races, and create your first people and founding city."
+	var content = "No civilizations have awakened yet.\n\nIn any age, select one empty land cell, open Races, and create your first people and founding city."
 	if not registry.civilizations.is_empty():
 		content = ""
 		for civ in registry.civilizations:
@@ -421,6 +433,8 @@ func _show_civilizations() -> void:
 				if cell.get("civ_id", "") == civ["id"]: territory += 1
 			content += "%s\n%s · Founded by %s\nCapital: %s · Cell #%d · Population %d\nAlignment: %+d\n%s skin · %s · %s · %s\nLifespan: %d years · Demonym: %s\nTraits: %s\nHeraldry: %s\n\n" % [civ["name"], race["name"], founder.get("name", "Unknown"), city["name"], city["cell_index"], city["population"], civ["alignment"], race["carapace_or_skin"], race["stature"], race["limbs"], race["metabolism"], race["lifespan_years"], race["demonym"], ", ".join(race["traits"]), civ["heraldry"]["blazon"]]
 			content += "Realm population: %d · Territory: %d cells · Settlements: %d\n" % [population, territory, settlements.size()]
+			content += "Racial military: %+d · Procreation multiplier: %.2f\n" % [race["military_bonus"], race.get("procreation_rate", 1.0)]
+			for entry in race.get("evolutions", []): content += "Adaptation: %s · Round %d\n" % [EvolutionRules.PRESETS[entry["preset"]]["name"], entry["round"]]
 			var branches: Array[String] = []
 			for category in civ["tech_tiers"]: branches.append("%s %d/5" % [category.capitalize(), civ["tech_tiers"][category]])
 			content += "Research: " + " · ".join(branches) + "\n"

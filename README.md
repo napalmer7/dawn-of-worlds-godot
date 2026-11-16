@@ -46,7 +46,7 @@ In **Dawn of Worlds: Genesis of Deities**, the player takes the mantle of a Crea
 
 | Epoch | Epoch Name | Rounds | Scale / Round | Core Focus |
 |---|---|---|---|---|
-| **Age 1** | First Dawn — Age of Order & Shaping | 5 Rounds | 500 Years | Continental uplift, sea sinking, mountains, biomes, miracles. Sentient races locked. |
+| **Age 1** | First Dawn — Age of Order & Shaping | 5 Rounds | 500 Years | Continental uplift, sea sinking, mountains, biomes, miracles. Early race creation costs double; growth begins in Age 2. |
 | **Age 2** | The Second Age — Awakening of Mortals | 5 Rounds | 100 Years | Synthesize races, cradle cities, subrace adaptations, monster emergence, divine curses. |
 | **Age 3** | The Third Age — Era of Empires & Orders | Infinite | 10 Years | Holy/arcane orders, 5-tier tech tree, army clashes, siege warfare, catastrophes, avatars. |
 
@@ -60,16 +60,16 @@ $$\text{Power Gained} = \text{Roll}(2d6) + \text{Thrift Bonus}$$
 
 ---
 
-## 📜 Canonical Table of Powers
+## 📜 Table of Powers and Age Modifiers
 
 | Action Key | Action Name | Age 1 Cost | Age 2 Cost | Age 3 Cost | Mechanical Description |
 |---|---|---|---|---|---|
-| `shape_land` | Shape Climate / Land | **5** | **6** | **8** | Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra. |
-| `create_race` | Create Sentient Race | *Locked* | **6** | **8** | Synthesize a new intelligent species with cradle sanctuary city & coat of arms. |
-| `create_subrace` | Create Subrace / Evolve | *Locked* | **6** | **8** | Adapt an existing species in-place or birth a divergent splinter realm. |
+| `shape_land` | Shape Climate / Land | **5** | **8** | **10** | Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra. |
+| `create_race` | Create Sentient Race | **12** | **6** | **9** | Synthesize a new intelligent species with cradle sanctuary city & coat of arms. |
+| `create_subrace` | Create Subrace / Evolve | *Locked* | **6** | **6** | Adapt an existing species in-place or birth a divergent splinter realm. |
 | `curse_race` | Curse / Corrupt Race | *Locked* | **6** | **6** | Malevolent divine curse corrupting an entire race or splintering an evil cult realm. |
 | `command_race` | Command Race | *Locked* | **4** | **6** | Direct a race to build a new colony settlement, expanding realm boundaries. |
-| `advance_race` | Advance Race / City | *Locked* | **8** | **6** | Impart unique cultural crafts, architectural mastery, or fertility. |
+| `advance_race` | Advance Race / City | *Locked* | **8** | **8** | Impart unique cultural crafts, architectural mastery, or fertility. |
 | `advance_civ` | Advance Civ (Tech) | *Locked* | **6** | **4** | Research advancements across 5 tiers (Martial, Agri, Knowledge, Magic, Naval). |
 | `command_city` | Command City (Army) | *Locked* | **4** | **3** | Mobilize a grand army host from a city garrison to march or defend. |
 | `create_order` | Create Holy / Arcane Order | *Locked* | **6** | **4** | Establish a chivalric chapter, mage cabal, druid circle, or syndicate. |
@@ -219,14 +219,14 @@ Saves live in Godot's `user://saves/` folder as versioned JSON records, one per 
 
 The gameplay screen uses the same dark/gold theme as the start and load menus. The atlas and powers dock have separate layout areas. **Hide Powers** expands the atlas area; **Show Powers** restores the dock. Compact windows scroll to keep lower controls reachable.
 
-The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/6/8 power by age); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate tools and the 3D globe are marked unavailable. Cities now opens military commands.
+The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/8/10 power by age: base 5 × 1/1.5/2, rounded up); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate tools and the 3D globe are marked unavailable. Cities now opens military commands.
 
 **Pantheon**, **Chronicle**, and **Guide** open themed informational dialogs using the current game data.
 
 ### Creating Your First Civilization
 
-1. Play through the five rounds of Age 1 to reach Age 2.
-2. Select exactly one empty land cell and open **Races → Create Race**. Creation costs 6 power in Age 2 or 8 in Age 3.
+1. Choose a suitable empty land cell in any age. Early creation is more expensive; population growth begins in Age 2.
+2. Select exactly one empty land cell and open **Races → Create Race**. Creation costs 12/6/9 power in Ages 1/2/3 (base 6 × 2/1/1.5).
 3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
 4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
 
@@ -316,6 +316,23 @@ Choose a command, select its target on the atlas, then **Review** and **Command*
 
 Invalid, capped and stale commands spend nothing. The roster shows living/fallen manifestations, current locations and command availability; stars and survey details mark living avatars on the atlas. Catastrophe previews and saved aftermath reports name avatar casualties, including leaders attached to remote hosts lost through extinction. Unattached avatars survive ordinary settlement ruin and can fly above newly submerged terrain. Save/Load/Continue preserve manifestations and cooldowns without repeating actions. Automatic NPC avatar policy and standalone avatar duels remain future work.
 
+### In-Place Race Advancement
+
+Open **Evolve Race**, or **Races → Advance a People**, from Age 2. Choose a race you created with a surviving inhabited settlement, an adaptation, and optional new names. **Review** shows the permanent profile changes, every affected settlement's current growth rate, and population totals. **Advance costs 8 power in both Ages 2 and 3**. Each preset is available once per race, with one successful advancement per race per round.
+
+| Adaptation | Racial military change | Procreation change |
+|---|---|---|
+| Verdant | +1 | +0.2 |
+| Desert | +1 | +0.1 |
+| Magma and Ash | +2 | -0.1 |
+| Frost | +1 | +0.1 |
+| Deep Delver | +1 | None |
+| Tidal | None | +0.3 |
+
+Military is capped at 100 and procreation at 0.4–5. Existing traits are preserved; a new adaptation needs space under the eight-trait limit and a useful uncapped benefit. Preset names, skin and descriptive traits do not add hidden immunities, terrain powers or naval travel.
+
+All realms of the same race share its growth and racial combat values immediately; population changes at the next round completion. Race/realm/city IDs, sovereignty, alignments, research and population remain intact. Civilizations and Chronicle show adaptations; Save/Load/Continue preserve their history and cooldowns without repeating upgrades. Creating a divergent subrace remains a separate planned feature, using Create Subrace pricing.
+
 ### Regression Checks
 
 From the project folder on Windows:
@@ -324,7 +341,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its eleven suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles and avatars. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its twelve suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

@@ -10,6 +10,7 @@ signal catastrophe_requested
 signal orders_requested
 signal weave_requested
 signal avatars_requested
+signal evolution_requested
 var world_grid: Node
 var action_buttons: Dictionary = {}
 var scope_buttons: Dictionary = {}
@@ -33,6 +34,7 @@ var catastrophe_button: Button
 var orders_button: Button
 var weave_button: Button
 var avatars_button: Button
+var evolution_button: Button
 var current_category = "Land & Sky"
 
 const ACTIONS = {
@@ -139,9 +141,10 @@ func _ready() -> void:
 	create_race_button = UI.button(race_body, "", func(): create_race_requested.emit())
 	create_race_button.theme_type_variation = "PrimaryButton"
 	race_hint = UI.wrapped_label(race_body, "")
+	evolution_button = UI.button(race_body, "Advance a People", func(): evolution_requested.emit())
 	research_button = UI.button(race_body, "Research Civilizations", func(): research_requested.emit())
 	research_button.tooltip_text = "Advance your realms' technologies. No map selection is needed."
-	UI.wrapped_label(race_body, "Race evolution, curses and settlement commands will follow in later milestones.", 12)
+	UI.wrapped_label(race_body, "Advance a people in place from Age 2. Divergent subraces, curses and settlement commands remain planned.", 12)
 	city_body = VBoxContainer.new()
 	content.add_child(city_body)
 	UI.label(city_body, "ARMIES & CAMPAIGNS", 15, UI.GOLD)
@@ -169,7 +172,7 @@ func set_scope(scope: String) -> void:
 	refresh_state()
 
 func select_category(category: String) -> void:
-	if category in ["Races", "Cities"] and GameManager.current_age < 2: category = "Land & Sky"
+	if category == "Cities" and GameManager.current_age < 2: category = "Land & Sky"
 	current_category = category
 	refresh_state()
 
@@ -181,20 +184,23 @@ func refresh_state() -> void:
 	var can_act = GameManager.is_deity_turn("player_deity")
 	var selected = world_grid.selected_indices.size()
 	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
-	category_buttons["Races"].disabled = GameManager.current_age < 2
+	category_buttons["Races"].disabled = false
 	category_buttons["Cities"].disabled = GameManager.current_age < 2
 	category_buttons["Miracles"].disabled = false
 	category_buttons["Miracles"].tooltip_text = "Found and command orders, or review catastrophes. Avatars can manifest and perform reviewed commands."
 	category_buttons["Cities"].tooltip_text = "Armies unlock in Age 2." if GameManager.current_age < 2 else "Mobilize and command armies."
-	category_buttons["Races"].tooltip_text = "Sentient races awaken in Age 2." if GameManager.current_age < 2 else "Create a race and its founding civilization."
-	if current_category in ["Races", "Cities"] and GameManager.current_age < 2: current_category = "Land & Sky"
+	category_buttons["Races"].tooltip_text = "Create a race: 12/6/9 power in Ages 1/2/3. Advance a people from Age 2."
+	if current_category == "Cities" and GameManager.current_age < 2: current_category = "Land & Sky"
 	for category in ["Land & Sky", "Races", "Cities", "Miracles"]: category_buttons[category].set_pressed_no_signal(current_category == category)
 	land_body.visible = current_category == "Land & Sky"
 	race_body.visible = current_category == "Races"
 	city_body.visible = current_category == "Cities"
 	miracle_body.visible = current_category == "Miracles"
+	var evolution_cost = RulesEngine.get_power_cost("advance_race", GameManager.current_age)
+	evolution_button.text = "Advance a People · %d Power" % evolution_cost if GameManager.current_age >= 2 else "Advance a People · Age 2"
+	evolution_button.tooltip_text = "Review a permanent adaptation in a race you created. Cost: %d power." % evolution_cost if GameManager.current_age >= 2 else "Unlocks in Age 2."
 	var race_cost = RulesEngine.get_power_cost("create_race", GameManager.current_age)
-	create_race_button.text = "Create Race · %d Power" % race_cost if GameManager.current_age >= 2 else "Create Race · Age 2"
+	create_race_button.text = "Create Race · %d Power" % race_cost
 	var reason = "Select exactly one empty land cell." if selected != 1 else registry.creation_error(world_grid.selected_indices[0])
 	race_hint.text = reason if not reason.is_empty() else "Ready to create a race and found its capital."
 	create_race_button.disabled = not reason.is_empty()
@@ -203,6 +209,7 @@ func refresh_state() -> void:
 	target_label.text = "%d cells selected" % selected if selected > 1 else ("Target: cell #%d" % world_grid.selected_indices[0] if selected == 1 else "Select a target on the atlas")
 	clear_button.disabled = selected == 0
 	cost_label.text = "SHAPE LAND · %d POWER PER INVOCATION" % cost
+	cost_label.tooltip_text = "Base 5 power × age multiplier (1/1.5/2); round up to whole points."
 	scope_label.text = "RIPPLE SCOPE  /  " + world_grid.ripple_scope.to_upper()
 	for scope in scope_buttons: scope_buttons[scope].set_pressed_no_signal(world_grid.ripple_scope == scope)
 	for terrain in action_buttons:
