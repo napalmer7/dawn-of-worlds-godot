@@ -10,6 +10,7 @@ var message_label: Label
 var heading: Label
 var save_list: VBoxContainer
 var menu_buttons: VBoxContainer
+var setup_dialog: PopupPanel
 
 func _ready() -> void:
 	GameManager.is_game_active = false
@@ -64,6 +65,8 @@ func _ready() -> void:
 		message_label.text = "Your worlds will be saved automatically after each turn."
 	if has_save: continue_button.grab_focus()
 	else: new_button.grab_focus()
+	setup_dialog = preload("res://scripts/ui/pantheon_setup.gd").new()
+	add_child(setup_dialog)
 	resized.connect(queue_redraw)
 
 func _build_theme() -> void:
@@ -88,8 +91,7 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 	return button
 
 func _new_game() -> void:
-	_lock_buttons()
-	SessionController.new_game()
+	setup_dialog.open_panel()
 
 func _continue() -> void:
 	if not SessionController.continue_game(): message_label.text = SessionController.last_error

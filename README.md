@@ -207,7 +207,7 @@ res://
 
 ### Start Menu & Saved Worlds
 
-- **New Game** creates an independent saved world with the default map and pantheon, beginning in round 1.
+- **New Game** opens pantheon setup. Choose0–10 NPCs, use the six presets or generate/edit profiles, then Begin New World to create an independent round1 world.
 - **Load Game** lists worlds with their age, round, year, and last-played time.
 - **Continue** resumes the most recently played usable save. It is disabled before the first save exists.
 - **Settings** is reserved for a future update.
@@ -252,9 +252,13 @@ The atlas outlines owned land. **Civilizations** shows realm population, territo
 
 ### Other Deities
 
-Each NPC takes one real action per turn: shaping unclaimed land in Age 1, founding a realm in Age 2/3, then advancing technology in its own civilization. Their preferred terrain and research reflect their portfolios. NPC shaping protects existing claims and settlements and preserves your selection and scope.
+NPCs repeatedly choose useful legal actions until none fit their available budget. They shape unclaimed land, found a living realm, research technologies, advance their people, found orders, weave blessings and manifest/command avatars according to their current age weights. Each successful action pays the same cost as the player; priorities of zero are disabled. Ownership, suitability, duplicate prevention and cooldowns remain enforced by the shared services. Player selection and shaping scope stay intact.
 
-Research advances one tier, up to tier 5, costing 6 power in Age 2 or 4 in Age 3. Agriculture improves population growth immediately. **Civilizations** shows every realm's research tiers; **Chronicle** records actual actions and costs. When no legal affordable action exists, a deity conserves its power. Saving and resuming preserve these results without replaying turns.
+**New Game → Assemble the Pantheon** supports solo worlds and up to ten NPCs. Use the existing six presets, generate a council from a seed, add a preset or new deity, and edit identity, color, portfolio, ethos, myth, traits, aggression/patience/curiosity, favored habitats/coasts, racial archetype, alignment, first research branch and eight action weights for each age. Generation works locally and does not consume simulation randomness. Cancel leaves saved worlds intact.
+
+Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle records actual paid effects plus one turn summary explaining spending and its stopping reason; Pantheon shows full profiles and priorities.
+
+NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Research is still linear, one paid tier per advancement; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and organic research remain later milestones.
 
 ### Player Research
 
@@ -351,7 +355,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its thirteen suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs and synthesis/archetype profiles. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its fourteen suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs and synthesis/archetype profiles and configurable NPC councils/spending. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

@@ -1,6 +1,6 @@
 # Dawn of Worlds development roadmap
 
-Updated November 15, 2026.
+Updated November 16, 2026.
 
 The Godot game is a partial port of the original TypeScript game. Use the original application and source as references for established interactions and visual hierarchy, alongside GAME_SPECIFICATION.md. Resolve differences between implemented rules and the specification explicitly rather than assuming they agree.
 
@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,181 automated checks pass across thirteen suites, including 106 race-synthesis checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is custom and generated NPC deities.
+Current validation: 1,211 automated checks pass across fourteen suites, including 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is organic advancement of NPC peoples.
 
 ## Age-based power balance
 
@@ -142,22 +142,25 @@ Implemented on `codex/race-evolution`: six bounded permanent adaptations, founde
 
 Implemented on `codex/race-synthesizer`. Generation works locally without external services and does not consume simulation randomness. Context uses terrain, coordinates, coast/resources and culture; regenerate explicitly to preserve manual prose. Browsing/loading/generation are free; confirmed founding uses current12/6/9 costs. Current Races and Civilizations inspect stored profiles. Derived subraces, organic research affinities and physiological movement/immunity rules remain separate work.
 
-## Next: custom and generated NPC deities
+## Completed: configurable NPC pantheons and deliberate spending
 
-The current six-deity pantheon and ID-specific AI profiles are a baseline. This milestone adds configurable rivals and profile-driven behavior, not just new names or portraits.
+- [x] Add new-world setup for0–10 NPC deities, six presets, local seeded generation, adding/removing profiles and editing before starting.
+- [x] Persist identity, title, portfolio, color, ethos, myth, behavioral traits and aggression/patience/curiosity controls. Generated profiles vary in personality and explicit spending behavior.
+- [x] Add independently editable age weights for shaping, founding races, research, race advancement, founding orders, miracles, avatars and avatar commands. Zero disables an action; personality influences enabled priorities.
+- [x] Use preferred terrain, habitats, coastal sites, racial archetypes, alignment and ordered research branches in real legal actions. NPC-created races retain their archetype's physiology, traits and actual combat/growth values.
+- [x] Replace the one-action-per-turn restriction with repeated useful paid actions. Spenders exhaust useful affordable options, Frugal profiles retain a reserve, and Patient profiles bank toward an enabled avatar goal. All services enforce canonical costs, ownership and cooldowns; failed/no-effect actions cannot loop or spend.
+- [x] Explain budget use and stopping reasons in Chronicle; inspect profiles and all age priorities in Pantheon.
+- [x] Validate/save variable councils, generated identities and priorities, restore legacy profiles without rerolling or replaying turns, and verify editor/keyboard controls at1280×720 and800×480.
 
-- [ ] Add new-world pantheon setup: choose NPC count, include existing presets, create deities manually, generate/roll new deities, review/edit/reroll profiles before starting.
-- [ ] Give each deity a stable identity, name, title, domains/portfolios, visual identity, ethos, myth/background and goals.
-- [ ] Define editable/generated personalities, strengths, flaws and behavioral traits: aggression, caution, ambition, patience, generosity, territoriality, cooperation and rivalry, with bounded values and understandable descriptions.
-- [ ] Configure distinct focuses and weighted priorities for every age: Age 1 terrain/climate, foundations for life and optional expensive early race creation; Age 2 race creation/adaptation, settlement growth, orders and research; Age 3 civilization advancement, military/diplomacy, avatars, miracles and legacy. Allow custom priorities alongside presets.
-- [ ] Capture favored races/species/archetypes and their desired traits, anatomy, alignment, preferred biomes, growth/expansion patterns and research affinities. NPC-created peoples and race evolution should reflect their deity's profile rather than a hardcoded deity ID.
-- [ ] Connect personality, domains, age focuses and race preferences to actual legal action selection, target choices, saving/spending power and responses to world events. Respect canonical costs, turn rules and ownership; provide safe fallback actions when preferred options are unavailable.
-- [ ] Support alliances, grudges and deity/race/realm attitudes using the relationship and diplomacy systems; explain observed choices and changing goals in Pantheon/Chronicle views.
-- [ ] Persist the generated pantheon, traits, preferences, age plans and any generation seed. Save/Load/Continue must preserve identities and turn order without rerolling; migrate earlier six-deity worlds safely.
-- [ ] Provide local generation/presets that work without external services; any optional AI-assisted generation must produce reviewable, validated profiles and retain a usable fallback.
-- [ ] Verify varied NPC counts/profiles, balanced generation, distinct behavior across ages, save compatibility and readable creation/inspection controls at normal and compact sizes.
+Implemented on `codex/npc-pantheons`. No-argument new_game retains the six presets; an explicit empty council creates a solo world. Generated ten-NPC worlds completed20 real rounds across all ages with valid saves in independent review. Ordinary actions use shared systems rather than NPC-only cost rules. Long-name order titles retain uniqueness after realm collapse.
 
-## Planned: organic advancement of NPC peoples
+## Planned: deeper NPC personality and relationships
+
+- [ ] Expand caution, ambition, generosity, territoriality, cooperation and rivalry into independent strategic controls, beyond the initial three personality values and explicit savings styles.
+- [ ] Support alliances, grudges and deity/race/realm attitudes with actual diplomacy and military campaign decisions, including responses to threats and losses.
+- [ ] Extend preferred-race customization beyond archetype/biome/alignment/research choices to detailed physiology, growth/expansion tendencies and cultural priorities, integrating organic development and the branching tree.
+
+## Next: organic advancement of NPC peoples
 
 - [ ] Give NPC races/civilizations natural progress in knowledge/philosophy, magic, warfare, agriculture, naval/logistics and other supported disciplines over completed rounds, beyond direct divine research purchases.
 - [ ] Let race traits, culture, population, settlements, resources, environment, age and deity priorities influence rates and branches, so different peoples develop distinct strengths.

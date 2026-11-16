@@ -1,5 +1,6 @@
 extends Node
 ## Versioned independent saves, validated before replacing live state.
+const Pantheon = preload("res://scripts/ai/pantheon.gd")
 const VERSION = 2
 const Registry = preload("res://scripts/simulation/civilization_registry.gd")
 const BattleReport = preload("res://scripts/simulation/battle_report.gd")
@@ -25,9 +26,10 @@ func validate_state(state: Dictionary) -> bool:
 	if not manager.get("deities") is Array or not manager.get("turn_order") is Array: return false
 	var deities: Array = manager["deities"]
 	var order: Array = manager["turn_order"]
-	if deities.size() != 7 or order.size() != deities.size(): return false
+	if deities.is_empty() or deities.size() > 11 or order.size() != deities.size(): return false
 	var ids: Array = []
 	var player_count = 0
+	var npc_profiles: Array = []
 	for deity in deities:
 		if not deity is Dictionary: return false
 		for key in ["id", "name", "title", "domain", "color"]:
@@ -38,8 +40,14 @@ func validate_state(state: Dictionary) -> bool:
 			player_count += 1
 			if deity["id"] != "player_deity": return false
 		if not is_integer(deity.get("power"), 0, 2147483647) or not is_integer(deity.get("thrift"), 0, 3) or not is_integer(deity.get("last_roll"), 2, 12): return false
+		if deity.has("ai_profile"):
+			if deity["is_player"] or not Pantheon.valid_profile(deity["ai_profile"]): return false
+			for key in ["id", "name", "title", "domain"]:
+				if deity["ai_profile"][key] != deity[key]: return false
+			if Color.html(deity["ai_profile"]["color"]) != Color.html(deity["color"]): return false
+			npc_profiles.append(deity["ai_profile"])
 		ids.append(deity["id"])
-	if player_count != 1: return false
+	if player_count != 1 or not Pantheon.valid_roster(npc_profiles): return false
 	var seen: Array = []
 	for id in order:
 		if not id is String or not id in ids or id in seen: return false

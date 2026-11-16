@@ -6,14 +6,20 @@ var current_save_id: String = ""
 var last_error: String = ""
 var pending_state: Dictionary = {}
 var entering_game: bool = false
+var pending_pantheon: Variant = null
+const Pantheon = preload("res://scripts/ai/pantheon.gd")
 
 func _ready() -> void:
 	EventBus.deity_turn_started.connect(_on_turn_started)
 
-func new_game() -> void:
+func new_game(profiles: Variant = null) -> bool:
+	if profiles != null and not Pantheon.valid_roster(profiles):
+		last_error = "Choose up to ten valid NPC profiles with unique names and identities."
+		return false
+	pending_pantheon = profiles.duplicate(true) if profiles is Array else null
 	pending_state = {}
 	current_save_id = "world_" + str(int(Time.get_unix_time_from_system() * 1000000.0)) + "_" + str(randi())
-	_open_game()
+	return _open_game()
 
 func load_game(id: String) -> bool:
 	var state = SaveManager.load_world_state(id)
@@ -46,7 +52,8 @@ func enter_game() -> void:
 	if current_save_id.is_empty():
 		current_save_id = "world_" + str(int(Time.get_unix_time_from_system() * 1000000.0))
 	if pending_state.is_empty():
-		GameManager.reset_game()
+		GameManager.reset_game(pending_pantheon)
+		pending_pantheon = null
 	else:
 		var manager: Dictionary = pending_state["manager"]
 		for key in ["current_age", "current_round", "age_round", "current_year", "active_deity_index"]:
@@ -56,6 +63,7 @@ func enter_game() -> void:
 			var deity: Dictionary = stored.duplicate(true)
 			deity["color"] = Color.html(deity["color"])
 			for key in ["power", "thrift", "last_roll"]: deity[key] = int(deity[key])
+			if not deity["is_player"]: deity["ai_profile"] = Pantheon.normalized(deity["ai_profile"]) if deity.has("ai_profile") else Pantheon.legacy_profile(deity)
 			GameManager.deities.append(deity)
 		GameManager.turn_order.assign(manager["turn_order"])
 		var grid = scene.get_node("WorldGrid")

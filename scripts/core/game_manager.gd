@@ -2,6 +2,7 @@ extends Node
 ## Master Game Manager (res://scripts/core/game_manager.gd)
 ## Controls turn execution, epochal transitions, demographics, and AI deity coordination.
 
+const Pantheon = preload("res://scripts/ai/pantheon.gd")
 const AGE_CONFIG = {
 	1: { "name": "First Dawn — Age of Order & Shaping", "max_rounds": 5, "years_per_round": 500 },
 	2: { "name": "The Second Age — Awakening of Mortal Kind", "max_rounds": 5, "years_per_round": 100 },
@@ -23,7 +24,7 @@ var notifying_spend: bool = false
 func _ready() -> void:
 	initialize_default_pantheon()
 
-func reset_game() -> void:
+func reset_game(profiles: Variant = null) -> void:
 	ending_turn = false
 	notifying_spend = false
 	current_age = 1
@@ -33,6 +34,11 @@ func reset_game() -> void:
 	turn_order.clear()
 	active_deity_index = 0
 	initialize_default_pantheon()
+	if profiles != null:
+		var player = deities[0]
+		deities.clear()
+		deities.append(player)
+		for profile in profiles: deities.append(Pantheon.deity(profile))
 	# Opening power is rolled once, just like every subsequent round.
 	for deity in deities:
 		deity["power"] = 0
@@ -122,6 +128,9 @@ func initialize_default_pantheon() -> void:
 			"color": Color(0.6, 0.2, 0.8)
 		}
 	]
+
+	for deity in deities:
+		if not deity["is_player"]: deity["ai_profile"] = Pantheon.legacy_profile(deity)
 
 func start_round() -> void:
 	if not is_game_active:
