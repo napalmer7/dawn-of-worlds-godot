@@ -130,8 +130,8 @@ func scenarios(hud: Node) -> void:
 	drag_press.position = drag_motion.position
 	root.push_input(drag_press, true)
 	hud._show_pantheon()
-	check(hud.dialog_text.text.contains("Sol-Adon"), "pantheon dialog shows live deities")
-	hud.dialog.hide()
+	check(hud.entity_browser.banner_buttons["player_deity"].tooltip_text.contains("Sol-Adon"), "pantheon gallery shows live deities")
+	hud.entity_browser.hide()
 	hud._show_chronicle()
 	check(not hud.dialog_text.text.is_empty(), "chronicle shows history or an understandable empty state")
 	hud.dialog.hide()

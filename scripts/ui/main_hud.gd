@@ -11,6 +11,7 @@ const CatastropheDialog = preload("res://scripts/ui/catastrophe_panel.gd")
 const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 const OrdersDialog = preload("res://scripts/ui/orders_panel.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
+const Browser = preload("res://scripts/ui/entity_browser.gd")
 const ArcaneDialog = preload("res://scripts/ui/arcane_tree_panel.gd")
 const WarfareDialog = preload("res://scripts/ui/warfare_tree_panel.gd")
 const LearningRules = preload("res://scripts/simulation/learning_rules.gd")
@@ -46,6 +47,7 @@ var research_dialog: PopupPanel
 var research_button: Button
 var armies_button: Button
 var army_dialog: PopupPanel
+var entity_browser: PopupPanel
 var arcane_dialog: PopupPanel
 var warfare_dialog: PopupPanel
 var battle_dialog: PopupPanel
@@ -207,6 +209,11 @@ func _build_layout() -> void:
 	message_timer.timeout.connect(func(): session_message.text = "")
 	add_child(message_timer)
 	_build_dialog(surface)
+	entity_browser = Browser.new()
+	entity_browser.registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	entity_browser.grid = world_grid
+	surface.add_child(entity_browser)
+	entity_browser.location_requested.connect(_browse_location)
 	race_dialog = RaceDialog.new()
 	race_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	race_dialog.race_founded.connect(_on_race_founded)
@@ -395,22 +402,12 @@ func _open_dialog(title: String, content: String) -> void:
 	dialog.popup_centered(Vector2i(mini(640, get_window().size.x - 60), mini(440, get_window().size.y - 60)))
 
 func _show_pantheon() -> void:
-	var content = ""
-	for deity in GameManager.deities:
-		content += "%s — %s\n%s\nPower: %d  ·  Thrift: +%d\n\n" % [deity["name"], deity["title"], deity["domain"], deity["power"], deity["thrift"]]
-		if not deity["is_player"]:
-			var p: Dictionary = deity.get("ai_profile", Pantheon.legacy_profile(deity))
-			content += "%s\n%s\nTraits: %s\nAggression %d · Patience %d · Curiosity %d\n%s · Reserve %d\nFavored terrain: %s · Race: %s\n\n" % [p.ethos, p.myth, ", ".join(p.traits), p.aggression, p.patience, p.curiosity, Pantheon.STYLES[p.spending_style], p.reserve_power if p.spending_style == "reserve" else 0, p.terrain, p.archetype_id]
-			for age in ["1", "2", "3"]:
-				var priorities: Array[String] = []
-				for action in Pantheon.ACTIONS:
-					if p.age_priorities[age][action] > 0: priorities.append("%s %d" % [str(action).replace("_", " "), p.age_priorities[age][action]])
-				content += "Age %s: %s\n" % [age, ", ".join(priorities) if not priorities.is_empty() else "Conserve; all priorities disabled"]
-			content += "\n"
-	_open_dialog("The Divine Pantheon", content)
+	entity_browser.open_browser("pantheon")
 
 func _show_chronicle() -> void:
 	var entries = get_tree().current_scene.get_node("Chronicler").history_log
+	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	entries = entries.filter(func(entry): return Browser.Model.research_entry_visible(entry,registry))
 	var content = "The world's history will unfold here as the ages advance."
 	if not entries.is_empty():
 		content = ""
@@ -437,70 +434,10 @@ func _on_race_founded(civ: Dictionary) -> void:
 	_show_session_message(civ["name"] + " founded. Inspect it with Civilizations.")
 
 func _show_civilizations() -> void:
-	var registry = world_grid.get_parent().get_node("CivilizationRegistry")
-	var content = "No civilizations have awakened yet.\n\nIn any age, select one empty land cell, open Races, and create your first people and founding city."
-	if not registry.civilizations.is_empty():
-		content = ""
-		for civ in registry.civilizations:
-			var race: Dictionary = {}
-			var city: Dictionary = {}
-			for candidate in registry.races:
-				if candidate["id"] == civ["race_id"]: race = candidate
-			for candidate in registry.cities:
-				if candidate["id"] == civ["capital_city_id"]: city = candidate
-			var founder = GameManager.get_deity_by_id(civ["creator_deity_id"])
-			var population = 0
-			var territory = 0
-			var settlements: Array = []
-			for candidate in registry.cities:
-				if candidate["civ_id"] == civ["id"]:
-					population += int(candidate["population"])
-					settlements.append(candidate)
-			for cell in world_grid.cells:
-				if cell.get("civ_id", "") == civ["id"]: territory += 1
-			content += "%s\n%s · Founded by %s\nCapital: %s · Cell #%d · Population %d\nAlignment: %+d\n%s skin · %s · %s · %s\nLifespan: %d years · Demonym: %s\nTraits: %s\nHeraldry: %s\n\n" % [civ["name"], race["name"], founder.get("name", "Unknown"), city["name"], city["cell_index"], city["population"], civ["alignment"], race["carapace_or_skin"], race["stature"], race["limbs"], race["metabolism"], race["lifespan_years"], race["demonym"], ", ".join(race["traits"]), civ["heraldry"]["blazon"]]
-			content += "Realm population: %d · Territory: %d cells · Settlements: %d\n" % [population, territory, settlements.size()]
-			content += "Racial military: %+d · Procreation multiplier: %.2f\n" % [race["military_bonus"], race.get("procreation_rate", 1.0)]
-			content += "Category: %s · Thought: %s · Society: %s\nLocomotion: %s · Senses: %s\nHabitats: %s · Research affinity: %.2f×\n" % [str(race.get("category", "civilized")).capitalize(), race["intelligence_level"], race["societal_behavior"], race.get("locomotion", "Normal Bipedal Gait"), race.get("sensory", "Normal Trichromatic Vision"), ", ".join(race.get("favored_biomes", [])), race.get("tech_affinity", 1.0)]
-			if not race.get("myth", "").is_empty(): content += "Myth: " + race["myth"] + "\n"
-			if not race.get("culture", "").is_empty(): content += "Culture: " + race["culture"] + "\n"
-			for entry in race.get("evolutions", []): content += "Adaptation: %s · Round %d\n" % [EvolutionRules.PRESETS[entry["preset"]]["name"], entry["round"]]
-			var branches: Array[String] = []
-			for category in civ["tech_tiers"]: branches.append("%s %d/5" % [category.capitalize(), civ["tech_tiers"][category]])
-			content += "Research: " + " · ".join(branches) + "\n"
-			var learning = LearningRules.metadata(civ)
-			content += "Natural learning · Focus: %s · Last studied round: %d\n" % [learning.learning_focus if not learning.learning_focus.is_empty() else "Automatic / none", learning.learning_last_round]
-			for branch in LearningRules.BRANCHES:
-				var limit = LearningRules.THRESHOLDS[int(civ.tech_tiers[branch])]
-				if branch == "martial" and civ.get("warfare_study_path", "metallurgy") != "metallurgy":
-					var war = LearningRules.Warfare.metadata(civ)
-					var target = LearningRules.Warfare.next_node(civ, war.warfare_study_path)
-					content += "Warfare: %s study · Doctrine: %s\n" % [war.warfare_study_path.capitalize(), war.warfare_doctrine.capitalize()]
-					limit = LearningRules.Warfare.THRESHOLDS[LearningRules.Warfare.NODES[target].depth] if not target.is_empty() else 0
-					learning.learning_progress.martial = war.warfare_study_progress[target] if not target.is_empty() else 0
-				if branch == "arcane" and civ.get("arcane_study_path", "mage") != "mage":
-					var arcane = LearningRules.Arcane.metadata(civ)
-					var target = LearningRules.Arcane.next_node(civ, arcane.arcane_study_path)
-					limit = LearningRules.Arcane.THRESHOLDS[LearningRules.Arcane.NODES[target].depth] if not target.is_empty() else 0
-					learning.learning_progress.arcane = arcane.arcane_study_progress[target] if not target.is_empty() else 0
-				content += "%s: %s · Last gain +%d\n" % [str(branch).capitalize(), "%d/%d" % [learning.learning_progress[branch], limit] if limit > 0 else "Complete", learning.learning_last_gains[branch]]
-			if civ.get("is_extinct", false): content += "EXTINCT · No active settlements survive.\n"
-			for order in registry.orders:
-				if order["civ_id"] != civ["id"]: continue
-				var chapter = OrderRules.find(registry.cities, order["city_id"])
-				content += "Order: %s · %s · Chapter: %s · %s\n" % [order["name"], OrderRules.TYPES[order["type"]]["name"], chapter["name"], "Active" if OrderRules.active(order, registry.civilizations, registry.cities) else "Dormant"]
-			var effects = world_grid.get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
-			content += "Agriculture multiplier: %.2f× · Knowledge income: +%d wealth per inhabited city each round\n" % [effects["growth_multiplier"], effects["wealth_per_city"]]
-			content += "Arcane tradition: %s · Study path: %s\nArcane discoveries: %s\n" % [LearningRules.Arcane.PATHS[civ.get("arcane_tradition", "mage")], LearningRules.Arcane.PATHS[civ.get("arcane_study_path", "mage")], ", ".join(civ.get("arcane_discoveries", []).map(func(id): return LearningRules.Arcane.NODES[id].name))]
-			content += "Warfare discoveries: %s · Doctrine: %s\n" % [", ".join(civ.get("warfare_discoveries", [])), civ.get("warfare_doctrine", "metallurgy").capitalize()]
-			content += "Army technology: +%d attack · +%d defense · Logistics range %d\n" % [effects["atk"], effects["def"], effects["range"]]
-			for settlement in settlements:
-				content += "%s%s · Cell #%d · %d people · +%d growth last round\n" % ["Capital: " if settlement["id"] == civ["capital_city_id"] else "Town: ", settlement["name"], settlement["cell_index"], settlement["population"], settlement.get("last_growth", 0)]
-				content += "City wealth: %d\n" % settlement.get("wealth", 0)
-				if settlement["is_ruined"]: content += "RUINED · No growth, income or mobilization.\n"
-				for av in registry.avatars:
-					if av["is_alive"] and av["cell_index"] == settlement["cell_index"]: content += "Avatar: %s\n" % av["name"]
-				for miracle in registry.miracles:
-					if miracle["cell_index"] == settlement["cell_index"]: content += "Miracle: %s · Ends after round %d\n" % [miracle["name"], miracle["expires_after_round"]]
-			content += "\n"
-	_open_dialog("Civilizations of Meglin", content)
+	entity_browser.open_browser("civilizations")
+
+func _browse_location(index: int) -> void:
+	if index < 0 or index >= world_grid.cells.size(): return
+	world_grid.selected_indices.assign([index])
+	world_grid.emit_selection_signal()
+	world_grid.queue_redraw()

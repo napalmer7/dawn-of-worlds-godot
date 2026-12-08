@@ -208,9 +208,12 @@ func learning_controls() -> void:
 	dialog.hide()
 	await settle()
 	hud._show_civilizations()
+	hud.entity_browser._select_entity(civ.id)
+	hud.entity_browser._show_details()
+	hud.entity_browser.private_button.pressed.emit()
 	await settle()
-	check("Natural learning" in hud.dialog_text.text, "civilization inspection exposes learning for every realm")
-	hud.dialog.hide()
+	check("Natural learning" in hud.entity_browser.details_text, "civilization inspection exposes owned natural learning after expansion")
+	hud.entity_browser.hide()
 	for dimensions in [Vector2i(1280,720), Vector2i(800,480)]:
 		root.size = dimensions
 		await settle()

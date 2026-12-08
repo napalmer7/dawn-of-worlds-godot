@@ -93,8 +93,9 @@ func scenarios() -> void:
 	check(not grid.invoke_divine_power("ocean", 5), "outer generic water ripple also protects settlements")
 	grid.selected_indices.assign([700])
 	hud._show_civilizations()
-	check(hud.dialog_text.text.contains("Firstlight") and hud.dialog_text.text.contains("Aelorian Concord"), "inspector shows realm and capital")
-	hud.dialog.hide()
+	hud.entity_browser._select_entity(registry.civilizations[0].id)
+	check(hud.entity_browser.summary_text.contains("Firstlight") and hud.entity_browser.summary_text.contains("Aelorian Concord"), "inspector shows realm and capital")
+	hud.entity_browser.hide()
 	check(current_scene.get_node("Chronicler").history_log.back()["text"].contains("Firstlight"), "founding enters world history")
 	check(session.save_current_game(), "populated world saves")
 	var saved_id = session.current_save_id

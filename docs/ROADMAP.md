@@ -62,11 +62,29 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,402 automated checks pass across seventeen suites, including 74 Arcane-tree, 63 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is expanding branching research beyond the delivered Warfare tree, beginning with Knowledge.
+Current validation: 1,441 automated checks pass across eighteen suites, including 39 browser, 74 Arcane-tree, 63 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is expanding branching research beyond the delivered Warfare and Arcane trees, beginning with Knowledge.
 
 ## Age-based power balance
 
 User-directed revision, November15: terraforming/land shaping base5 uses ×1 in Age1, ×1.5 in Age2 and ×2 in Age3 (5/8/10 after rounding up). Creating a race base6 uses ×2/×1/×1.5 (12/6/9), unlocking Age1 creation. From Age2 onward, corruption and subrace evolution use base6 and in-place advancement uses base8 without later-age inflation. Other powers retain their existing costs. The current game has three ages; adding further ages should support the requested later terraforming escalation toward ×3 through the central modifier table. Earlier completed-milestone notes describe their original prices; this revision governs current gameplay.
+
+## Completed: graphical civilization and Pantheon browsers
+
+- [x] Civilizations opens banners/coats of arms only. Select one for a high-level summary at the top with gallery beneath; Details expands only that realm.
+- [x] Show nameplate, saved heraldry, race, founder, clickable capital, population, alignment bar and fallen status. Expanded view adds myth, culture, physical profile, adaptations, settlements and deterministic trait-based portrait.
+- [x] Own research/skills/focus/economy are collapsed by default; foreign strategy is omitted from view data and rendered controls. Visible Chronicle filters foreign research names while retaining complete saved history.
+- [x] Pantheon uses the same gallery → summary → details flow with sigils, identity, power, public lore/traits/personality and links to created realms. Hide internal NPC research/action/reserve goals.
+- [x] Keep Back/Close fixed; reflow/scroll galleries and long lore, reveal keyboard focus, preserve identity across save/load, and safely cancel layout work during scene replacement.
+
+Implemented on `codex/graphical-browsers` after user mockup/clarification, December8. Native procedural illustrations use stored identity/heraldry/physical traits without world RNG or network calls. Rendered galleries, summaries, expanded lore and compact layouts inspected at1280×720 and800×480. Spy-earned knowledge remains below.
+
+## Planned: civilization intelligence and espionage
+
+- [ ] Add actual spy/intelligence activities with meaningful cost, eligibility, success/failure and completed reports; no free reveal toggle.
+- [ ] Persist which foreign realms, research nodes, skills, focus/doctrine/tradition and economic information the player has learned, with timestamps and clear stale/partial knowledge.
+- [ ] Use earned reports to unlock appropriate expanded-browser information; keep unknown data omitted from rendered views.
+- [ ] Define disclosure consistently across Chronicle/history, Pantheon, research screens and observed battle reports, preserving complete historical records for later discovery without exposing hidden strategy early.
+- [ ] Test knowledge acquisition, ownership changes, expired/stale reports, save/load and UI privacy transitions.
 
 ## Deferred: interface polish and possible redesign
 

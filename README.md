@@ -250,13 +250,23 @@ A realm with at least four territory cells per active settlement can found one n
 
 The atlas outlines owned land. **Civilizations** shows realm population, territory size and every settlement's population/growth; **Chronicle** records expansion and new towns. Loading or reopening a world never advances its simulation. Earlier populated saves without the new metadata remain compatible.
 
+### Civilization and Pantheon Browsers
+
+**Civilizations** starts with a gallery of all created kingdoms' coats of arms and banners, including fallen realms. Select one to show its nameplate, race, founder, capital, population and alignment bar at the top; the other banners remain below. **Details** opens only that kingdom's founding myth, culture, physical profile, adaptations, settlements and a stylized race portrait. The capital link highlights its real atlas cell; the founder link opens that deity's summary.
+
+Your own **Research & strategy** section is collapsed by default and can be expanded for natural learning, discoveries, skills, focus, doctrine/tradition and settlement wealth. Foreign private information is omitted. Foreign research names are also hidden in the visible Chronicle; complete history stays saved. Earning access through completed espionage/intelligence reports is roadmap work.
+
+**Pantheon** follows the same flow: deity sigil gallery → selected summary → expanded lore, public traits and personality. Created-realm links lead to their civilization summary. Internal NPC action weights, research priorities and reserve goals are not shown here. Opening either browser returns to its gallery; Back and Close remain accessible while long content scrolls.
+
+Banners use saved heraldic fields/charges; deity sigils use identity and color; race portraits use saved physical traits. Illustrations are generated locally and remain consistent across Save/Load/Continue without spending power or changing simulation randomness. Compact layouts support keyboard navigation and scrolling.
+
 ### Other Deities
 
 NPCs repeatedly choose useful legal actions until none fit their available budget. They shape unclaimed land, found a living realm, research technologies, advance their people, found orders, weave blessings and manifest/command avatars according to their current age weights. Each successful action pays the same cost as the player; priorities of zero are disabled. Ownership, suitability, duplicate prevention and cooldowns remain enforced by the shared services. Player selection and shaping scope stay intact.
 
 **New Game → Assemble the Pantheon** supports solo worlds and up to ten NPCs. Use the existing six presets, generate a council from a seed, add a preset or new deity, and edit identity, color, portfolio, ethos, myth, traits, aggression/patience/curiosity, favored habitats/coasts, racial archetype, alignment, first research branch and eight action weights for each age. Generation works locally and does not consume simulation randomness. Cancel leaves saved worlds intact.
 
-Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle records actual paid effects plus one turn summary explaining spending and its stopping reason; Pantheon shows full profiles and priorities.
+Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle stores actual paid effects and turn summaries; its visible view omits foreign research names. Pantheon opens a sigil gallery with public identity, lore and personality details; action weights, research priorities and reserve goals remain in New Game setup.
 
 NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Warfare and Arcane now have connected specialization paths; the other three disciplines remain linear. Each confirmed discovery pays the shared advancement cost; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
 
@@ -266,7 +276,7 @@ Open **Research** in the top navigation, or **Races → Research Civilizations**
 
 The screen shows learned, next and locked tiers, benefits, affordability and turn restrictions. Purchases keep your realm/branch selected and bring the next upgrade into view. Compact windows scroll the technology cards while keeping Close accessible.
 
-Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
+Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations → select your banner → Details → Research & strategy** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
 
 Martial and arcane bonuses now contribute to army battles. Naval technology determines movement speed and water transit. Mana spending remains future work.
 
@@ -276,7 +286,7 @@ Living player and NPC civilizations gain progress in all five disciplines after 
 
 **Research** shows progress, thresholds, current-condition forecasts, latest actual gains and their causes. Choose a free study focus in an owned inhabited realm for +3 base points in that discipline, or clear it. NPCs with enabled research priorities use their first preferred branch when no explicit focus is set. All realms use the same learning rules.
 
-Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations** shows every realm's progress and **Chronicle** records discoveries. Connected research trees, actual trade, diplomacy and rebuilding remain later milestones.
+Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations → Details → Research & strategy** shows owned progress; the visible **Chronicle** shows your research discoveries. Warfare and Arcane trees are implemented; other trees, trade, diplomacy and rebuilding remain later milestones.
 
 ### Branching Warfare Research
 
