@@ -77,10 +77,10 @@ func _candidate(action: String, id: String, p: Dictionary) -> Dictionary:
 			for branch in p.branches:
 				for civ in _realms(id):
 					var tech = get_parent().get_node("TechTree")
-					if branch in ["martial", "arcane"]:
+					if branch in ["martial", "arcane", "philosophy"]:
 						var race = Common.find(reg.races, civ.race_id)
-						var tree_rules = tech.Arcane if branch == "arcane" else tech.Warfare
-						var prefix = "arcane" if branch == "arcane" else "warfare"
+						var tree_rules = tech.Knowledge if branch == "philosophy" else (tech.Arcane if branch == "arcane" else tech.Warfare)
+						var prefix = "knowledge" if branch == "philosophy" else ("arcane" if branch == "arcane" else "warfare")
 						for path in tree_rules.preferences(race):
 							var node = tree_rules.next_node(civ, path)
 							if not node.is_empty() and str(tech.call(prefix + "_node_error", civ.id, node, id)).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch, "node_id": node}
@@ -165,13 +165,15 @@ func _apply(plan: Dictionary, id: String) -> bool:
 		"advance_civ":
 			var tech = get_parent().get_node("TechTree")
 			if not plan.has("node_id"): return tech.research(plan.civ_id, plan.category, id)
-			var prefix = "arcane" if plan.category == "arcane" else "warfare"
-			var tree_rules = tech.Arcane if plan.category == "arcane" else tech.Warfare
+			var prefix = "knowledge" if plan.category == "philosophy" else ("arcane" if plan.category == "arcane" else "warfare")
+			var tree_rules = tech.Knowledge if plan.category == "philosophy" else (tech.Arcane if plan.category == "arcane" else tech.Warfare)
 			if not tech.call("research_" + prefix, plan.civ_id, plan.node_id, id): return false
 			var path = tree_rules.NODES[plan.node_id].path
 			tech.call("set_" + prefix + "_path", plan.civ_id, path, id)
 			var civ = Common.find(get_parent().get_node("CivilizationRegistry").civilizations, plan.civ_id)
-			if prefix == "arcane":
+			if prefix == "knowledge":
+				if tree_rules.policy_unlocked(civ,path): tech.set_knowledge_policy(plan.civ_id,path,id)
+			elif prefix == "arcane":
 				if tree_rules.tradition_unlocked(civ, path): tech.set_arcane_tradition(plan.civ_id, path, id)
 			elif tree_rules.doctrine_unlocked(civ, path): tech.set_warfare_doctrine(plan.civ_id, path, id)
 			return true

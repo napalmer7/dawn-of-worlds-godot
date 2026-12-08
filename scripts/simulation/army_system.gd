@@ -161,8 +161,7 @@ func _march(army: Dictionary, round_number: int) -> void:
 		_log(army["name"] + " halted: its destination is no longer reachable.", "march_blocked")
 		return
 	var civ = record(registry.civilizations, army["civ_id"])
-	var steps = int(technology.get_effects(civ["tech_tiers"])["range"])
-	if int(civ["tech_tiers"]["naval"]) == 5: steps = grid.cells.size()
+	var steps = movement_steps(civ,route)
 	for offset in range(1, mini(route.size(), steps + 1)):
 		var target = route[offset]
 		var defender = army_at(target)
@@ -242,3 +241,9 @@ func _log(text: String, action: String, actor: String = "", cost: int = 0) -> vo
 func _changed() -> void:
 	registry.entities_changed.emit()
 	grid.queue_redraw()
+
+func movement_steps(civ: Dictionary, route: Array) -> int:
+	if int(civ.tech_tiers.naval) == 5: return grid.cells.size()
+	var steps = int(technology.get_effects(civ.tech_tiers).range)
+	if not route.is_empty() and route.all(func(index): return index is int and index >= 0 and index < grid.cells.size() and grid.cells[index].elevation > 0 and not grid.cells[index].terrain in ["shallow_water","ocean","deep_ocean"]): steps += technology.Knowledge.land_steps(civ)
+	return steps

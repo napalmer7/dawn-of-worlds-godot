@@ -174,18 +174,16 @@ func warfare_tree_ui() -> void:
 	var hud = current_scene.get_node("HUD")
 	hud._open_research()
 	await settle()
-	check(hud.research_dialog.get("warfare_button") != null, "Research links to connected Warfare paths")
-	if hud.research_dialog.get("warfare_button") == null: return
-	hud.research_dialog.warfare_button.pressed.emit()
+	hud.research_dialog._select_branch("martial")
 	await settle()
-	var dialog = hud.get("warfare_dialog")
+	var dialog = hud.research_dialog
 	check(dialog != null and dialog.visible and dialog.node_buttons.size() == 13, "connected tree displays all thirteen selectable nodes")
 	if dialog == null: return
 	civ.learning_progress.martial = 37
 	dialog._select_node("mithril")
 	check("0/340" in dialog.info_label.text, "future equipment nodes do not claim the next equipment node's partial study")
 	dialog._select_node("composite_bows")
-	check("Knowledge tier 2" in dialog.info_label.text and dialog.purchase_button.disabled, "locked node explains cross-discipline prerequisite")
+	check("Clay Tablets" in dialog.info_label.text and dialog.purchase_button.disabled, "locked node explains cross-discipline prerequisite")
 	dialog._select_node("archery")
 	var power = f.manager.get_deity_by_id("player_deity").power
 	dialog.purchase_button.pressed.emit()

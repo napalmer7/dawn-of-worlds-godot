@@ -12,8 +12,6 @@ const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.g
 const OrdersDialog = preload("res://scripts/ui/orders_panel.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
 const Browser = preload("res://scripts/ui/entity_browser.gd")
-const ArcaneDialog = preload("res://scripts/ui/arcane_tree_panel.gd")
-const WarfareDialog = preload("res://scripts/ui/warfare_tree_panel.gd")
 const LearningRules = preload("res://scripts/simulation/learning_rules.gd")
 const Pantheon = preload("res://scripts/ai/pantheon.gd")
 const EvolutionDialog = preload("res://scripts/ui/evolution_panel.gd")
@@ -48,8 +46,6 @@ var research_button: Button
 var armies_button: Button
 var army_dialog: PopupPanel
 var entity_browser: PopupPanel
-var arcane_dialog: PopupPanel
-var warfare_dialog: PopupPanel
 var battle_dialog: PopupPanel
 var catastrophe_dialog: PopupPanel
 var catastrophes_button: Button
@@ -219,7 +215,7 @@ func _build_layout() -> void:
 	race_dialog.race_founded.connect(_on_race_founded)
 	surface.add_child(race_dialog)
 	research_dialog = ResearchDialog.new()
-	research_dialog.tech_tree = world_grid.get_parent().get_node("TechTree")
+	research_dialog.technology = world_grid.get_parent().get_node("TechTree")
 	research_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	surface.add_child(research_dialog)
 	army_dialog = ArmyDialog.new()
@@ -227,18 +223,6 @@ func _build_layout() -> void:
 	army_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	army_dialog.world_grid = world_grid
 	surface.add_child(army_dialog)
-	arcane_dialog = ArcaneDialog.new()
-	arcane_dialog.technology = world_grid.get_parent().get_node("TechTree")
-	arcane_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
-	surface.add_child(arcane_dialog)
-	research_dialog.arcane_requested.connect(arcane_dialog.open_for_civilization)
-	arcane_dialog.research_requested.connect(research_dialog.open_for_civilization)
-	warfare_dialog = WarfareDialog.new()
-	warfare_dialog.technology = world_grid.get_parent().get_node("TechTree")
-	warfare_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
-	surface.add_child(warfare_dialog)
-	research_dialog.warfare_requested.connect(warfare_dialog.open_for_civilization)
-	warfare_dialog.research_requested.connect(research_dialog.open_for_civilization)
 	battle_dialog = BattleDialog.new()
 	surface.add_child(battle_dialog)
 	army_dialog.report_requested.connect(battle_dialog.show_battle_result)

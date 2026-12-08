@@ -1,8 +1,33 @@
 extends Node
-## Shared tier backbone and branching Warfare commands.
-## Other disciplines retain their linear tiers while their graphs are developed.
+## Authoritative research commands and definitions for the unified node interface.
+## Historical primary-path tier caches retain saved effects and cross-links.
 var last_error = ""
 var researching = false
+
+func tree_definition(branch: String) -> Dictionary:
+	match branch:
+		"martial": return {"rules":Warfare,"prefix":"warfare","primary":"metallurgy","root":"stone","name":"Warfare","choice":"doctrine"}
+		"arcane": return {"rules":Arcane,"prefix":"arcane","primary":"mage","root":"spiritualism","name":"Arcane","choice":"tradition"}
+		"philosophy": return {"rules":Knowledge,"prefix":"knowledge","primary":"writing","root":"oral_traditions","name":"Knowledge","choice":"policy"}
+	return {"rules":preload("res://scripts/simulation/linear_research_path.gd").new(branch,CATEGORIES[branch]),"prefix":branch,"primary":branch,"root":branch+"_1","name":CATEGORIES[branch].name,"choice":"policy"}
+
+func node_error(branch: String, civ_id: String, id: String, actor: String = "player_deity") -> String:
+	if not CATEGORIES.has(branch): return "Choose a valid discipline."
+	if branch in ["martial","arcane","philosophy"]: return call(tree_definition(branch).prefix+"_node_error",civ_id,id,actor)
+	var reason = _warfare_owner_error(civ_id,actor)
+	if not reason.is_empty(): return reason
+	var rules = tree_definition(branch).rules
+	var civ = rules.Common.find(get_parent().get_node("CivilizationRegistry").civilizations,civ_id)
+	if not rules.NODES.has(id): return "Choose a known discovery."
+	if id in rules.known(civ): return "Already researched."
+	if not rules.missing(civ,id).is_empty(): return "Requires: " + ", ".join(rules.missing(civ,id))
+	return research_error(civ_id,branch,actor)
+
+func research_node(branch: String, civ_id: String, id: String, actor: String = "player_deity") -> bool:
+	last_error = node_error(branch,civ_id,id,actor)
+	if not last_error.is_empty(): return false
+	if branch in ["martial","arcane","philosophy"]: return call("research_"+tree_definition(branch).prefix,civ_id,id,actor)
+	return research(civ_id,branch,actor)
 
 func research_error(civ_id: String, category: String, deity_id: String) -> String:
 	if researching: return "Research is already in progress."
@@ -72,10 +97,10 @@ const CATEGORIES = {
 		"name": "Philosophy & Knowledge",
 		"tiers": [
 			{ "tier": 1, "name": "Oral Traditions & Elder Chants", "cost": 0, "wealth": 0 },
-			{ "tier": 2, "name": "Clay Tablets & Pictographic Glyphs", "cost": 4, "wealth": 5 },
-			{ "tier": 3, "name": "Papyrus Scrolls & Monastic Scriptor", "cost": 6, "wealth": 15 },
-			{ "tier": 4, "name": "Movable Type Printing & Academies", "cost": 8, "wealth": 30 },
-			{ "tier": 5, "name": "Grand Scholomance & Clockwork Orrery", "cost": 10, "wealth": 60 }
+			{ "tier": 2, "name": "Clay Tablets", "cost": 4, "wealth": 5 },
+			{ "tier": 3, "name": "Written Word", "cost": 6, "wealth": 15 },
+			{ "tier": 4, "name": "Libraries", "cost": 8, "wealth": 30 },
+			{ "tier": 5, "name": "Great Archives", "cost": 10, "wealth": 60 }
 		]
 	},
 	"arcane": {
@@ -241,5 +266,62 @@ func set_arcane_tradition(civ_id: String, tradition: String, actor: String = "pl
 		last_error = "Research Naturalism for Druid or Cleric for Divine/Pact tradition."
 		return false
 	civ.arcane_tradition = tradition
+	reg.entities_changed.emit()
+	return true
+const Knowledge = preload("res://scripts/simulation/knowledge_research.gd")
+func _knowledge_owner_error(civ_id: String, actor: String) -> String:
+	return _warfare_owner_error(civ_id, actor)
+
+func knowledge_node_error(civ_id: String, id: String, actor: String = "player_deity") -> String:
+	var reason = _knowledge_owner_error(civ_id, actor)
+	if not reason.is_empty(): return reason
+	if not Knowledge.NODES.has(id): return "Choose a known Knowledge node."
+	var civ = Knowledge.Common.find(get_parent().get_node("CivilizationRegistry").civilizations, civ_id)
+	if id in Knowledge.known(civ): return "Already researched."
+	var requirements = Knowledge.missing(civ, id)
+	if not requirements.is_empty(): return "Requires: " + ", ".join(requirements)
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	if GameManager.get_deity_by_id(actor).power < cost: return "Research requires %d power." % cost
+	return ""
+
+func research_knowledge(civ_id: String, id: String, actor: String = "player_deity") -> bool:
+	last_error = knowledge_node_error(civ_id, id, actor)
+	if not last_error.is_empty(): return false
+	if Knowledge.NODES[id].path == "writing": return research(civ_id, "philosophy", actor)
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Knowledge.Common.find(reg.civilizations, civ_id)
+	researching = true
+	if not GameManager.spend_power(actor, "advance_civ"):
+		researching = false
+		return false
+	civ.knowledge_discoveries.append(id)
+	civ.knowledge_study_progress[id] = 0
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	EventBus.tech_researched.emit(civ_id, "philosophy", Knowledge.NODES[id].depth, Knowledge.NODES[id].name)
+	EventBus.chronicle_entry_logged.emit({"text": "%s granted %s to %s through the %s path." % [GameManager.get_deity_by_id(actor).name, Knowledge.NODES[id].name, civ.name, Knowledge.PATHS[Knowledge.NODES[id].path]], "deity_id": actor, "action": "advance_civ", "cost": cost, "node_id": id, "civ_id": civ_id, "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "category": "research"})
+	reg.entities_changed.emit()
+	researching = false
+	return true
+
+func set_knowledge_path(civ_id: String, path: String, actor: String = "player_deity") -> bool:
+	last_error = _knowledge_owner_error(civ_id, actor)
+	if not last_error.is_empty(): return false
+	if not Knowledge.PATHS.has(path):
+		last_error = "Choose a valid Knowledge study path."
+		return false
+	var reg = get_parent().get_node("CivilizationRegistry")
+	Knowledge.Common.find(reg.civilizations, civ_id).knowledge_study_path = path
+	reg.entities_changed.emit()
+	return true
+
+func set_knowledge_policy(civ_id: String, policy: String, actor: String = "player_deity") -> bool:
+	last_error = _knowledge_owner_error(civ_id, actor)
+	if not last_error.is_empty(): return false
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Knowledge.Common.find(reg.civilizations, civ_id)
+	if not Knowledge.policy_unlocked(civ, policy):
+		last_error = "Research Community for Infrastructure or Inquiry for Scholarship policy."
+		return false
+	civ.knowledge_policy = policy
 	reg.entities_changed.emit()
 	return true

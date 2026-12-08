@@ -197,9 +197,9 @@ func learning_controls() -> void:
 	hud._open_research()
 	await settle()
 	var dialog = hud.research_dialog
-	check(dialog.get("learning_label") != null, "research screen exposes natural progress")
-	if dialog.get("learning_label") == null: return
-	check("100" in dialog.learning_label.text and "forecast" in dialog.learning_label.text.to_lower(), "research explains threshold and expected gains")
+	check(dialog.get("info_label") != null, "research screen exposes natural progress")
+	if dialog.get("info_label") == null: return
+	check("100" in dialog.info_label.text and "forecast" in dialog.info_label.text.to_lower(), "research explains threshold and expected gains")
 	var power = f.manager.get_deity_by_id("player_deity").power
 	dialog.focus_button.pressed.emit()
 	check(civ.learning_focus == "martial" and power == f.manager.get_deity_by_id("player_deity").power, "UI focus is free and uses selected branch")

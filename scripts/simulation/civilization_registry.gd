@@ -2,6 +2,7 @@ extends Node
 ## Authoritative race, realm and settlement records for the current world.
 
 signal entities_changed
+const Knowledge = preload("res://scripts/simulation/knowledge_research.gd")
 const Arcane = preload("res://scripts/simulation/arcane_research.gd")
 const Warfare = preload("res://scripts/simulation/warfare_research.gd")
 const LearningRules = preload("res://scripts/simulation/learning_rules.gd")
@@ -65,6 +66,7 @@ func restore_entities(data: Dictionary) -> void:
 		civ.merge(LearningRules.metadata(civ), true)
 		civ.merge(Warfare.metadata(civ), true)
 		civ.merge(Arcane.metadata(civ), true)
+		civ.merge(Knowledge.metadata(civ), true)
 		civ["alignment"] = int(civ["alignment"])
 		for branch in BRANCHES: civ["tech_tiers"][branch] = int(civ["tech_tiers"][branch])
 	for city in cities:
@@ -151,6 +153,7 @@ func found_race(profile: Dictionary, cell_index: int, deity_id: String = "player
 	civ.merge(LearningRules.metadata(civ), true)
 	civ.merge(Warfare.metadata(civ), true)
 	civ.merge(Arcane.metadata(civ), true)
+	civ.merge(Knowledge.metadata(civ), true)
 	var city = {"id": city_id, "name": city_name, "civ_id": civ_id, "cell_index": cell_index, "population": 500, "wall_defense": 0, "is_ruined": false, "founded_year": GameManager.current_year, "wealth": 0}
 	# All validation and construction precede spending. Nothing below can reject.
 	if not GameManager.spend_power(deity_id, "create_race"):
@@ -208,7 +211,7 @@ static func validate_entities(data: Variant, cells: Array, deity_ids: Array) -> 
 		if not civ.get("tech_tiers") is Dictionary: return false
 		for branch in BRANCHES:
 			if not integer_between(civ["tech_tiers"].get(branch), 1, 5): return false
-		if not LearningRules.validate(civ, int(data.get("last_learning_round", 0))) or not Warfare.validate(civ) or not Arcane.validate(civ): return false
+		if not LearningRules.validate(civ, int(data.get("last_learning_round", 0))) or not Warfare.validate(civ) or not Arcane.validate(civ) or not Knowledge.validate(civ): return false
 		civ_ids[civ["id"]] = civ
 	var city_ids: Dictionary = {}
 	for city in data["cities"]:

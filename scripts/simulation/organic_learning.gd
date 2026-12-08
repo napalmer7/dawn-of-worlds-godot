@@ -52,11 +52,13 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		civ.warfare_discoveries = plan.warfare_discoveries.duplicate()
 		civ.arcane_study_progress = plan.arcane_study_progress.duplicate(true)
 		civ.arcane_discoveries = plan.arcane_discoveries.duplicate()
+		civ.knowledge_study_progress = plan.knowledge_study_progress.duplicate(true)
+		civ.knowledge_discoveries = plan.knowledge_discoveries.duplicate()
 		for upgrade in plan.upgrades: discoveries.append({"civ": civ, "upgrade": upgrade})
 	for discovery in discoveries:
 		var civ: Dictionary = discovery.civ
 		var upgrade: Dictionary = discovery.upgrade
-		var tree_rules = Rules.Arcane if upgrade.branch == "arcane" else Rules.Warfare
+		var tree_rules = Rules.Knowledge if upgrade.branch == "philosophy" else (Rules.Arcane if upgrade.branch == "arcane" else Rules.Warfare)
 		var name: String = tree_rules.NODES[upgrade.node_id].name if upgrade.has("node_id") else get_parent().get_node("TechTree").CATEGORIES[upgrade.branch].tiers[upgrade.tier - 1].name
 		EventBus.tech_researched.emit(civ.id, upgrade.branch, upgrade.tier, name)
 		EventBus.chronicle_entry_logged.emit({"text": "%s discovered %s through natural study (tier %d). %s" % [civ.name, name, upgrade.tier, "; ".join(civ.learning_last_causes[upgrade.branch])], "category": "research", "action": "natural_research", "cost": 0, "civ_id": civ.id, "branch": upgrade.branch, "tier": upgrade.tier, "node_id": upgrade.get("node_id", ""), "age": age, "round": round_number, "year": year})

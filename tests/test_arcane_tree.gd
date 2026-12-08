@@ -201,18 +201,16 @@ func arcane_ui() -> void:
 	var hud = current_scene.get_node("HUD")
 	hud._open_research()
 	await settle()
-	check(hud.research_dialog.get("arcane_button") != null, "Research links to connected Arcane paths")
-	if hud.research_dialog.get("arcane_button") == null: return
-	hud.research_dialog.arcane_button.pressed.emit()
+	hud.research_dialog._select_branch("arcane")
 	await settle()
-	var dialog = hud.get("arcane_dialog")
+	var dialog = hud.research_dialog
 	check(dialog != null and dialog.visible and dialog.node_buttons.size() == 13, "Arcane tree reuses connected layout with correct root and thirteen nodes")
 	if dialog == null: return
 	civ.learning_progress.arcane = 37
 	dialog._select_node("astral_ascension")
 	check("0/340" in dialog.info_label.text, "future Mage node cannot claim next Mage node's partial work")
 	dialog._select_node("druidcraft")
-	check("Agriculture tier 2" in dialog.info_label.text and dialog.purchase_button.disabled, "Arcane locked node explains its cross-prerequisite")
+	check("Terraced Canals" in dialog.info_label.text and dialog.purchase_button.disabled, "Arcane locked node explains its cross-prerequisite")
 	dialog._select_node("naturalism")
 	var power = f.manager.get_deity_by_id("player_deity").power
 	dialog.purchase_button.pressed.emit()

@@ -70,7 +70,7 @@ $$\text{Power Gained} = \text{Roll}(2d6) + \text{Thrift Bonus}$$
 | `curse_race` | Curse / Corrupt Race | *Locked* | **6** | **6** | Malevolent divine curse corrupting an entire race or splintering an evil cult realm. |
 | `command_race` | Command Race | *Locked* | **4** | **6** | Direct a race to build a new colony settlement, expanding realm boundaries. |
 | `advance_race` | Advance Race / City | *Locked* | **8** | **8** | Impart unique cultural crafts, architectural mastery, or fertility. |
-| `advance_civ` | Advance Civ (Tech) | *Locked* | **6** | **4** | Research advancements across 5 tiers (Martial, Agri, Knowledge, Magic, Naval). |
+| `advance_civ` | Advance Civ (Tech) | *Locked* | **6** | **4** | Research connected discoveries across Warfare, Agriculture, Knowledge, Arcane and Naval. |
 | `command_city` | Command City (Army) | *Locked* | **4** | **3** | Mobilize a grand army host from a city garrison to march or defend. |
 | `create_order` | Create Holy / Arcane Order | *Locked* | **6** | **4** | Establish a chivalric chapter, mage cabal, druid circle, or syndicate. |
 | `command_order`| Command Order | *Locked* | **3** | **2** | Dispatch orders on sanctified crusades or intelligence maneuvers. |
@@ -114,7 +114,7 @@ $$\text{Defender Score} = \text{Roll}(2d6) + \text{Armor Tech Bonus} + \text{Ter
 ## 🔬 5-Tier Technology Tree
 1. **Martial & Warfare**: T1 Stone Weapons $\to$ T2 Bronze Armaments $\to$ T3 Iron Forging $\to$ T4 Tempered Steel $\to$ T5 Mithril Warblades & Adamantine Armor.
 2. **Agriculture & Foodways**: T1 Foraging $\to$ T2 Terraced Canals $\to$ T3 Crop Rotation $\to$ T4 Selective Breeding $\to$ T5 Enchanted Aqueducts & Cornucopias.
-3. **Philosophy & Knowledge**: T1 Oral Traditions $\to$ T2 Clay Tablets $\to$ T3 Papyrus Scrolls $\to$ T4 Movable Type $\to$ T5 Grand Scholomance & Orrery.
+3. **Philosophy & Knowledge**: Writing backbone: Oral Traditions → Clay Tablets → Written Word → Libraries → Great Archives, with Infrastructure and Scholarship alternatives below.
 4. **Arcane & Sacred Arts**: T1 Animist Totems $\to$ T2 Runecraft $\to$ T3 Leyline Tapping $\to$ T4 High Wizardry $\to$ T5 Divine Ascension & Astral Conduits.
 5. **Naval & Logistics**: T1 Dugout Canoes $\to$ T2 Lateen Caravels $\to$ T3 Imperial Highways $\to$ T4 Armored Galleons $\to$ T5 Sky-Skiffs & Cloud Harbors.
 
@@ -268,15 +268,15 @@ NPCs repeatedly choose useful legal actions until none fit their available budge
 
 Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle stores actual paid effects and turn summaries; its visible view omits foreign research names. Pantheon opens a sigil gallery with public identity, lore and personality details; action weights, research priorities and reserve goals remain in New Game setup.
 
-NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Warfare and Arcane now have connected specialization paths; the other three disciplines remain linear. Each confirmed discovery pays the shared advancement cost; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
+NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Warfare, Arcane and Knowledge have connected specialization paths; Agriculture and Naval currently use connected single-path progressions. Each confirmed discovery pays the shared advancement cost; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
 
 ### Player Research
 
-Open **Research** in the top navigation, or **Races → Research Civilizations** in the powers dock. Choose one of your realms and a branch, then research its next tier. Browse freely; only a successful purchase spends power. Each advancement costs 6 power in Age 2 or 4 in Age 3, up to tier 5. Tier skipping is unavailable in this Godot version.
+Open **Research** in the top navigation, or **Races → Research Civilizations** in the powers dock. Choose one of your realms and a discipline, then select a discovery in its connected tree. Browse freely; only a successful purchase spends power: 6 in Age 2 or 4 in Age 3. Prerequisites must be learned first. Warfare, Arcane and Knowledge offer three paths each; Agriculture and Naval retain their existing progression as single chains until their branching milestones.
 
-The screen shows learned, next and locked tiers, benefits, affordability and turn restrictions. Purchases keep your realm/branch selected and bring the next upgrade into view. Compact windows scroll the technology cards while keeping Close accessible.
+The screen shows known, available and locked nodes, named prerequisites, benefits, racial fit, study forecasts, affordability and turn restrictions. Purchases preserve the selected realm, discipline and node. Free controls choose a study path, active doctrine/tradition/policy and natural-learning focus. Compact windows scroll the graph and node details while keeping actions and Close accessible. The old tier-card screen and separate Warfare/Arcane popups have been replaced.
 
-Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations → select your banner → Details → Research & strategy** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
+Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations → select your banner → Details → Research & strategy** shows city wealth and node details show the income unlocked. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
 
 Martial and arcane bonuses now contribute to army battles. Naval technology determines movement speed and water transit. Mana spending remains future work.
 
@@ -286,11 +286,11 @@ Living player and NPC civilizations gain progress in all five disciplines after 
 
 **Research** shows progress, thresholds, current-condition forecasts, latest actual gains and their causes. Choose a free study focus in an owned inhabited realm for +3 base points in that discipline, or clear it. NPCs with enabled research priorities use their first preferred branch when no explicit focus is set. All realms use the same learning rules.
 
-Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations → Details → Research & strategy** shows owned progress; the visible **Chronicle** shows your research discoveries. Warfare and Arcane trees are implemented; other trees, trade, diplomacy and rebuilding remain later milestones.
+Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations → Details → Research & strategy** shows owned progress; the visible **Chronicle** shows your research discoveries. Warfare, Arcane and Knowledge trees are implemented; branching Agriculture/Naval, trade, diplomacy and rebuilding remain later milestones.
 
 ### Branching Warfare Research
 
-Open **Research → Warfare Paths** to inspect three connected paths from Stone:
+Open **Research → Warfare** to inspect three connected paths from Stone:
 
 - **Metallurgy:** Bronze → Iron → Steel → Mithril. Existing martial equipment tiers and their bonuses remain intact.
 - **Ranged:** Archery → Ironwood → Composite Bows → Runic Bows. Composite Bows requires Knowledge2; Runic Bows requires Arcane3.
@@ -304,7 +304,7 @@ Racial features affect the actual choices: keen/low-light senses add +1 Ranged a
 
 ### Branching Arcane Research
 
-Open **Research → Arcane Paths**. Spiritualism leads to three paths: **Mage** (Arcane Weaving → Leyline Mastery → High Wizardry → Astral Ascension), **Druid** (Naturalism → Druidcraft → Wild Magic → Worldsong), and **Divine/Pacts** (Apostate → Cleric → Covenant Wards → Eternal Pact). Mage nodes preserve the existing Arcane tiers and effects. Druidcraft requires Agriculture2, Wild Magic Agriculture3, and Worldsong Agriculture3 plus Knowledge3. Cleric/Covenant Wards/Eternal Pact require Knowledge2/3/4. Apostate represents choosing a new covenant; it forces no alignment or patron change.
+Open **Research → Arcane**. Spiritualism leads to three paths: **Mage** (Arcane Weaving → Leyline Mastery → High Wizardry → Astral Ascension), **Druid** (Naturalism → Druidcraft → Wild Magic → Worldsong), and **Divine/Pacts** (Apostate → Cleric → Covenant Wards → Eternal Pact). Mage nodes preserve the existing Arcane tiers and effects. Druidcraft requires Agriculture2, Wild Magic Agriculture3, and Worldsong Agriculture3 plus Knowledge3. Cleric/Covenant Wards/Eternal Pact require Knowledge2/3/4. Apostate represents choosing a new covenant; it forces no alignment or patron change.
 
 Research costs6/4 in Ages2/3. Natural Arcane study follows the chosen path, preserving each partial study when you switch. Side-node thresholds are100/160/240/340; bounded carry and frozen round prerequisites prevent skipped discoveries or same-round cross unlocks. Paid research clears only the purchased side node's progress. Save/Load/Continue preserve paths, traditions and progress; older worlds start with Mage and retain their discoveries.
 
@@ -387,6 +387,29 @@ Military is capped at 100 and procreation at 0.4–5. Existing traits are preser
 
 All realms of the same race share its growth and racial combat values immediately; population changes at the next round completion. Race/realm/city IDs, sovereignty, alignments, research and population remain intact. Civilizations and Chronicle show adaptations; Save/Load/Continue preserve their history and cooldowns without repeating upgrades. Creating a divergent subrace remains a separate planned feature, using Create Subrace pricing.
 
+### Branching Knowledge Research
+
+**Research → Knowledge** starts at Oral Traditions:
+
+- **Writing:** Clay Tablets → Written Word → Libraries → Great Archives; existing city income remains shared.
+- **Infrastructure:** Community → Roads → Logistics → Imperial Networks. Roads needs Agriculture2, Logistics Agriculture3, and Imperial Networks Naval3.
+- **Scholarship:** Inquiry → Academies → Natural Philosophy → Universal Scholarship. The final three require Writing2/3/4 respectively; Universal Scholarship also needs Mage3.
+
+Choose one free active Knowledge policy. Infrastructure multiplies settlement growth by 1.02/1.04/1.06/1.08 and Roads/Logistics/Imperial Networks add 1/2/3 march steps on entirely dry-land routes. Communal Democracy/Hive Collective adds 0.02 growth and 2 base Infrastructure study. Water eligibility and water-route speed remain naval rules. Scholarship grants 2/3/4/6 base natural-study points to the other four disciplines, never itself; Scholastic/Arcane Network adds 1 policy point and 2 Scholarship study points. Existing affinity, disruptions and the 80-point cap still apply.
+
+Research uses the same 6/4 costs, bounded node progress, frozen prerequisites and once-per-round limits as Warfare and Arcane. NPCs choose legal cultural paths and fall back when blocked. Older worlds keep their Writing discoveries and income, default to Writing policy, and receive no free side-path effects. Save/Load/Continue preserve discoveries, policies and partial study without replay.
+
+### CI verification
+
+GitHub Actions pins the official Godot 4.7.2 Windows archive and verifies its SHA256, imports the project, runs all regression suites and uploads logs even on failure. Run the same strict checks locally:
+
+```powershell
+.\tests\test_ci_runner.ps1
+.\scripts\ci\verify_project.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
+```
+
+The runner rejects the wrong engine, nonzero exits, Godot errors even with exit zero, and missing suite-completion output. Eight fake-engine cases exercise these failure paths. Remote execution will be verified after this branch is submitted.
+
 ### Regression Checks
 
 From the project folder on Windows:
@@ -395,7 +418,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its fourteen suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs and synthesis/archetype profiles and configurable NPC councils/spending. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its nineteen suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs and synthesis/archetype profiles and configurable NPC councils/spending, organic learning, Warfare/Arcane/Knowledge trees and graphical browsers. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 
