@@ -1,0 +1,13 @@
+# Divine Avatars
+
+Continue the authorized roadmap using Godot native controls and the shared registry. The TypeScript reference has named avatar records and creation, but no implemented command resolution. This milestone completes bounded commands rather than reproducing an inert button.
+
+One living avatar per deity; dead manifestations remain historical records and may be replaced. Creation costs 10/7/8 in Ages 1/2/3, requires one dry-land atlas cell and a single-line name (1–64) and title (0–100). Demigod, Celestial Archon and High Wyrm are descriptive forms with identical rules. Avatars are independent of civilizations and can fly over water. Multiple deities may share a location.
+
+One successful command per avatar per round costs 2/1/1. Reviewed commands: Move to one adjacent cell (east/west wrap, including water); Lead a host of the same patron at the avatar's location, granting +2 attack/defense through this completed round; or weave any existing miracle at its location for one completed round, paying only Command Avatar, no additional 5 power. All usual miracle suitability, duplicate and cap checks apply. Positive blessings may aid rivals. Moving or weaving detaches any host. Leadership follows its army's actual movement; a slain/disbanded host loses its attached avatar. Leadership expires after combat before the next round. A new avatar can command in its creation round.
+
+Catastrophes kill every living avatar in the effective blast, and attached avatars whose host disbands through collapse; forecasts and saved reports list casualties. Avatars survive city ruin/extinction when unattached. Normal terrain shaping cannot kill flying avatars. Saves preserve active/dead records and cooldowns; old saves default empty. Invalid ownership, links, duplicated living patrons, dates and report fields are rejected. Load/Continue never repeats commands.
+
+Registry owns records; AvatarRules validates and computes derived host bonuses; Avatars owns preview/commit/round cleanup. Reuse Miracle service validation and commit, combat reports and catastrophe projected plans. UI uses one roster/form/command popup, fixed Close, scrolling content, map star marker and survey. Preview signatures bind form, selection, round and world; actual controls are reread when applying. Guard reentrant spending/commands.
+
+Automatic NPC avatar policy, standalone avatar duels, resurrection and art assets remain later work. Existing project.godot edits remain untouched.

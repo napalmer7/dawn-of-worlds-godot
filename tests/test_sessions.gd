@@ -47,6 +47,8 @@ func test_sessions() -> void:
 	check(current_scene.message_label.text.contains("No saved worlds"), "empty load list explains how to begin")
 	current_scene.save_list.get_children().back().pressed.emit()
 	current_scene.new_button.pressed.emit()
+	check(current_scene.setup_dialog.visible, "New Game reviews pantheon before world creation")
+	current_scene.setup_dialog.start_button.pressed.emit()
 	await process_frame
 	await process_frame
 	await process_frame

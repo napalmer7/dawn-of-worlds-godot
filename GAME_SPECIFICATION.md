@@ -32,12 +32,12 @@ Power Gained = Roll(2d6) + Thrift Bonus
 
 | Action Key | Action Name | Age 1 Cost | Age 2 Cost | Age 3 Cost | Mechanical Description |
 |---|---|---|---|---|---|
-| `shape_land` | Shape Climate / Land | **5** | **6** | **8** | Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra. |
-| `create_race` | Create Sentient Race | *Locked* | **6** | **8** | Synthesize a new intelligent species with cradle sanctuary city & coat of arms. |
-| `create_subrace` | Create Subrace / Evolve | *Locked* | **6** | **8** | Adapt an existing species in-place or birth a divergent splinter realm. |
+| `shape_land` | Shape Climate / Land | **5** | **8** | **10** | Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra. |
+| `create_race` | Create Sentient Race | **12** | **6** | **9** | Synthesize a new intelligent species with cradle sanctuary city & coat of arms. |
+| `create_subrace` | Create Subrace / Evolve | *Locked* | **6** | **6** | Adapt an existing species in-place or birth a divergent splinter realm. |
 | `curse_race` | Curse / Corrupt Race | *Locked* | **6** | **6** | Malevolent divine curse corrupting an entire race or splintering an evil cult realm. |
 | `command_race` | Command Race | *Locked* | **4** | **6** | Direct a race to build a new colony settlement, expanding realm boundaries. |
-| `advance_race` | Advance Race / City | *Locked* | **8** | **6** | Impart unique cultural crafts, architectural mastery, or fertility. |
+| `advance_race` | Advance Race / City | *Locked* | **8** | **8** | Impart unique cultural crafts, architectural mastery, or fertility. |
 | `advance_civ` | Advance Civ (Tech) | *Locked* | **6** | **4** | Research advancements across 5 tiers (Martial, Agri, Knowledge, Magic, Naval). |
 | `command_city` | Command City (Army) | *Locked* | **4** | **3** | Mobilize a grand army host from a city garrison to march or defend. |
 | `create_order` | Create Holy / Arcane Order | *Locked* | **6** | **4** | Establish a chivalric chapter, mage cabal, druid circle, or syndicate. |
@@ -50,6 +50,10 @@ Power Gained = Roll(2d6) + Thrift Bonus
 | `command_avatar`| Command Avatar | **2** | **1** | **1** | Direct avatar to lead hosts in battle or execute divine miracles at zero cost. |
 
 ---
+
+### Age modifiers (project balance revision, November 15, 2026)
+
+Land shaping uses base5 ×1/1.5/2 in Ages1/2/3, with fractions rounded up: 5/8/10. Race creation uses base6 ×2/1/1.5: 12/6/9; creating a race in Age1 is allowed. Corruption and subrace evolution keep base6 from Age2 onward; in-place race advancement keeps base8. Other power costs are unchanged. The current game has three ages; further ages can extend terraforming escalation toward ×3 through the modifier table.
 
 ## 3. World Representation & Topographical Simulation
 

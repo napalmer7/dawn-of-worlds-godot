@@ -20,6 +20,8 @@ func _on_epoch_advanced(new_age: int, age_name: String) -> void:
 	})
 
 func _on_battle_resolved(report: Dictionary) -> void:
+	# ArmySystem has already recorded the committed report and its consequences.
+	if not history_log.is_empty() and history_log[-1].get("battle_report", {}) == report: return
 	var desc = "A clash occurred: " + report["outcome"]
 	if report["city_ruined"]:
 		desc += " — The fortress was reduced to smoking ruins!"

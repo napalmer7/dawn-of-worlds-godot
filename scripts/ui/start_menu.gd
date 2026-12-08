@@ -10,6 +10,7 @@ var message_label: Label
 var heading: Label
 var save_list: VBoxContainer
 var menu_buttons: VBoxContainer
+var setup_dialog: PopupPanel
 
 func _ready() -> void:
 	GameManager.is_game_active = false
@@ -64,25 +65,12 @@ func _ready() -> void:
 		message_label.text = "Your worlds will be saved automatically after each turn."
 	if has_save: continue_button.grab_focus()
 	else: new_button.grab_focus()
+	setup_dialog = preload("res://scripts/ui/pantheon_setup.gd").new()
+	add_child(setup_dialog)
 	resized.connect(queue_redraw)
 
 func _build_theme() -> void:
-	theme = Theme.new()
-	theme.default_font_size = 17
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var style = StyleBoxFlat.new()
-		style.bg_color = Color("151f30") if state != "hover" else Color("23334a")
-		style.border_color = GOLD if state in ["hover", "focus"] else Color("39404e")
-		if state == "disabled": style.bg_color = Color("101725")
-		style.set_border_width_all(2 if state == "focus" else 1)
-		style.set_corner_radius_all(6)
-		style.content_margin_left = 22
-		style.content_margin_right = 22
-		style.content_margin_top = 14
-		style.content_margin_bottom = 14
-		theme.set_stylebox(state, "Button", style)
-	theme.set_color("font_color", "Button", Color("eee2ca"))
-	theme.set_color("font_disabled_color", "Button", Color("6d778a"))
+	theme = preload("res://scripts/ui/game_theme.gd").create_theme(17)
 
 func _label(parent: Node, text: String, font_size: int, color: Color) -> Label:
 	var label = Label.new()
@@ -103,8 +91,7 @@ func _button(parent: Node, text: String, action: Callable) -> Button:
 	return button
 
 func _new_game() -> void:
-	_lock_buttons()
-	SessionController.new_game()
+	setup_dialog.open_panel()
 
 func _continue() -> void:
 	if not SessionController.continue_game(): message_label.text = SessionController.last_error

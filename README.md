@@ -46,7 +46,7 @@ In **Dawn of Worlds: Genesis of Deities**, the player takes the mantle of a Crea
 
 | Epoch | Epoch Name | Rounds | Scale / Round | Core Focus |
 |---|---|---|---|---|
-| **Age 1** | First Dawn — Age of Order & Shaping | 5 Rounds | 500 Years | Continental uplift, sea sinking, mountains, biomes, miracles. Sentient races locked. |
+| **Age 1** | First Dawn — Age of Order & Shaping | 5 Rounds | 500 Years | Continental uplift, sea sinking, mountains, biomes, miracles. Early race creation costs double; growth begins in Age 2. |
 | **Age 2** | The Second Age — Awakening of Mortals | 5 Rounds | 100 Years | Synthesize races, cradle cities, subrace adaptations, monster emergence, divine curses. |
 | **Age 3** | The Third Age — Era of Empires & Orders | Infinite | 10 Years | Holy/arcane orders, 5-tier tech tree, army clashes, siege warfare, catastrophes, avatars. |
 
@@ -60,16 +60,16 @@ $$\text{Power Gained} = \text{Roll}(2d6) + \text{Thrift Bonus}$$
 
 ---
 
-## 📜 Canonical Table of Powers
+## 📜 Table of Powers and Age Modifiers
 
 | Action Key | Action Name | Age 1 Cost | Age 2 Cost | Age 3 Cost | Mechanical Description |
 |---|---|---|---|---|---|
-| `shape_land` | Shape Climate / Land | **5** | **6** | **8** | Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra. |
-| `create_race` | Create Sentient Race | *Locked* | **6** | **8** | Synthesize a new intelligent species with cradle sanctuary city & coat of arms. |
-| `create_subrace` | Create Subrace / Evolve | *Locked* | **6** | **8** | Adapt an existing species in-place or birth a divergent splinter realm. |
+| `shape_land` | Shape Climate / Land | **5** | **8** | **10** | Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra. |
+| `create_race` | Create Sentient Race | **12** | **6** | **9** | Synthesize a new intelligent species with cradle sanctuary city & coat of arms. |
+| `create_subrace` | Create Subrace / Evolve | *Locked* | **6** | **6** | Adapt an existing species in-place or birth a divergent splinter realm. |
 | `curse_race` | Curse / Corrupt Race | *Locked* | **6** | **6** | Malevolent divine curse corrupting an entire race or splintering an evil cult realm. |
 | `command_race` | Command Race | *Locked* | **4** | **6** | Direct a race to build a new colony settlement, expanding realm boundaries. |
-| `advance_race` | Advance Race / City | *Locked* | **8** | **6** | Impart unique cultural crafts, architectural mastery, or fertility. |
+| `advance_race` | Advance Race / City | *Locked* | **8** | **8** | Impart unique cultural crafts, architectural mastery, or fertility. |
 | `advance_civ` | Advance Civ (Tech) | *Locked* | **6** | **4** | Research advancements across 5 tiers (Martial, Agri, Knowledge, Magic, Naval). |
 | `command_city` | Command City (Army) | *Locked* | **4** | **3** | Mobilize a grand army host from a city garrison to march or defend. |
 | `create_order` | Create Holy / Arcane Order | *Locked* | **6** | **4** | Establish a chivalric chapter, mage cabal, druid circle, or syndicate. |
@@ -207,15 +207,187 @@ res://
 
 ### Start Menu & Saved Worlds
 
-- **New Game** creates an independent saved world with the default map and pantheon, beginning in round 1.
+- **New Game** opens pantheon setup. Choose0–10 NPCs, use the six presets or generate/edit profiles, then Begin New World to create an independent round1 world.
 - **Load Game** lists worlds with their age, round, year, and last-played time.
 - **Continue** resumes the most recently played usable save. It is disabled before the first save exists.
 - **Settings** is reserved for a future update.
 - In the game, use **Save World** or **Save & Return to Menu**. The game also saves at the start of each player turn and when closing the game window normally. A failed save keeps the world open and displays an error.
 
-Saves live in Godot's `user://saves/` folder as versioned JSON records, one per world, with a previous-file backup. On Windows, the default location is `%APPDATA%/Godot/app_userdata/Dawn of Worlds: Genesis of Deities/saves/`. These are Godot saves; importing the TypeScript version's saves is not supported yet.
+Saves live in Godot's `user://saves/` folder as versioned JSON records, one per world, with a previous-file backup. Version 2 includes races, civilizations, cities and ownership relationships; earlier terrain-only Godot saves migrate automatically when loaded. On Windows, the default location is `%APPDATA%/Godot/app_userdata/Dawn of Worlds: Genesis of Deities/saves/`. These are Godot saves; importing the TypeScript version's saves is not supported yet.
 
-### Session Regression Checks
+### Gameplay Interface
+
+The gameplay screen uses the same dark/gold theme as the start and load menus. The atlas and powers dock have separate layout areas. **Hide Powers** expands the atlas area; **Show Powers** restores the dock. Compact windows scroll to keep lower controls reachable.
+
+The atlas supports click/drag and Shift-click selection, a resource toggle, a terrain legend, and survey details. Terrain cards show the actual RulesEngine price (5/8/10 power by age: base 5 × 1/1.5/2, rounded up); scope changes the affected area, with the same price for every scope in this version. Unaffordable actions are disabled and explain why in their tooltips. Unimplemented climate tools and the 3D globe are marked unavailable. Cities now opens military commands.
+
+**Pantheon**, **Chronicle**, and **Guide** open themed informational dialogs using the current game data.
+
+### Creating Your First Civilization
+
+1. Choose a suitable empty land cell in any age. Early creation is more expensive; population growth begins in Age 2.
+2. Select exactly one empty land cell and open **Races → Create Race**. Creation costs 12/6/9 power in Ages 1/2/3 (base 6 × 2/1/1.5).
+3. Name your people and optionally their civilization/capital; choose their traits, alignment and anatomy. Blank realm/capital names receive defaults. Cancel spends nothing.
+4. Confirm to found a capital with 500 inhabitants. **Civilizations** shows its race profile, founder, city, population, alignment and heraldry. The selected-cell survey and Chronicle also reflect the founding.
+
+Founding records survive Save, Load and Continue. Water shaping protects settlements, ruins and armies; use the reviewed Catastrophes controls for destructive changes. Other deities now found their own realms. Use **Research** to guide technology in realms you founded.
+
+### Race Synthesis and Fantasy Archetypes
+
+**Races → Create Race** now opens a larger three-view creator:
+
+- **Synthesizer:** create a profile manually or generate one; roll species/demonym and realm names; edit skin, anatomy, senses, cognition, society, lifespan, metabolism, alignment, banner color, habitats and traits. Military (0–6) and growth (0.4–3) values affect combat and demographics. Research affinity and inhabited favored habitats affect natural learning from Age 2.
+- **Fantasy Archetypes:** filter Civilized, Monstrous or Aberration peoples. Humans, Elves, Dwarves, Halflings, Orcs, Goblins, Kobolds, Lizardmen, Troglodytes, Revenants and Demonic Chitin all have complete editable profiles. **Customize / Synthesize** loads a copy into the form; **Adapt to Cradle** regenerates the card's myth and culture for its location.
+- **Current Races:** inspect founded peoples, their profiles, lore and stats without altering them.
+
+**Adapt Myth and Culture to Cradle** uses the selected terrain, latitude/longitude, nearby coast, resources and culture. Prose is editable; regeneration is explicit. The context label identifies its original cradle and warns after retargeting. Local generation works without a network service and does not change simulation randomness. Browsing, loading, name rolls and generation spend no power; **Awaken Species** uses current 12/6/9 costs. Save/Load/Continue preserve the profile and selected civilization banner; earlier saves receive safe defaults. Descriptive traits and anatomy do not grant unimplemented immunities or water movement.
+
+### Growth and Frontier Settlements
+
+After every complete round in Age 2/3, active cities grow from a 5% base rate modified by terrain, fertility, the race's procreation rate and agriculture. Each realm may claim one adjacent unowned land cell; it cannot overwrite a rival's land or cross water.
+
+A realm with at least four territory cells per active settlement can found one new town that round. It moves 180 colonists from a city with at least 500 inhabitants along a connected land route. The transfer conserves population, preserves the capital, and the new town starts growing the following round. Fertile/resource-bearing sites are preferred; contested frontier priority rotates between realms.
+
+The atlas outlines owned land. **Civilizations** shows realm population, territory size and every settlement's population/growth; **Chronicle** records expansion and new towns. Loading or reopening a world never advances its simulation. Earlier populated saves without the new metadata remain compatible.
+
+### Civilization and Pantheon Browsers
+
+**Civilizations** starts with a gallery of all created kingdoms' coats of arms and banners, including fallen realms. Select one to show its nameplate, race, founder, capital, population and alignment bar at the top; the other banners remain below. **Details** opens only that kingdom's founding myth, culture, physical profile, adaptations, settlements and a stylized race portrait. The capital link highlights its real atlas cell; the founder link opens that deity's summary.
+
+Your own **Research & strategy** section is collapsed by default and can be expanded for natural learning, discoveries, skills, focus, doctrine/tradition and settlement wealth. Foreign private information is omitted. Foreign research names are also hidden in the visible Chronicle; complete history stays saved. Earning access through completed espionage/intelligence reports is roadmap work.
+
+**Pantheon** follows the same flow: deity sigil gallery → selected summary → expanded lore, public traits and personality. Created-realm links lead to their civilization summary. Internal NPC action weights, research priorities and reserve goals are not shown here. Opening either browser returns to its gallery; Back and Close remain accessible while long content scrolls.
+
+Banners use saved heraldic fields/charges; deity sigils use identity and color; race portraits use saved physical traits. Illustrations are generated locally and remain consistent across Save/Load/Continue without spending power or changing simulation randomness. Compact layouts support keyboard navigation and scrolling.
+
+### Other Deities
+
+NPCs repeatedly choose useful legal actions until none fit their available budget. They shape unclaimed land, found a living realm, research technologies, advance their people, found orders, weave blessings and manifest/command avatars according to their current age weights. Each successful action pays the same cost as the player; priorities of zero are disabled. Ownership, suitability, duplicate prevention and cooldowns remain enforced by the shared services. Player selection and shaping scope stay intact.
+
+**New Game → Assemble the Pantheon** supports solo worlds and up to ten NPCs. Use the existing six presets, generate a council from a seed, add a preset or new deity, and edit identity, color, portfolio, ethos, myth, traits, aggression/patience/curiosity, favored habitats/coasts, racial archetype, alignment, first research branch and eight action weights for each age. Generation works locally and does not consume simulation randomness. Cancel leaves saved worlds intact.
+
+Spending behavior is explicit: **Spend on useful actions** uses available points; **Frugal** retains the selected reserve; **Patient** saves for an avatar when that action is enabled and the deity has no living avatar, then manifests it when funded. Personality values influence relative action scores without enabling disabled actions. A deity with no legal useful option conserves its points. Chronicle stores actual paid effects and turn summaries; its visible view omits foreign research names. Pantheon opens a sigil gallery with public identity, lore and personality details; action weights, research priorities and reserve goals remain in New Game setup.
+
+NPC-created races use the preferred archetype's real military/growth values, plus profile alignment and deity-colored banners. Warfare and Arcane now have connected specialization paths; the other three disciplines remain linear. Each confirmed discovery pays the shared advancement cost; agriculture and knowledge effects apply normally. Save/Load/Continue preserve profiles, identities, world changes and turn order without rerolling or repeating turns; older saved councils receive stable fallback profiles. Autonomous military campaigns, diplomacy, deeper relationship traits and branching research remain later milestones.
+
+### Player Research
+
+Open **Research** in the top navigation, or **Races → Research Civilizations** in the powers dock. Choose one of your realms and a branch, then research its next tier. Browse freely; only a successful purchase spends power. Each advancement costs 6 power in Age 2 or 4 in Age 3, up to tier 5. Tier skipping is unavailable in this Godot version.
+
+The screen shows learned, next and locked tiers, benefits, affordability and turn restrictions. Purchases keep your realm/branch selected and bring the next upgrade into view. Compact windows scroll the technology cards while keeping Close accessible.
+
+Agriculture multiplies population growth by 1/1.1/1.2/1.3/1.5. Knowledge adds 0/5/15/30/60 wealth to each existing inhabited city per completed round. New towns earn from their following round. **Civilizations → select your banner → Details → Research & strategy** shows city wealth and the research screen shows realm totals/income. Older saves start with zero wealth; loading never awards another round's income. Wealth spending and trade are future work.
+
+Martial and arcane bonuses now contribute to army battles. Naval technology determines movement speed and water transit. Mana spending remains future work.
+
+### Natural Learning
+
+Living player and NPC civilizations gain progress in all five disciplines after completed rounds from Age 2, without spending divine power. Age, population, settlements, cognition, culture, supported trait tags, inhabited favored habitats, resources, coasts, active orders and blessings influence the gains. Research affinity scales their learning pace. Nearby living cultures share knowledge; advanced neighbors help their weaker disciplines. Conflict provides martial experience, while sacking and disasters halve that round's learning for surviving realms.
+
+**Research** shows progress, thresholds, current-condition forecasts, latest actual gains and their causes. Choose a free study focus in an owned inhabited realm for +3 base points in that discipline, or clear it. NPCs with enabled research priorities use their first preferred branch when no explicit focus is set. All realms use the same learning rules.
+
+Thresholds are 100/160/240/340 points for tiers 2–5, with at most 80 points and one natural tier per discipline per round. Paid advancement preserves partial progress; reaching tier 5 clears it. New discoveries affect subsequent rounds, after current combat, income and growth have resolved. Ruined or extinct realms retain discoveries and partial progress while their study pauses. Save/Load/Continue preserve progress without replay; older worlds begin with zero accumulated study. **Civilizations → Details → Research & strategy** shows owned progress; the visible **Chronicle** shows your research discoveries. Warfare and Arcane trees are implemented; other trees, trade, diplomacy and rebuilding remain later milestones.
+
+### Branching Warfare Research
+
+Open **Research → Warfare Paths** to inspect three connected paths from Stone:
+
+- **Metallurgy:** Bronze → Iron → Steel → Mithril. Existing martial equipment tiers and their bonuses remain intact.
+- **Ranged:** Archery → Ironwood → Composite Bows → Runic Bows. Composite Bows requires Knowledge2; Runic Bows requires Arcane3.
+- **Mounted:** Husbandry → Scouting → Cavalry → War Beasts. Cavalry requires Agriculture2; War Beasts requires Agriculture3.
+
+Select a node to see its prerequisites, benefits, real cost and partial study. Confirm research for 6 power in Age2 or 4 in Age3. Choose **Study this path** to direct natural martial progress; switching retains partial work. Each side node has separate progress, using thresholds100/160/240/340. Natural discoveries can carry remaining points into the next node, bounded below its threshold; cross-discipline prerequisites learned this round become usable next round. Arcane has its own tree; Knowledge, Agriculture and Naval still use their linear research screens while their trees are developed.
+
+**Use doctrine** chooses one free realm-wide fighting style. Equipment bonuses remain shared. Metallurgy keeps standard tactics; Archery unlocks Ranged and Cavalry unlocks Mounted. Ranged attack gains +1/+1/+2/+3 against unwalled targets along its path, but suffers -1 attacking walls; forest defense gains +1. Mounted gains +2 attack (+3 with War Beasts) and +1 defense on plains/desert; attack suffers -2 in hills/forest/swamp or -3 in mountains, and defense suffers -1 on those rough terrains. Other terrain is neutral. Learning every path does not stack doctrines.
+
+Racial features affect the actual choices: keen/low-light senses add +1 Ranged attack against unwalled targets; agile/quadrupedal locomotion adds +1 Mounted open-ground attack, while slithering/scuttling subtracts1. Cunning cognition adds2 base natural Ranged study; Instinctual adds2 Mounted study. Node details explain the current race's fit. NPC research uses these features to choose legal paths and pays the same costs. **Armies**, **Civilizations**, and saved battle reports expose doctrines and separate tactics/fit modifiers. Older worlds retain their equipment and default to Metallurgy; discoveries, study progress and doctrine survive Save/Load/Continue.
+
+### Branching Arcane Research
+
+Open **Research → Arcane Paths**. Spiritualism leads to three paths: **Mage** (Arcane Weaving → Leyline Mastery → High Wizardry → Astral Ascension), **Druid** (Naturalism → Druidcraft → Wild Magic → Worldsong), and **Divine/Pacts** (Apostate → Cleric → Covenant Wards → Eternal Pact). Mage nodes preserve the existing Arcane tiers and effects. Druidcraft requires Agriculture2, Wild Magic Agriculture3, and Worldsong Agriculture3 plus Knowledge3. Cleric/Covenant Wards/Eternal Pact require Knowledge2/3/4. Apostate represents choosing a new covenant; it forces no alignment or patron change.
+
+Research costs6/4 in Ages2/3. Natural Arcane study follows the chosen path, preserving each partial study when you switch. Side-node thresholds are100/160/240/340; bounded carry and frozen round prerequisites prevent skipped discoveries or same-round cross unlocks. Paid research clears only the purchased side node's progress. Save/Load/Continue preserve paths, traditions and progress; older worlds start with Mage and retain their discoveries.
+
+**Use tradition** selects one free realm tradition independently of Warfare doctrine. Druid tradition improves growth by ×1.03/1.06/1.09/1.12 along its path on plains/forest/swamp; photosynthetic skin adds0.02 on plains/forest, amphibious skin0.02 in swamp. Wild Magic/Worldsong give1/2 defense in forest/swamp. Divine/Pact tradition unlocks at Cleric: field defense1, inhabited-city defense1/2/3 along Cleric/Wards/Pact. Life-aura senses add1 Divine defense. Mage tier technology stays shared; inactive side traditions grant none of these extra effects. Reports show tradition defense and racial fit separately. Natural study also reflects supported cognition, society and existing research affinity; NPCs choose legal paths from those features and pay the same costs. Warfare Runic Bows specifically requires Mage tier3, Leyline Mastery.
+
+### Armies and Battles
+
+Open **Armies**, or **Cities → Armies & Battle Reports**. Choose an inhabited city you own and mobilize for 4 power in Age 2 or 3 in Age 3. Each city supports one army, and armies cannot stack on a cell. Mobilization does not deduct population. Other realms founded by the same deity are friendly.
+
+Select a destination on the atlas before opening Armies, or enter its cell number in the panel. **Issue March Order** is free; **Hold Position** cancels it. Armies march once after a complete round, before settlement growth. Routes wrap east/west. Naval tiers move 1/2/3/4 cells per round; tier 5 completes any legal route in one round. Tier 1 crosses land/shallow water, tier 2 adds ocean, tier 3 adds deep ocean. Friendly forces are avoided when a detour exists; otherwise the army waits. A terrain change that removes all routes cancels the order.
+
+A hostile army or inhabited rival city along the route triggers a battle and stops the march. Both sides roll 2d6 with live technology, racial and fatigue modifiers. Defenders add high ground and up to 3 wall defense. Positive margins destroy a defending army; negative margins destroy the attacker; a draw preserves both. Surviving forces recover fatigue after an idle round.
+
+Margins 1–4 damage walls but leave the city active. A margin of at least 5 ruins the city, levels its walls and removes 70% of its population. A surviving city becomes the capital if needed; losing every active city marks the realm extinct, removes its remaining armies and releases non-city territory. Ruins remain historical records. Sacking does not transfer sovereignty.
+
+Army banners and ruined-city crosses appear on the atlas; survey and Civilizations show the current records. **Last Battle Report** shows the actual rolls, modifiers, losses and capital/extinction consequences and remains available after loading. Saving or continuing never repeats a march or battle. NPC realms defend with their researched garrisons; autonomous military campaigns and diplomacy are later milestones.
+
+### Catastrophes and Survival
+
+Select exactly one atlas cell and open **Catastrophes**, or **Miracles → Catastrophes**. Meteor, Supervolcano, Deluge and Wildfire each cost **10 power in every age**. The popup sits beside the atlas: red cells mark the core, amber cells the fringe, within a wrapped 3.8-cell radius. Browse freely, then press **Review Impact** before **Unleash**. The impact summary predicts the actual population/army losses, ruins, capital relocation and extinction. Cancel spends nothing; changing target, type or world invalidates review.
+
+Meteor leaves a flooded crater; Supervolcano raises volcanic land; Deluge submerges the blast region; Wildfire burns dry land/forests and lowers fertility while sparing water. Core cities retain 10% of their population as ruins; fringe cities retain 30% and survive if dry. Deluge ruins every flooded city. Forces in the effective blast are lost.
+
+A damaged realm needs an active city **outside** the blast to survive. Otherwise its remaining fringe settlements collapse into ruins, remote armies disband and non-city claims are released. Surviving realms move affected capitals to their largest outside city. Sunken ruins remain linked historical records; they do not grow, earn income or mobilize.
+
+The aftermath opens after casting. **Last Report** reopens it after saving/loading, including exact losses and surviving capitals. No disaster replays on Load or Continue. No-effect targets and stale reviews cannot spend power. Catastrophes remain player-directed; automatic NPC disasters and rebuilding ruins are future work.
+
+### Holy and Arcane Orders
+
+Open **Orders**, or **Miracles → Orders & Chapters**, in Age 2/3. Choose an inhabited city in a realm you founded, a role, a unique title and an optional creed. Founding costs **6 power in Age 2 or 4 in Age 3** and grants 15 city wealth (35 for syndicates). There is one order of each role per realm, including dormant historical chapters.
+
+| Role | Active benefit | Command |
+|---|---|---|
+| Knightly Chapter | +1 realm attack; +2 host defense | Rally one same-realm army to clear fatigue |
+| Holy Monastic Order | +1 realm defense | Raise alignment by 1, capped at +1 |
+| Arcane College | +1 realm defense | Repair host base walls by 1, up to 3 |
+| Druidic Circle | Host fertility ×1.3, capped at 1 | Restore host base fertility by 0.1, up to 1 |
+| Shadow Syndicate | +5 host wealth each completed round | Trade mission grants up to 15 host wealth |
+
+Commands cost **3/2 power in Ages 2/3**, with one successful command per order per round. Capped/no-effect commands spend nothing. Rally preserves army movement/battle timing. The screen shows current host wealth, walls, fertility, alignment and selected-army fatigue; the Chronicle records the actual result. Battle reports show order modifiers separately from technology and walls.
+
+A ruined or empty chapter becomes **dormant**: its benefits and commands stop immediately. Orders remain historical records when a realm survives or becomes extinct. Their records, cooldowns and host relationships survive Save, Load and Continue without repeating founding wealth or commands. Older saves begin with no orders. NPC automatic founding and chapter relocation/rebuilding remain future work.
+
+### Custom Miracle Weaving
+
+Select one atlas cell and open **Miracles**, or **Miracles → Weave a Miracle**. Give the blessing a name, choose an effect and a duration of 1–3 completed rounds, then **Review** and **Weave**. Each gift costs **5 power in every age**, including the current round in its duration. Browsing and cancelling are free. Changing the form, target or world invalidates the review.
+
+- **Blessing of Abundance** makes effective fertility 1.0 on dry land, including unoccupied land that may later be settled.
+- **Leyline Conflux** grants an inhabited city up to 10 additional wealth per completed round, subject to its wealth cap.
+- **Holy Sanctuary** adds 2 local city defense, shown separately in battle reports.
+
+Positive gifts may bless rival cities. Only one miracle can occupy a cell, and capped effects cannot spend power. Base fertility and walls remain unchanged. Gifts expire after that round's combat, growth and income. Flooding, ruins or extinction end gifts whose targets become unsuitable; disasters preserve gifts on suitable surviving targets. The active roster, map rings, survey, civilization inspector and Chronicle show their status. Save, Load and Continue preserve remaining duration without replaying effects; older saves begin with no active miracles.
+
+### Divine Avatars
+
+Open **Avatars**, or **Miracles → Divine Avatars**. Select one dry-land cell, name your champion, optionally give it a title, and choose Demigod, Celestial Archon or High Wyrm. All forms share the same rules and can fly. Manifesting costs **10/7/8 power in Ages 1/2/3**. Each patron supports one living avatar; fallen records remain and allow a replacement.
+
+Choose a command, select its target on the atlas, then **Review** and **Command**. Commands cost **2/1/1 power by age**, with one successful command per avatar per round:
+
+- **Move:** fly to one neighboring cell, including water and the east/west map seam.
+- **Lead Host:** join a same-patron army at your location, adding 2 attack and defense through this round's combat. The avatar follows its host's march and detaches after the completed round. A destroyed or disbanded host takes its attached leader with it.
+- **Weave a blessing:** apply Abundance, Leyline or Sanctuary at the avatar's location for one completed round. Pay only the command cost; ordinary miracle suitability, capacity and one-miracle-per-cell limits still apply.
+
+Invalid, capped and stale commands spend nothing. The roster shows living/fallen manifestations, current locations and command availability; stars and survey details mark living avatars on the atlas. Catastrophe previews and saved aftermath reports name avatar casualties, including leaders attached to remote hosts lost through extinction. Unattached avatars survive ordinary settlement ruin and can fly above newly submerged terrain. Save/Load/Continue preserve manifestations and cooldowns without repeating actions. Automatic NPC avatar policy and standalone avatar duels remain future work.
+
+### In-Place Race Advancement
+
+Open **Evolve Race**, or **Races → Advance a People**, from Age 2. Choose a race you created with a surviving inhabited settlement, an adaptation, and optional new names. **Review** shows the permanent profile changes, every affected settlement's current growth rate, and population totals. **Advance costs 8 power in both Ages 2 and 3**. Each preset is available once per race, with one successful advancement per race per round.
+
+| Adaptation | Racial military change | Procreation change |
+|---|---|---|
+| Verdant | +1 | +0.2 |
+| Desert | +1 | +0.1 |
+| Magma and Ash | +2 | -0.1 |
+| Frost | +1 | +0.1 |
+| Deep Delver | +1 | None |
+| Tidal | None | +0.3 |
+
+Military is capped at 100 and procreation at 0.4–5. Existing traits are preserved; a new adaptation needs space under the eight-trait limit and a useful uncapped benefit. Preset names, skin and descriptive traits do not add hidden immunities, terrain powers or naval travel.
+
+All realms of the same race share its growth and racial combat values immediately; population changes at the next round completion. Race/realm/city IDs, sovereignty, alignments, research and population remain intact. Civilizations and Chronicle show adaptations; Save/Load/Continue preserve their history and cooldowns without repeating upgrades. Creating a divergent subrace remains a separate planned feature, using Create Subrace pricing.
+
+### Regression Checks
 
 From the project folder on Windows:
 
@@ -223,7 +395,7 @@ From the project folder on Windows:
 .\tests\run_tests.ps1 -GodotExecutable 'C:\Users\napal\Downloads\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Checks cover round-1 startup, empty menus, independent worlds, state restoration, last-played Continue, corrupt/incompatible saves, failed writes, and keyboard scrolling.
+The runner isolates save data under the ignored `.godot/` folder and fails on script errors as well as failed assertions. Its fourteen suites cover saved sessions, interface/input, founding/persistence, demographics/expansion, NPC world actions, player research, armies/conflict, catastrophes/survival, orders, miracles, avatars and race advancement/age-based costs and synthesis/archetype profiles and configurable NPC councils/spending. Checks include migration conservation, water-separated settlements, contested claims, legacy saves, once-per-round timing, research ownership/costs and protection against repeated actions during signal callbacks.
 
 ---
 

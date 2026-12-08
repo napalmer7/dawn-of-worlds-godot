@@ -1,0 +1,20 @@
+# Branching Warfare Implementation Plan
+
+Execute inline, then one independent whole-feature review. Spec: ../specs/2026-11-16-warfare-tree-design.md. Base f91e174; branch codex/warfare-research. Work in existing user checkout, preserve project.godot. User has repeatedly authorized roadmap execution and delegated routine implementation choices; no new integration approval needed for a local commit.
+
+## Review focus
+No disconnected/cyclic node definitions; primary tiers must not duplicate effects. Legacy worlds/old reports valid; malformed side progress/unlocks rejected. Target switching retains progress; natural cross-prerequisites frozen for the round. All paid/focus/doctrine commands honor owner/turn/inhabited realm/reentrancy; no NPC bypass or disabled-priority spending. Real battle totals/negative terrain modifiers and persisted explanations, compact graph/details/keyboard access.
+
+## Tasks
+- [x] Add tests/test_warfare_tree.gd (extends test_learning fixtures): red presence and pure graph/metadata/known/errors, purchases/prereqs/costs, path/doctrine authorization; implement warfare_research.gd rules and TechTree commands, registry defaults/validation.
+- [x] Red natural path/progress/switch/paid/discovery/frozen-prerequisite tests; integrate learning_rules/organic_learning, explicit study and NPC racial selection through shared service.
+- [x] Red contextual combat and actual army/report/save/old-report tests; integrate ArmySystem participants, CombatEngine report fields, report validator/presentation and inspection. Existing defaults unchanged.
+- [x] Red UI graph/selection/stale submissions/focus/compact tests; build warfare_tree_panel.gd connected layout and detail/actions, link Research and show inspector state. Generate UIDs, render normal/compact.
+- [x] Independent review/fix regressions; full runner, README/roadmap and ledger; explicit local commit excluding project.godot.
+
+## Ledger
+Ruling: deliver Warfare first, keeping four other disciplines and the legacy equipment ladder usable — limits migration/balance coupling and establishes real prerequisites/nodes/effects before expanding the graph. This does not complete the full branching-research milestone.
+Verification ledger: initial service test failed before implementation; graph/command group passed19 checks. Natural/combat additions failed11 expectations before integration, then passed42. NPC/UI additions failed3 expectations before implementation; connected UI passed57. Independent review reproduced an accepted-state carry overflow; regression59 checks/1 failure before the fix, then59/0. Added transaction reentry and actual Continue coverage:62/0. Full16-suite runner before local commit; normal/compact renders inspected at1280×720 and800×480, including distant node keyboard reveal and cross-prerequisite details. New scripts carry resource UIDs.
+
+Ruling: carry remainder into the following side node only up to threshold minus1 — independently valid saved partial work cannot overflow or cause two martial discoveries in the same round. Reviewer independently confirmed the fix and found no further actionable correctness defects. Current Iron display now says Heavy Armaments; stored historical text is preserved. Four other tree implementations and broader research balancing remain roadmap work. No movement, flight, mana or upkeep behavior was added.
+Final checks: full16-suite regression passed with62 Warfare checks (1,327 total). A final presentation regression then showed future metallurgy cards borrowing the next equipment node's partial study; fixed display to show zero on later equipment nodes. Targeted suite now63/0 (1,328 current checks across16 suites). All other production behavior unchanged by that presentation correction. Render inspection confirmed three connected lanes at1280×720 and both-direction scrolling/fixed actions at800×480. Independent correctness review accepted the carry fix. Explicit local commit only; no remote operation.

@@ -1,29 +1,29 @@
 extends Node
 ## Canonical Rules Engine (res://scripts/core/rules_engine.gd)
-## Enforces official Dawn of Worlds Table of Powers costs, Thrift bonus math, and 2d6 rolling.
+## Enforces the project Table of Powers and age modifiers, Thrift bonus math, and 2d6 rolling.
 
 const TABLE_OF_POWERS = {
 	"shape_land": {
 		"name": "Shape Climate / Land",
-		"cost": { 1: 5, 2: 6, 3: 8 },
+		"base_cost": 5, "age_multipliers": {1: 1.0, 2: 1.5, 3: 2.0},
 		"min_age": 1,
 		"description": "Raise mountains, sink oceans, shape plains, forests, volcanic crags, or tundra."
 	},
 	"create_race": {
 		"name": "Create Sentient Race",
-		"cost": { 1: 999, 2: 6, 3: 8 },
-		"min_age": 2,
+		"base_cost": 6, "age_multipliers": {1: 2.0, 2: 1.0, 3: 1.5},
+		"min_age": 1,
 		"description": "Synthesize a new intelligent species with cradle sanctuary city & coat of arms."
 	},
 	"create_subrace": {
 		"name": "Create Subrace / Evolve",
-		"cost": { 1: 999, 2: 6, 3: 8 },
+		"base_cost": 6, "age_multipliers": {2: 1.0, 3: 1.0},
 		"min_age": 2,
 		"description": "Adapt an existing species in-place or birth a divergent splinter realm."
 	},
 	"curse_race": {
 		"name": "Curse / Corrupt Race",
-		"cost": { 1: 999, 2: 6, 3: 6 },
+		"base_cost": 6, "age_multipliers": {2: 1.0, 3: 1.0},
 		"min_age": 2,
 		"description": "Malevolent divine curse corrupting an entire race or splintering an evil cult realm."
 	},
@@ -35,7 +35,7 @@ const TABLE_OF_POWERS = {
 	},
 	"advance_race": {
 		"name": "Advance Race / City",
-		"cost": { 1: 999, 2: 8, 3: 6 },
+		"base_cost": 8, "age_multipliers": {2: 1.0, 3: 1.0},
 		"min_age": 2,
 		"description": "Impart unique cultural crafts, architectural mastery, or fertility."
 	},
@@ -108,6 +108,9 @@ func get_power_cost(action_key: String, age: int) -> int:
 	var def = TABLE_OF_POWERS[action_key]
 	if age < def["min_age"]:
 		return 999
+	if def.has("base_cost"):
+		if not def["age_multipliers"].has(age): return 999
+		return ceili(float(def["base_cost"]) * float(def["age_multipliers"][age]))
 	return def["cost"].get(age, 999)
 
 func roll_2d6() -> Dictionary:

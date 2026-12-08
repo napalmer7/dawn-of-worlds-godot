@@ -2,6 +2,7 @@ extends Node
 ## Master Game Manager (res://scripts/core/game_manager.gd)
 ## Controls turn execution, epochal transitions, demographics, and AI deity coordination.
 
+const Pantheon = preload("res://scripts/ai/pantheon.gd")
 const AGE_CONFIG = {
 	1: { "name": "First Dawn — Age of Order & Shaping", "max_rounds": 5, "years_per_round": 500 },
 	2: { "name": "The Second Age — Awakening of Mortal Kind", "max_rounds": 5, "years_per_round": 100 },
@@ -17,11 +18,15 @@ var deities: Array[Dictionary] = []
 var turn_order: Array[String] = []
 var active_deity_index: int = 0
 var is_game_active: bool = false
+var ending_turn: bool = false
+var notifying_spend: bool = false
 
 func _ready() -> void:
 	initialize_default_pantheon()
 
-func reset_game() -> void:
+func reset_game(profiles: Variant = null) -> void:
+	ending_turn = false
+	notifying_spend = false
 	current_age = 1
 	current_round = 1
 	age_round = 1
@@ -29,6 +34,11 @@ func reset_game() -> void:
 	turn_order.clear()
 	active_deity_index = 0
 	initialize_default_pantheon()
+	if profiles != null:
+		var player = deities[0]
+		deities.clear()
+		deities.append(player)
+		for profile in profiles: deities.append(Pantheon.deity(profile))
 	# Opening power is rolled once, just like every subsequent round.
 	for deity in deities:
 		deity["power"] = 0
@@ -36,7 +46,7 @@ func reset_game() -> void:
 	start_round()
 
 func is_deity_turn(deity_id: String) -> bool:
-	return is_game_active and active_deity_index >= 0 and active_deity_index < turn_order.size() and turn_order[active_deity_index] == deity_id
+	return is_game_active and not ending_turn and not notifying_spend and active_deity_index >= 0 and active_deity_index < turn_order.size() and turn_order[active_deity_index] == deity_id
 
 func initialize_default_pantheon() -> void:
 	deities = [
@@ -119,6 +129,9 @@ func initialize_default_pantheon() -> void:
 		}
 	]
 
+	for deity in deities:
+		if not deity["is_player"]: deity["ai_profile"] = Pantheon.legacy_profile(deity)
+
 func start_round() -> void:
 	if not is_game_active:
 		return
@@ -160,16 +173,31 @@ func start_next_turn() -> void:
 func end_turn(deity_id: String) -> void:
 	if not is_deity_turn(deity_id):
 		return
+	# Signal callbacks cannot act as the outgoing deity during the handoff.
+	ending_turn = true
 	var deity = get_deity_by_id(deity_id)
 	if deity:
 		deity["thrift"] = RulesEngine.calculate_new_thrift(deity["power"], deity["thrift"])
 	EventBus.deity_turn_ended.emit(deity_id)
 	active_deity_index += 1
+	ending_turn = false
 	start_next_turn()
 
 func conclude_round() -> void:
+	if not is_game_active or active_deity_index < turn_order.size(): return
 	var years_passed = AGE_CONFIG[current_age]["years_per_round"]
 	current_year += years_passed
+	var scene = get_tree().current_scene
+	if scene != null and scene.has_node("ArmySystem"):
+		scene.get_node("ArmySystem").simulate_round(current_round, current_age, current_year)
+	if scene != null and scene.has_node("Geopolitics"):
+		scene.get_node("Geopolitics").simulate_round(current_round, current_age, current_year)
+	if scene != null and scene.has_node("OrganicLearning"):
+		scene.get_node("OrganicLearning").simulate_round(current_round, current_age, current_year)
+	if scene != null and scene.has_node("Miracles"):
+		scene.get_node("Miracles").expire_round(current_round, current_age, current_year)
+	if scene != null and scene.has_node("Avatars"):
+		scene.get_node("Avatars").finish_round(current_round)
 	EventBus.round_ended.emit(current_round, current_age)
 
 	if current_age == 1 and age_round >= 5:
@@ -201,7 +229,10 @@ func spend_power(deity_id: String, action_key: String) -> bool:
 	if deity["power"] < cost:
 		return false
 	deity["power"] -= cost
+	# Notifications may refresh views, but cannot start another action or handoff.
+	notifying_spend = true
 	EventBus.deity_power_changed.emit(deity_id, deity["power"], -cost)
+	notifying_spend = false
 	return true
 
 func get_deity_by_id(deity_id: String) -> Dictionary:

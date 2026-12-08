@@ -1,6 +1,10 @@
 extends Node
 ## Versioned independent saves, validated before replacing live state.
-const VERSION = 1
+const Pantheon = preload("res://scripts/ai/pantheon.gd")
+const VERSION = 2
+const Registry = preload("res://scripts/simulation/civilization_registry.gd")
+const BattleReport = preload("res://scripts/simulation/battle_report.gd")
+const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 const TERRAINS = ["deep_ocean", "ocean", "shallow_water", "plains", "forest", "hills", "mountains", "swamp", "desert", "tundra", "volcanic"]
 var save_directory: String = "user://saves"
 var last_error: String = ""
@@ -22,9 +26,10 @@ func validate_state(state: Dictionary) -> bool:
 	if not manager.get("deities") is Array or not manager.get("turn_order") is Array: return false
 	var deities: Array = manager["deities"]
 	var order: Array = manager["turn_order"]
-	if deities.size() != 7 or order.size() != deities.size(): return false
+	if deities.is_empty() or deities.size() > 11 or order.size() != deities.size(): return false
 	var ids: Array = []
 	var player_count = 0
+	var npc_profiles: Array = []
 	for deity in deities:
 		if not deity is Dictionary: return false
 		for key in ["id", "name", "title", "domain", "color"]:
@@ -35,8 +40,14 @@ func validate_state(state: Dictionary) -> bool:
 			player_count += 1
 			if deity["id"] != "player_deity": return false
 		if not is_integer(deity.get("power"), 0, 2147483647) or not is_integer(deity.get("thrift"), 0, 3) or not is_integer(deity.get("last_roll"), 2, 12): return false
+		if deity.has("ai_profile"):
+			if deity["is_player"] or not Pantheon.valid_profile(deity["ai_profile"]): return false
+			for key in ["id", "name", "title", "domain"]:
+				if deity["ai_profile"][key] != deity[key]: return false
+			if Color.html(deity["ai_profile"]["color"]) != Color.html(deity["color"]): return false
+			npc_profiles.append(deity["ai_profile"])
 		ids.append(deity["id"])
-	if player_count != 1: return false
+	if player_count != 1 or not Pantheon.valid_roster(npc_profiles): return false
 	var seen: Array = []
 	for id in order:
 		if not id is String or not id in ids or id in seen: return false
@@ -52,12 +63,33 @@ func validate_state(state: Dictionary) -> bool:
 			if not (cell.get(key) is int or cell.get(key) is float) or not is_finite(float(cell[key])): return false
 		for key in ["resource_type", "city_id", "city_name"]:
 			if not cell.get(key) is String: return false
+		if not cell.get("civ_id", "") is String: return false
 		if not is_integer(cell.get("population"), 0, 2147483647): return false
+		if cell.has("fertility"):
+			var fertility = cell["fertility"]
+			if not (fertility is int or fertility is float) or not is_finite(float(fertility)) or fertility < 0 or fertility > 1: return false
 	if not world.get("selected_indices") is Array or not world.get("ripple_scope") in ["cascade", "regional", "pinpoint"] or not world.get("show_resources") is bool: return false
 	for index in world["selected_indices"]:
 		if not is_integer(index, 0, 1151): return false
 	for entry in state["history"]:
 		if not entry is Dictionary: return false
+		if entry.has("battle_report") and not BattleReport.is_valid(entry["battle_report"]): return false
+		if entry.has("catastrophe_report") and not CatastropheReport.is_valid(entry["catastrophe_report"]): return false
+	if not Registry.validate_entities(state.get("entities"), world["cells"], ids): return false
+	for race in state["entities"]["races"]:
+		for entry in race.get("evolutions", []):
+			if entry["round"] > manager["current_round"] or entry["age"] > manager["current_age"]: return false
+	for av in state["entities"].get("avatars", []):
+		if av["created_round"] > manager["current_round"] or av["last_command_round"] > manager["current_round"]: return false
+		if not av["army_id"].is_empty() and av["last_command_round"] != manager["current_round"]: return false
+	if state["entities"].get("last_simulated_round", 0) >= manager["current_round"]: return false
+	if state["entities"].get("last_military_round", 0) >= manager["current_round"]: return false
+	if state["entities"].get("last_learning_round", 0) >= manager["current_round"]: return false
+	if state["entities"].get("last_miracle_round", 0) >= manager["current_round"]: return false
+	for miracle in state["entities"].get("miracles", []):
+		if miracle["created_round"] > manager["current_round"] or miracle["expires_after_round"] < manager["current_round"]: return false
+	for order_record in state["entities"].get("orders", []):
+		if order_record["last_command_round"] > manager["current_round"]: return false
 	last_error = ""
 	return true
 
@@ -116,6 +148,11 @@ func load_world_state(id: String) -> Dictionary:
 		last_error = "That save is damaged and could not be loaded."
 		return {}
 	var state: Dictionary = parsed.data
+	if state.get("version") == 1:
+		# Version 1 predates entity creation. Validation below rejects any
+		# dangling city data rather than silently dropping a populated world.
+		state["version"] = VERSION
+		state["entities"] = {"races": [], "civilizations": [], "cities": []}
 	if not validate_state(state): return {}
 	if state["id"] != id:
 		last_error = "The save name does not match its contents."
