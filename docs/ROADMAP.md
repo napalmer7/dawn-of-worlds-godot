@@ -1,6 +1,6 @@
 # Dawn of Worlds development roadmap
 
-Updated November 16, 2026.
+Updated December 8, 2026.
 
 The Godot game is a partial port of the original TypeScript game. Use the original application and source as references for established interactions and visual hierarchy, alongside GAME_SPECIFICATION.md. Resolve differences between implemented rules and the specification explicitly rather than assuming they agree.
 
@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,328 automated checks pass across sixteen suites, including 63 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is expanding branching research beyond the delivered Warfare tree, beginning with Arcane.
+Current validation: 1,402 automated checks pass across seventeen suites, including 74 Arcane-tree, 63 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. The next implementation step is expanding branching research beyond the delivered Warfare tree, beginning with Knowledge.
 
 ## Age-based power balance
 
@@ -179,7 +179,16 @@ Implemented on `codex/organic-learning`. Natural study resolves after combat and
 - [x] Add selectable realm doctrines with actual ranged/wall and mounted/rough-terrain tradeoffs; apply supported racial senses, locomotion and cognition. Report tactics and racial fit separately from existing equipment/racial bonuses.
 - [x] Provide a connected Warfare graph with node states, costs, prerequisites, race fit and study/doctrine controls; compact scrolling and keyboard access preserve fixed Close.
 
-Implemented on `codex/warfare-research`. This is the first playable slice of branching research, not completion of the full multi-discipline milestone. Other disciplines stay linear; future Agriculture/Knowledge graphs must migrate existing tier cross-links to equivalent nodes. Arcane is the next tree to design and implement. No flying units, movement changes, mana spending or upkeep were introduced by Warfare nodes.
+Implemented on `codex/warfare-research`. This is the first playable slice of branching research, not completion of the full multi-discipline milestone. Knowledge, Agriculture and Naval stay linear; future Agriculture/Knowledge graphs must migrate existing tier cross-links to equivalent nodes. Arcane is now delivered below; Knowledge is the next tree. No flying units, movement changes, mana spending or upkeep were introduced by Warfare nodes.
+
+## Completed: Arcane research tree
+
+- [x] Deliver Spiritualism with Mage, Druid and Divine/Pact paths, cross-discipline prerequisites and thirteen connected nodes, reusing the Warfare graph controls.
+- [x] Preserve historical Mage tiers and saved effects; add optional Arcane discoveries, per-node natural study and active tradition. Player/NPC use shared legal commands and costs.
+- [x] Apply real Druid terrain/skin-based growth, forest/swamp defense, and Divine inhabited-city/field defense with separate racial fit in actual battles and saved reports.
+- [x] Show node prerequisites, profile fit, progress/forecasts, free study/tradition controls, and compact keyboard navigation. Validate old saves/reports, bounded carry and once-per-round/frozen prerequisites.
+
+Implemented on `codex/arcane-research`. Mage: Arcane Weaving → Leyline Mastery → High Wizardry → Astral Ascension. Druid: Naturalism → Druidcraft → Wild Magic → Worldsong. Divine/Pacts: Apostate → Cleric → Covenant Wards → Eternal Pact. Apostate is a chosen covenant without forced alignment. Only one side tradition is active, alongside shared Mage tiers and independent Warfare doctrine. Independent review found no correctness defect; 1,000 accepted randomized learning transitions stayed valid. Knowledge, Agriculture and Naval trees remain open.
 
 ## Next: branching knowledge and research trees
 
@@ -187,7 +196,7 @@ Implemented on `codex/warfare-research`. This is the first playable slice of bra
 Extend the delivered Warfare graph to the other four disciplines, replacing their linear ladders with connected skill-tree style choices. The paths below are starting examples from the player, not a finalized technology roster; resolve missing nodes during design.
 
 - [x] Deliver War specializations and their first connected tree (above): metallurgy, ranged through Runic Bows, mounted through War Beasts, shared Stone root and cross-discipline prerequisites. All paths can be learned; one doctrine is active at a time.
-- [ ] Design Arcane specializations: Spiritualism → Arcane Weaving → advanced mage paths; Spiritualism → Naturalism → Druidcraft → Wild Magic → a final nature path; Spiritualism → Apostate → Cleric → advanced divine/cleric/warlock paths. Clarify terminology, philosophies and prerequisites before fixing the final node names.
+- [x] Deliver Arcane specializations and shared-root graph (above), including Mage, Druid and Divine/Pact nodes, real tradition effects, prerequisites and saved natural research.
 - [ ] Design Knowledge specializations: Oral Traditions → Clay Tablets → Written Word → Libraries; Oral Traditions → Community → Roads → Logistics; explore further knowledge/cultural branches and intersections with agriculture, naval travel and magic.
 - [ ] Explore Agriculture branches with shared Foodways roots: Seed Keeping → Crop Rotation → Selective Breeding → Living Granaries; Irrigation → Canals → Reservoirs → Watershed Stewardship; Pastoralism → Animal Husbandry → Managed Pastures → Great Herds; Foraging → Herbalism → Agroforestry → Sacred Groves.
 - [ ] Explore Seamanship/Naval branches with shared Watercraft roots: Coastal Sailing → Navigation → Ocean Voyaging → Celestial Navigation; Fishing Boats → Trade Galleys → Merchant Fleets → Maritime Networks; Boarding Tactics → War Galleys → Heavy Warships → Mithrilclads; Boatbuilding → Drydocks → Reinforced Hulls → Sky-Skiffs.

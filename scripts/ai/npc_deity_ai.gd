@@ -77,11 +77,13 @@ func _candidate(action: String, id: String, p: Dictionary) -> Dictionary:
 			for branch in p.branches:
 				for civ in _realms(id):
 					var tech = get_parent().get_node("TechTree")
-					if branch == "martial":
+					if branch in ["martial", "arcane"]:
 						var race = Common.find(reg.races, civ.race_id)
-						for path in tech.Warfare.preferences(race):
-							var node = tech.Warfare.next_node(civ, path)
-							if not node.is_empty() and tech.warfare_node_error(civ.id, node, id).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch, "node_id": node}
+						var tree_rules = tech.Arcane if branch == "arcane" else tech.Warfare
+						var prefix = "arcane" if branch == "arcane" else "warfare"
+						for path in tree_rules.preferences(race):
+							var node = tree_rules.next_node(civ, path)
+							if not node.is_empty() and str(tech.call(prefix + "_node_error", civ.id, node, id)).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch, "node_id": node}
 					elif tech.research_error(civ.id, branch, id).is_empty(): return {"action": action, "civ_id": civ.id, "category": branch}
 		"advance_race":
 			var service = get_parent().get_node("RaceEvolution")
@@ -163,11 +165,15 @@ func _apply(plan: Dictionary, id: String) -> bool:
 		"advance_civ":
 			var tech = get_parent().get_node("TechTree")
 			if not plan.has("node_id"): return tech.research(plan.civ_id, plan.category, id)
-			if not tech.research_warfare(plan.civ_id, plan.node_id, id): return false
-			var path = tech.Warfare.NODES[plan.node_id].path
-			tech.set_warfare_path(plan.civ_id, path, id)
+			var prefix = "arcane" if plan.category == "arcane" else "warfare"
+			var tree_rules = tech.Arcane if plan.category == "arcane" else tech.Warfare
+			if not tech.call("research_" + prefix, plan.civ_id, plan.node_id, id): return false
+			var path = tree_rules.NODES[plan.node_id].path
+			tech.call("set_" + prefix + "_path", plan.civ_id, path, id)
 			var civ = Common.find(get_parent().get_node("CivilizationRegistry").civilizations, plan.civ_id)
-			if tech.Warfare.doctrine_unlocked(civ, path): tech.set_warfare_doctrine(plan.civ_id, path, id)
+			if prefix == "arcane":
+				if tree_rules.tradition_unlocked(civ, path): tech.set_arcane_tradition(plan.civ_id, path, id)
+			elif tree_rules.doctrine_unlocked(civ, path): tech.set_warfare_doctrine(plan.civ_id, path, id)
 			return true
 		"advance_race": return get_parent().get_node("RaceEvolution").advance(plan.race_id, plan.preset, plan.name, plan.demonym, id)
 		"create_order": return not get_parent().get_node("Orders").establish_order(plan.city_id, plan.role, plan.title, "", id).is_empty()

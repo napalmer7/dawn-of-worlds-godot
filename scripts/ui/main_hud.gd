@@ -11,6 +11,7 @@ const CatastropheDialog = preload("res://scripts/ui/catastrophe_panel.gd")
 const CatastropheReport = preload("res://scripts/simulation/catastrophe_report.gd")
 const OrdersDialog = preload("res://scripts/ui/orders_panel.gd")
 const OrderRules = preload("res://scripts/simulation/order_rules.gd")
+const ArcaneDialog = preload("res://scripts/ui/arcane_tree_panel.gd")
 const WarfareDialog = preload("res://scripts/ui/warfare_tree_panel.gd")
 const LearningRules = preload("res://scripts/simulation/learning_rules.gd")
 const Pantheon = preload("res://scripts/ai/pantheon.gd")
@@ -45,6 +46,7 @@ var research_dialog: PopupPanel
 var research_button: Button
 var armies_button: Button
 var army_dialog: PopupPanel
+var arcane_dialog: PopupPanel
 var warfare_dialog: PopupPanel
 var battle_dialog: PopupPanel
 var catastrophe_dialog: PopupPanel
@@ -218,6 +220,12 @@ func _build_layout() -> void:
 	army_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
 	army_dialog.world_grid = world_grid
 	surface.add_child(army_dialog)
+	arcane_dialog = ArcaneDialog.new()
+	arcane_dialog.technology = world_grid.get_parent().get_node("TechTree")
+	arcane_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
+	surface.add_child(arcane_dialog)
+	research_dialog.arcane_requested.connect(arcane_dialog.open_for_civilization)
+	arcane_dialog.research_requested.connect(research_dialog.open_for_civilization)
 	warfare_dialog = WarfareDialog.new()
 	warfare_dialog.technology = world_grid.get_parent().get_node("TechTree")
 	warfare_dialog.registry = world_grid.get_parent().get_node("CivilizationRegistry")
@@ -470,6 +478,11 @@ func _show_civilizations() -> void:
 					content += "Warfare: %s study · Doctrine: %s\n" % [war.warfare_study_path.capitalize(), war.warfare_doctrine.capitalize()]
 					limit = LearningRules.Warfare.THRESHOLDS[LearningRules.Warfare.NODES[target].depth] if not target.is_empty() else 0
 					learning.learning_progress.martial = war.warfare_study_progress[target] if not target.is_empty() else 0
+				if branch == "arcane" and civ.get("arcane_study_path", "mage") != "mage":
+					var arcane = LearningRules.Arcane.metadata(civ)
+					var target = LearningRules.Arcane.next_node(civ, arcane.arcane_study_path)
+					limit = LearningRules.Arcane.THRESHOLDS[LearningRules.Arcane.NODES[target].depth] if not target.is_empty() else 0
+					learning.learning_progress.arcane = arcane.arcane_study_progress[target] if not target.is_empty() else 0
 				content += "%s: %s · Last gain +%d\n" % [str(branch).capitalize(), "%d/%d" % [learning.learning_progress[branch], limit] if limit > 0 else "Complete", learning.learning_last_gains[branch]]
 			if civ.get("is_extinct", false): content += "EXTINCT · No active settlements survive.\n"
 			for order in registry.orders:
@@ -477,7 +490,8 @@ func _show_civilizations() -> void:
 				var chapter = OrderRules.find(registry.cities, order["city_id"])
 				content += "Order: %s · %s · Chapter: %s · %s\n" % [order["name"], OrderRules.TYPES[order["type"]]["name"], chapter["name"], "Active" if OrderRules.active(order, registry.civilizations, registry.cities) else "Dormant"]
 			var effects = world_grid.get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
-			content += "Growth multiplier: %.2f× · Knowledge income: +%d wealth per inhabited city each round\n" % [effects["growth_multiplier"], effects["wealth_per_city"]]
+			content += "Agriculture multiplier: %.2f× · Knowledge income: +%d wealth per inhabited city each round\n" % [effects["growth_multiplier"], effects["wealth_per_city"]]
+			content += "Arcane tradition: %s · Study path: %s\nArcane discoveries: %s\n" % [LearningRules.Arcane.PATHS[civ.get("arcane_tradition", "mage")], LearningRules.Arcane.PATHS[civ.get("arcane_study_path", "mage")], ", ".join(civ.get("arcane_discoveries", []).map(func(id): return LearningRules.Arcane.NODES[id].name))]
 			content += "Warfare discoveries: %s · Doctrine: %s\n" % [", ".join(civ.get("warfare_discoveries", [])), civ.get("warfare_doctrine", "metallurgy").capitalize()]
 			content += "Army technology: +%d attack · +%d defense · Logistics range %d\n" % [effects["atk"], effects["def"], effects["range"]]
 			for settlement in settlements:

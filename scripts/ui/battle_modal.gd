@@ -22,6 +22,7 @@ func show_battle_result(report: Dictionary) -> void:
 	for side in ["attacker", "defender"]:
 		report_text.text += "%s\n2d6: %d · Technology: %+d · Racial: %+d · Fatigue: -%d\n" % [side.capitalize(), report.get(side + "_roll", 0), report.get(side + "_tech", 0), report.get(side + "_racial", 0), report.get(side + "_fatigue", 0)]
 		if side == "defender": report_text.text += "Terrain: +%d · Walls: +%d\n" % [report.get("defender_terrain", 0), report.get("defender_walls", 0)]
+		report_text.text += "Arcane tradition: %+d · Arcane racial fit: %+d\n%s\n" % [report.get(side + "_arcane", 0), report.get(side + "_arcane_fit", 0), report.get(side + "_arcane_reason", "Legacy Mage foundation.")]
 		report_text.text += "Tactics: %+d · Racial fit: %+d\n%s\n" % [report.get(side + "_tactics", 0), report.get(side + "_fit", 0), report.get(side + "_tactics_reason", "Legacy equipment doctrine.")]
 		report_text.text += "Orders: +%d\n" % report.get(side + "_orders", 0)
 		report_text.text += "Miracles: +%d\n" % report.get(side + "_miracles", 0)

@@ -82,10 +82,10 @@ const CATEGORIES = {
 		"name": "Arcane & Sacred Arts",
 		"tiers": [
 			{ "tier": 1, "name": "Animist Totems & Spirit Whispers", "cost": 0, "def": 0 },
-			{ "tier": 2, "name": "Elemental Runecraft & Warding Stones", "cost": 4, "def": 1 },
-			{ "tier": 3, "name": "Leyline Tapping & Arcanist Spires", "cost": 6, "mana": 2, "def": 1 },
+			{ "tier": 2, "name": "Arcane Weaving & Warding Stones", "cost": 4, "def": 1 },
+			{ "tier": 3, "name": "Leyline Mastery & Arcanist Spires", "cost": 6, "mana": 2, "def": 1 },
 			{ "tier": 4, "name": "High Wizardry & Abjurations", "cost": 8, "atk": 2 },
-			{ "tier": 5, "name": "Divine Ascension & Astral Conduits", "cost": 10, "atk": 4, "def": 3 }
+			{ "tier": 5, "name": "Astral Ascension & Astral Conduits", "cost": 10, "atk": 4, "def": 3 }
 		]
 	},
 	"naval": {
@@ -184,5 +184,62 @@ func set_warfare_doctrine(civ_id: String, doctrine: String, actor: String = "pla
 		last_error = "Research Archery for Ranged or Cavalry for Mounted doctrine."
 		return false
 	civ.warfare_doctrine = doctrine
+	reg.entities_changed.emit()
+	return true
+const Arcane = preload("res://scripts/simulation/arcane_research.gd")
+func _arcane_owner_error(civ_id: String, actor: String) -> String:
+	return _warfare_owner_error(civ_id, actor)
+
+func arcane_node_error(civ_id: String, id: String, actor: String = "player_deity") -> String:
+	var reason = _arcane_owner_error(civ_id, actor)
+	if not reason.is_empty(): return reason
+	if not Arcane.NODES.has(id): return "Choose a known Arcane node."
+	var civ = Arcane.Common.find(get_parent().get_node("CivilizationRegistry").civilizations, civ_id)
+	if id in Arcane.known(civ): return "Already researched."
+	var requirements = Arcane.missing(civ, id)
+	if not requirements.is_empty(): return "Requires: " + ", ".join(requirements)
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	if GameManager.get_deity_by_id(actor).power < cost: return "Research requires %d power." % cost
+	return ""
+
+func research_arcane(civ_id: String, id: String, actor: String = "player_deity") -> bool:
+	last_error = arcane_node_error(civ_id, id, actor)
+	if not last_error.is_empty(): return false
+	if Arcane.NODES[id].path == "mage": return research(civ_id, "arcane", actor)
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Arcane.Common.find(reg.civilizations, civ_id)
+	researching = true
+	if not GameManager.spend_power(actor, "advance_civ"):
+		researching = false
+		return false
+	civ.arcane_discoveries.append(id)
+	civ.arcane_study_progress[id] = 0
+	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
+	EventBus.tech_researched.emit(civ_id, "arcane", Arcane.NODES[id].depth, Arcane.NODES[id].name)
+	EventBus.chronicle_entry_logged.emit({"text": "%s granted %s to %s through the %s path." % [GameManager.get_deity_by_id(actor).name, Arcane.NODES[id].name, civ.name, Arcane.PATHS[Arcane.NODES[id].path]], "deity_id": actor, "action": "advance_civ", "cost": cost, "node_id": id, "civ_id": civ_id, "age": GameManager.current_age, "round": GameManager.current_round, "year": GameManager.current_year, "category": "research"})
+	reg.entities_changed.emit()
+	researching = false
+	return true
+
+func set_arcane_path(civ_id: String, path: String, actor: String = "player_deity") -> bool:
+	last_error = _arcane_owner_error(civ_id, actor)
+	if not last_error.is_empty(): return false
+	if not Arcane.PATHS.has(path):
+		last_error = "Choose a valid Arcane study path."
+		return false
+	var reg = get_parent().get_node("CivilizationRegistry")
+	Arcane.Common.find(reg.civilizations, civ_id).arcane_study_path = path
+	reg.entities_changed.emit()
+	return true
+
+func set_arcane_tradition(civ_id: String, tradition: String, actor: String = "player_deity") -> bool:
+	last_error = _arcane_owner_error(civ_id, actor)
+	if not last_error.is_empty(): return false
+	var reg = get_parent().get_node("CivilizationRegistry")
+	var civ = Arcane.Common.find(reg.civilizations, civ_id)
+	if not Arcane.tradition_unlocked(civ, tradition):
+		last_error = "Research Naturalism for Druid or Cleric for Divine/Pact tradition."
+		return false
+	civ.arcane_tradition = tradition
 	reg.entities_changed.emit()
 	return true

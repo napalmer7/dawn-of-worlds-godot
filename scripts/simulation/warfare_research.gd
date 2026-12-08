@@ -17,7 +17,7 @@ const NODES = {
 	"archery": {"name": "Archery", "path": "ranged", "depth": 2, "requires": ["stone"], "cross": {}, "benefit": "Unlock Ranged doctrine: +1 attack against unwalled targets; -1 attacking walls; +1 defense in forest."},
 	"ironwood": {"name": "Ironwood", "path": "ranged", "depth": 3, "requires": ["archery"], "cross": {}, "benefit": "Unlock Composite Bows; Ranged doctrine retains +1 unwalled attack and forest defense."},
 	"composite_bows": {"name": "Composite Bows", "path": "ranged", "depth": 4, "requires": ["ironwood"], "cross": {"philosophy": 2}, "benefit": "Ranged doctrine: +2 attack against unwalled targets, replacing +1."},
-	"runic_bows": {"name": "Runic Bows", "path": "ranged", "depth": 5, "requires": ["composite_bows"], "cross": {"arcane": 3}, "benefit": "Ranged doctrine: +3 attack against unwalled targets, replacing +2. No mana spending."},
+	"runic_bows": {"name": "Runic Bows", "path": "ranged", "depth": 5, "requires": ["composite_bows"], "cross": {"arcane": 3}, "benefit": "Requires Mage tier3 (Leyline Mastery). Ranged doctrine: +3 attack against unwalled targets, replacing +2. No mana spending."},
 	"husbandry": {"name": "Husbandry", "path": "mounted", "depth": 2, "requires": ["stone"], "cross": {}, "benefit": "Unlock Scouting, the prerequisite for Cavalry."},
 	"scouting": {"name": "Scouting", "path": "mounted", "depth": 3, "requires": ["husbandry"], "cross": {}, "benefit": "Unlock Cavalry once Agriculture2 is known. No movement bonus."},
 	"cavalry": {"name": "Cavalry", "path": "mounted", "depth": 4, "requires": ["scouting"], "cross": {"agriculture": 2}, "benefit": "Unlock Mounted doctrine: +2 attack / +1 defense on plains/desert; attack -2 hills/forest/swamp, -3 mountains; rough-terrain defense -1."},
@@ -52,7 +52,7 @@ static func missing(civ: Dictionary, id: String) -> Array:
 	for parent in NODES[id].requires:
 		if not parent in learned: result.append(NODES[parent].name)
 	for branch in NODES[id].cross:
-		if int(civ.tech_tiers[branch]) < NODES[id].cross[branch]: result.append(("Knowledge" if branch == "philosophy" else str(branch).capitalize()) + " tier " + str(NODES[id].cross[branch]))
+		if int(civ.tech_tiers[branch]) < NODES[id].cross[branch]: result.append(("Knowledge" if branch == "philosophy" else ("Mage" if branch == "arcane" else str(branch).capitalize())) + " tier " + str(NODES[id].cross[branch]))
 	return result
 
 static func doctrine_unlocked(civ: Dictionary, doctrine: String) -> bool:

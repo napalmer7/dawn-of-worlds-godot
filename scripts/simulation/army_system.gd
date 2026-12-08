@@ -189,7 +189,8 @@ func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking:
 	var order_bonus = int(realm_orders["attack"] if attacking else realm_orders["defense"] + city_orders["city_defense"])
 	var miracle = get_parent().get_node("Miracles").effects(int(city.get("cell_index", army.get("cell_index", -1))))
 	var tactics = technology.Warfare.tactical(civ, race, grid.cells[target].terrain if target >= 0 else "plains", attacking, target_walls)
-	return {"tactics_bonus": tactics.tactics, "fit_bonus": tactics.fit, "tactics_reason": tactics.reason, "avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
+	var arcane = technology.Arcane.defense(civ, race, grid.cells[target].terrain if target >= 0 else "plains", not city.is_empty() and not city.get("is_ruined", true) and city.get("population", 0) > 0)
+	return {"arcane_bonus": 0 if attacking else arcane.bonus, "arcane_fit": 0 if attacking else arcane.fit, "arcane_reason": "Tradition defense applies while defending." if attacking else arcane.reason, "tactics_bonus": tactics.tactics, "fit_bonus": tactics.fit, "tactics_reason": tactics.reason, "avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
 
 func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target: int, round_number: int) -> void:
 	var enemy_id: String = defender["civ_id"] if not defender.is_empty() else city["civ_id"]

@@ -1,5 +1,6 @@
 extends Node
 ## Demographics and connected frontier expansion, once per completed round.
+const Arcane = preload("res://scripts/simulation/arcane_research.gd")
 const Registry = preload("res://scripts/simulation/civilization_registry.gd")
 const FERTILITY = {"plains": 0.7, "forest": 0.55, "hills": 0.35, "swamp": 0.4, "mountains": 0.15, "desert": 0.1, "tundra": 0.15, "volcanic": 0.05}
 const COLONISTS = 180
@@ -20,7 +21,7 @@ func growth_rate(cell: Dictionary, race: Dictionary, civ: Dictionary) -> float:
 	if cell["terrain"] in ["plains", "forest"]: rate += 0.03
 	if cell["terrain"] in ["desert", "tundra"]: rate -= 0.04
 	var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
-	return clampf(rate * float(race.get("procreation_rate", 1.0)) * effects["growth_multiplier"], 0.0, 0.5)
+	return clampf(rate * float(race.get("procreation_rate", 1.0)) * effects["growth_multiplier"] * Arcane.growth_multiplier(civ, race, cell["terrain"]), 0.0, 0.5)
 
 func adjacent_indices(index: int) -> Array[int]:
 	var neighbors: Array[int] = []

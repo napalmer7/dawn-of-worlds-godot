@@ -1,6 +1,15 @@
 extends PopupPanel
 const UI = preload("res://scripts/ui/game_theme.gd")
-const W = preload("res://scripts/simulation/warfare_research.gd")
+var W = preload("res://scripts/simulation/warfare_research.gd")
+var category = "martial"
+var prefix = "warfare"
+var primary_path = "metallurgy"
+var root_node = "stone"
+var tree_name = "Warfare"
+var choice_suffix = "doctrine"
+var choice_title = "Doctrine"
+var choice_hint = "Archery unlocks Ranged; Cavalry unlocks Mounted. One active realm doctrine."
+var effect_note = "Equipment remains shared. Only the active doctrine adds tactics. Mounted forces struggle in rough terrain; ranged forces struggle against walls."
 signal research_requested(civ_id: String)
 var technology: Node
 var registry: Node
@@ -29,7 +38,7 @@ func _ready() -> void:
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 4)
 	add_child(layout)
-	UI.label(layout, "✦  Warfare Research Paths", 20, UI.GOLD)
+	UI.label(layout, "✦  " + tree_name + " Research Paths", 20, UI.GOLD)
 	realm_picker = OptionButton.new()
 	layout.add_child(realm_picker)
 	realm_picker.item_selected.connect(_select_realm)
@@ -46,7 +55,7 @@ func _ready() -> void:
 	for id in W.NODES:
 		var data = W.NODES[id]
 		var column = W.PATHS.keys().find(data.path)
-		var position_in_tree = Vector2(310, 0) if id == "stone" else Vector2(column * 310, 74 + (data.depth - 2) * 64)
+		var position_in_tree = Vector2(310, 0) if id == root_node else Vector2(column * 310, 74 + (data.depth - 2) * 64)
 		var button = Button.new()
 		button.position = position_in_tree
 		button.size = Vector2(280, 56)
@@ -55,7 +64,7 @@ func _ready() -> void:
 		button.pressed.connect(_select_node.bind(id))
 		button.focus_entered.connect(_node_focused.bind(id))
 		node_buttons[id] = button
-		if id != "stone":
+		if id != root_node:
 			var x = column * 310 + 140
 			var top = position_in_tree.y
 			if data.depth == 2:
@@ -74,7 +83,7 @@ func _ready() -> void:
 	layout.add_child(actions)
 	purchase_button = UI.button(actions, "Research", _purchase)
 	study_button = UI.button(actions, "Study this path · Free", _study)
-	doctrine_button = UI.button(actions, "Use doctrine · Free", _doctrine)
+	doctrine_button = UI.button(actions, "Use " + choice_title.to_lower() + " · Free", _doctrine)
 	feedback_label = UI.wrapped_label(layout, "", 12, UI.GOLD)
 	var footer = HBoxContainer.new()
 	layout.add_child(footer)
@@ -149,56 +158,56 @@ func refresh_state() -> void:
 	var data = W.NODES[selected_node]
 	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
 	var metadata = W.metadata(civ)
-	summary_label.text = "Power %d · Research %d · Study: %s · Doctrine: %s" % [GameManager.get_deity_by_id("player_deity").power, cost, W.PATHS[metadata.warfare_study_path], W.PATHS[metadata.warfare_doctrine]]
+	summary_label.text = ("Power %d · Research %d · Study: %s · " + choice_title + ": %s") % [GameManager.get_deity_by_id("player_deity").power, cost, W.PATHS[metadata[_key("study_path")]], W.PATHS[metadata[_key(choice_suffix)]]]
 	var known = [] if civ.is_empty() else W.known(civ)
 	for id in node_buttons:
 		var state = "Known" if id in known else ("Available" if not civ.is_empty() and W.missing(civ, id).is_empty() else "Locked")
 		var node = W.NODES[id]
 		var cross = []
-		for branch in node.cross: cross.append(("Knowledge" if branch == "philosophy" else str(branch).capitalize()) + " " + str(node.cross[branch]))
-		node_buttons[id].text = "%s · %s\n%s" % [node.name, state, "Shared root" if id == "stone" else (W.PATHS[node.path] + (" · " + ", ".join(cross) if not cross.is_empty() else ""))]
+		for branch in node.cross: cross.append(("Knowledge" if branch == "philosophy" else ("Mage" if branch == "arcane" else str(branch).capitalize())) + " " + str(node.cross[branch]))
+		node_buttons[id].text = "%s · %s\n%s" % [node.name, state, "Shared root" if id == root_node else (W.PATHS[node.path] + (" · " + ", ".join(cross) if not cross.is_empty() else ""))]
 		node_buttons[id].add_theme_stylebox_override("normal", UI.box(Color("142c2b") if id in known else Color("142032"), UI.GOLD if id == selected_node else Color("3d5268"), 8))
-	var reason = technology.warfare_node_error(selected_civ_id, selected_node)
+	var reason = str(technology.call(prefix + "_node_error", selected_civ_id, selected_node))
 	purchase_button.disabled = not reason.is_empty()
 	purchase_button.text = "Research · %d Power" % cost
 	purchase_button.tooltip_text = reason
-	var owner_error = technology._warfare_owner_error(selected_civ_id, "player_deity")
+	var owner_error = str(technology.call("_" + prefix + "_owner_error", selected_civ_id, "player_deity"))
 	study_button.disabled = not owner_error.is_empty() or data.path.is_empty()
-	doctrine_button.disabled = study_button.disabled or civ.is_empty() or not W.doctrine_unlocked(civ, data.path)
+	doctrine_button.disabled = study_button.disabled or civ.is_empty() or not (W.tradition_unlocked(civ, data.path) if choice_suffix == "tradition" else W.doctrine_unlocked(civ, data.path))
 	study_button.tooltip_text = owner_error
-	doctrine_button.tooltip_text = owner_error if not owner_error.is_empty() else "Archery unlocks Ranged; Cavalry unlocks Mounted. One active realm doctrine."
+	doctrine_button.tooltip_text = owner_error if not owner_error.is_empty() else choice_hint
 	info_label.text = "%s · %s\n%s\n" % [data.name, reason if not reason.is_empty() else "Available for research", data.benefit]
 	var prerequisites = []
 	for id in data.requires: prerequisites.append(W.NODES[id].name)
-	for branch in data.cross: prerequisites.append(("Knowledge" if branch == "philosophy" else str(branch).capitalize()) + " tier " + str(data.cross[branch]))
+	for branch in data.cross: prerequisites.append(("Knowledge" if branch == "philosophy" else ("Mage" if branch == "arcane" else str(branch).capitalize())) + " tier " + str(data.cross[branch]))
 	info_label.text += "Prerequisites: %s\n" % (", ".join(prerequisites) if not prerequisites.is_empty() else "Shared starting discovery")
 	if not civ.is_empty():
 		var race = W.Common.find(registry.races, civ.race_id)
 		info_label.text += W.racial_fit(race) + "\n"
 		if not data.path.is_empty() and not selected_node in known:
-			var progress = int(civ.get("learning_progress", {}).get("martial", 0)) if data.path == "metallurgy" else int(metadata.warfare_study_progress[selected_node])
-			if data.path == "metallurgy" and W.next_node(civ, "metallurgy") != selected_node: progress = 0
+			var progress = int(civ.get("learning_progress", {}).get(category, 0)) if data.path == primary_path else int(metadata[_key("study_progress")][selected_node])
+			if data.path == primary_path and W.next_node(civ, primary_path) != selected_node: progress = 0
 			info_label.text += "Natural study: %d/%d points. " % [progress, W.THRESHOLDS[data.depth]]
 			var plan = registry.get_parent().get_node("OrganicLearning").preview(civ.id)
-			if plan.get("warfare_target", "") == selected_node: info_label.text += "Current forecast +%d per completed round. %s\n" % [plan.gains.martial, "; ".join(plan.causes.martial)]
+			if plan.get(_key("target"), "") == selected_node: info_label.text += "Current forecast +%d per completed round. %s\n" % [plan.gains[category], "; ".join(plan.causes[category])]
 			else: info_label.text += "Choose this path to study its next unlearned node.\n"
-	info_label.text += "Equipment remains shared. Only the active doctrine adds tactics. Mounted forces struggle in rough terrain; ranged forces struggle against walls."
+	info_label.text += effect_note
 
 func _purchase() -> void:
 	if not visible: return
-	var ok = technology.research_warfare(selected_civ_id, selected_node)
+	var ok = technology.call("research_" + prefix, selected_civ_id, selected_node)
 	refresh_state()
 	feedback_label.text = "Discovered " + W.NODES[selected_node].name + "." if ok else technology.last_error
 
 func _study() -> void:
-	var ok = technology.set_warfare_path(selected_civ_id, W.NODES[selected_node].path)
+	var ok = technology.call("set_" + prefix + "_path", selected_civ_id, W.NODES[selected_node].path)
 	refresh_state()
 	feedback_label.text = "Study path updated; partial progress retained." if ok else technology.last_error
 
 func _doctrine() -> void:
-	var ok = technology.set_warfare_doctrine(selected_civ_id, W.NODES[selected_node].path)
+	var ok = technology.call("set_" + prefix + "_" + choice_suffix, selected_civ_id, W.NODES[selected_node].path)
 	refresh_state()
-	feedback_label.text = "Realm doctrine updated." if ok else technology.last_error
+	feedback_label.text = "Realm " + choice_title.to_lower() + " updated." if ok else technology.last_error
 
 func _return_to_research() -> void:
 	hide()
@@ -212,3 +221,6 @@ func _queue_refresh() -> void:
 func _refresh_queued() -> void:
 	refresh_pending = false
 	if visible: refresh_state()
+
+func _key(suffix: String) -> String:
+	return prefix + "_" + suffix

@@ -1,4 +1,5 @@
 extends RefCounted
+const Arcane = preload("res://scripts/simulation/arcane_research.gd")
 const Warfare = preload("res://scripts/simulation/warfare_research.gd")
 const Common = preload("res://scripts/simulation/miracle_rules.gd")
 const Orders = preload("res://scripts/simulation/order_rules.gd")
@@ -80,6 +81,15 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	if side_path:
 		thresholds.martial = Warfare.THRESHOLDS[Warfare.NODES[target].depth] if not target.is_empty() else 0
 		result.progress_before.martial = warfare.warfare_study_progress[target] if not target.is_empty() else 0
+	var arcane = Arcane.metadata(civ)
+	var arcane_side = arcane.arcane_study_path != "mage"
+	var arcane_target = Arcane.next_node(civ, arcane.arcane_study_path)
+	result.arcane_target = arcane_target
+	result.arcane_study_progress = arcane.arcane_study_progress.duplicate(true)
+	result.arcane_discoveries = arcane.arcane_discoveries.duplicate()
+	if arcane_side:
+		thresholds.arcane = Arcane.THRESHOLDS[Arcane.NODES[arcane_target].depth] if not arcane_target.is_empty() else 0
+		result.progress_before.arcane = arcane.arcane_study_progress[arcane_target] if not arcane_target.is_empty() else 0
 	if not eligible:
 		for branch in BRANCHES: causes[branch].append("Learning begins in Age 2." if age < 2 else "Paused: no living inhabited settlement.")
 		return result
@@ -151,15 +161,23 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	result.disrupted = disrupted
 	var affinity = float(race.get("tech_affinity", 1.0))
 	for branch in BRANCHES:
-		var side_study = branch == "martial" and side_path
+		var side_study = (branch == "martial" and side_path) or (branch == "arcane" and arcane_side)
+		var rules = Arcane if branch == "arcane" else Warfare
+		var chosen = arcane_target if branch == "arcane" else target
+		var prefix = "arcane" if branch == "arcane" else "warfare"
+		var selected_data = arcane if branch == "arcane" else warfare
+		var progress_key = prefix + "_study_progress"
+		var discoveries_key = prefix + "_discoveries"
+		var path_key = prefix + "_study_path"
 		if side_study:
-			var missing = Warfare.missing(civ, target) if not target.is_empty() else []
-			if target.is_empty() or not missing.is_empty():
+			var missing = rules.missing(civ, chosen) if not chosen.is_empty() else []
+			if chosen.is_empty() or not missing.is_empty():
 				points[branch] = 0
-				causes[branch] = ["Path complete." if target.is_empty() else "Requires: " + ", ".join(missing)]
+				causes[branch] = ["Path complete." if chosen.is_empty() else "Requires: " + ", ".join(missing)]
 				continue
 			var cognition = race.get("intelligence_level", "")
-			if (warfare.warfare_study_path == "ranged" and cognition == "Cunning") or (warfare.warfare_study_path == "mounted" and cognition == "Instinctual"): _add(points, causes, branch, 2, "Path cognitive fit")
+			if branch == "martial" and ((warfare.warfare_study_path == "ranged" and cognition == "Cunning") or (warfare.warfare_study_path == "mounted" and cognition == "Instinctual")): _add(points, causes, branch, 2, "Path cognitive fit")
+		if side_study and branch == "arcane" and Arcane.study_bonus(race, arcane.arcane_study_path) > 0: _add(points, causes, branch, Arcane.study_bonus(race, arcane.arcane_study_path), "Arcane path fit")
 		if not side_study and int(civ.tech_tiers[branch]) == 5:
 			points[branch] = 0
 			result.progress_after[branch] = 0
@@ -172,19 +190,18 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 			causes[branch].append("Sack or disaster disrupted study (half gain).")
 		causes[branch] = causes[branch].slice(0, 24)
 		if side_study:
-			var side_progress = int(warfare.warfare_study_progress[target]) + int(points[branch])
+			var side_progress = int(selected_data[progress_key][chosen]) + int(points[branch])
 			if side_progress >= int(thresholds[branch]):
-				result.warfare_discoveries.append(target)
-				result.warfare_study_progress[target] = 0
-				result.upgrades.append({"branch": "martial", "tier": Warfare.NODES[target].depth, "node_id": target})
+				result[discoveries_key].append(chosen)
+				result[progress_key][chosen] = 0
+				result.upgrades.append({"branch": branch, "tier": rules.NODES[chosen].depth, "node_id": chosen})
 				var after = civ.duplicate(true)
-				after.warfare_discoveries = result.warfare_discoveries
-				var following = Warfare.next_node(after, warfare.warfare_study_path)
+				after[discoveries_key] = result[discoveries_key]
+				var following = rules.next_node(after, selected_data[path_key])
 				if not following.is_empty():
-					# Accepted independent node progress must stay saveable after carry.
-					var maximum = int(Warfare.THRESHOLDS[Warfare.NODES[following].depth]) - 1
-					result.warfare_study_progress[following] = mini(maximum, int(result.warfare_study_progress[following]) + side_progress - int(thresholds[branch]))
-			else: result.warfare_study_progress[target] = side_progress
+					var maximum = int(rules.THRESHOLDS[rules.NODES[following].depth]) - 1
+					result[progress_key][following] = mini(maximum, int(result[progress_key][following]) + side_progress - int(thresholds[branch]))
+			else: result[progress_key][chosen] = side_progress
 			continue
 		var progress = int(data.learning_progress[branch]) + int(points[branch])
 		if progress >= int(thresholds[branch]):

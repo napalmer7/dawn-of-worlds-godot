@@ -4,6 +4,8 @@ const UI = preload("res://scripts/ui/game_theme.gd")
 const Learning = preload("res://scripts/simulation/learning_rules.gd")
 const BRANCH_NAMES = {"martial": "Martial", "agriculture": "Agriculture", "philosophy": "Knowledge", "arcane": "Arcane", "naval": "Naval"}
 signal warfare_requested(civ_id: String)
+signal arcane_requested(civ_id: String)
+var arcane_button: Button
 var warfare_button: Button
 var tech_tree: Node
 var registry: Node
@@ -48,7 +50,10 @@ func _ready() -> void:
 		var button = UI.button(branches, BRANCH_NAMES[category], _select_branch.bind(category))
 		button.toggle_mode = true
 		branch_buttons[category] = button
-	warfare_button = UI.button(layout, "Warfare Paths · Metallurgy / Ranged / Mounted", _open_warfare)
+	var path_actions = HFlowContainer.new()
+	layout.add_child(path_actions)
+	warfare_button = UI.button(path_actions, "Warfare Paths", _open_warfare)
+	arcane_button = UI.button(path_actions, "Arcane Paths", _open_arcane)
 	status_label = UI.wrapped_label(layout, "", 13, UI.GOLD)
 	status_label.custom_minimum_size.x = 300
 	scroll = ScrollContainer.new()
@@ -200,6 +205,7 @@ func refresh_state() -> void:
 		var threshold = int(plan.thresholds[selected_category])
 		var metadata = Learning.metadata(civ)
 		learning_label.text = "Natural study: %d/%d toward the next tier" % [plan.progress_before[selected_category], threshold] if threshold > 0 else "Natural study: fully researched"
+		if selected_category == "arcane": learning_label.text += " · " + civ.get("arcane_study_path", "mage").capitalize() + " path"
 		if selected_category == "martial": learning_label.text += " · " + civ.get("warfare_study_path", "metallurgy").capitalize() + " path"
 		learning_label.text += "\nCurrent-condition forecast: +%d after the next completed round.\nStudy focus: %s · Research affinity %.2f×" % [plan.gains[selected_category], BRANCH_NAMES.get(plan.focus, "None"), Learning.Common.find(registry.races, civ.race_id).get("tech_affinity", 1.0)]
 		learning_label.text += "\nForecast causes: " + "; ".join(plan.causes[selected_category])
@@ -209,7 +215,7 @@ func refresh_state() -> void:
 		var data = tech_tree.branch_effects(selected_category, tier)
 		var state = "Researched" if tier <= current_tier else ("Next advancement" if tier == current_tier + 1 else "Locked · research earlier tiers first")
 		tier_labels[tier].text = "TIER %d · %s\n%s\n%s" % [tier, state, data["name"], _benefits(data)]
-		if tier == current_tier + 1 and not plan.is_empty() and (selected_category != "martial" or civ.get("warfare_study_path", "metallurgy") == "metallurgy"): tier_labels[tier].text += "\nNatural study: %d/%d · Current forecast +%d per completed round" % [plan.progress_before[selected_category], plan.thresholds[selected_category], plan.gains[selected_category]]
+		if tier == current_tier + 1 and not plan.is_empty() and (selected_category != "martial" or civ.get("warfare_study_path", "metallurgy") == "metallurgy") and (selected_category != "arcane" or civ.get("arcane_study_path", "mage") == "mage"): tier_labels[tier].text += "\nNatural study: %d/%d · Current forecast +%d per completed round" % [plan.progress_before[selected_category], plan.thresholds[selected_category], plan.gains[selected_category]]
 		var button: Button = research_buttons[tier]
 		button.disabled = tier != current_tier + 1 or civ.is_empty() or not tech_tree.research_error(selected_civ_id, selected_category, "player_deity").is_empty()
 		button.text = "Researched" if tier <= current_tier else ("Research · %d Power" % cost if age >= 2 else "Unlocks in Age 2")
@@ -260,3 +266,7 @@ func research_technology(civ_id: String, category: String, tier: int) -> void:
 func _open_warfare() -> void:
 	hide()
 	warfare_requested.emit(selected_civ_id)
+
+func _open_arcane() -> void:
+	hide()
+	arcane_requested.emit(selected_civ_id)
