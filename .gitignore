@@ -67,3 +67,6 @@ override.cfg
 local_settings.cfg
 test_reports/
 *.coverage
+
+# Documentation previews are not game assets.
+docs/screenshots/*.import

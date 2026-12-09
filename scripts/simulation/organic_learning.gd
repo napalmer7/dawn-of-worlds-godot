@@ -15,8 +15,8 @@ func preview(id: String, frozen_civs: Array = []) -> Dictionary:
 	return Rules.forecast(civ, race, frozen_civs if not frozen_civs.is_empty() else registry.civilizations, registry.cities, grid.cells, registry.orders, registry.miracles, profile, get_parent().get_node("Chronicler").history_log, GameManager.current_round, GameManager.current_age)
 
 func focus_error(id: String, branch: String, actor: String = "player_deity") -> String:
-	if busy: return "Natural learning is resolving."
-	if not GameManager.is_deity_turn(actor): return "Wait for the founder's turn to choose a study focus."
+	var reason = get_parent().get_node("TechTree")._warfare_owner_error(id,actor)
+	if not reason.is_empty(): return reason
 	var civ = Common.find(registry.civilizations, id)
 	if civ.is_empty() or civ.creator_deity_id != actor: return "Choose a realm you founded."
 	if not branch.is_empty() and not branch in Rules.BRANCHES: return "Choose a valid study focus."
@@ -52,11 +52,17 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		civ.warfare_discoveries = plan.warfare_discoveries.duplicate()
 		civ.arcane_study_progress = plan.arcane_study_progress.duplicate(true)
 		civ.arcane_discoveries = plan.arcane_discoveries.duplicate()
+		civ.knowledge_study_progress = plan.knowledge_study_progress.duplicate(true)
+		civ.knowledge_discoveries = plan.knowledge_discoveries.duplicate()
+		civ.agriculture_study_progress = plan.agriculture_study_progress.duplicate(true)
+		civ.agriculture_discoveries = plan.agriculture_discoveries.duplicate()
+		civ.naval_study_progress = plan.naval_study_progress.duplicate(true)
+		civ.naval_discoveries = plan.naval_discoveries.duplicate()
 		for upgrade in plan.upgrades: discoveries.append({"civ": civ, "upgrade": upgrade})
 	for discovery in discoveries:
 		var civ: Dictionary = discovery.civ
 		var upgrade: Dictionary = discovery.upgrade
-		var tree_rules = Rules.Arcane if upgrade.branch == "arcane" else Rules.Warfare
+		var tree_rules = get_parent().get_node("TechTree").tree_definition(upgrade.branch).rules
 		var name: String = tree_rules.NODES[upgrade.node_id].name if upgrade.has("node_id") else get_parent().get_node("TechTree").CATEGORIES[upgrade.branch].tiers[upgrade.tier - 1].name
 		EventBus.tech_researched.emit(civ.id, upgrade.branch, upgrade.tier, name)
 		EventBus.chronicle_entry_logged.emit({"text": "%s discovered %s through natural study (tier %d). %s" % [civ.name, name, upgrade.tier, "; ".join(civ.learning_last_causes[upgrade.branch])], "category": "research", "action": "natural_research", "cost": 0, "civ_id": civ.id, "branch": upgrade.branch, "tier": upgrade.tier, "node_id": upgrade.get("node_id", ""), "age": age, "round": round_number, "year": year})

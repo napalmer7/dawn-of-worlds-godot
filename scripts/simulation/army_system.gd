@@ -161,8 +161,7 @@ func _march(army: Dictionary, round_number: int) -> void:
 		_log(army["name"] + " halted: its destination is no longer reachable.", "march_blocked")
 		return
 	var civ = record(registry.civilizations, army["civ_id"])
-	var steps = int(technology.get_effects(civ["tech_tiers"])["range"])
-	if int(civ["tech_tiers"]["naval"]) == 5: steps = grid.cells.size()
+	var steps = movement_steps(civ,route)
 	for offset in range(1, mini(route.size(), steps + 1)):
 		var target = route[offset]
 		var defender = army_at(target)
@@ -190,7 +189,8 @@ func _participant(civ_id: String, army: Dictionary, city: Dictionary, attacking:
 	var miracle = get_parent().get_node("Miracles").effects(int(city.get("cell_index", army.get("cell_index", -1))))
 	var tactics = technology.Warfare.tactical(civ, race, grid.cells[target].terrain if target >= 0 else "plains", attacking, target_walls)
 	var arcane = technology.Arcane.defense(civ, race, grid.cells[target].terrain if target >= 0 else "plains", not city.is_empty() and not city.get("is_ruined", true) and city.get("population", 0) > 0)
-	return {"arcane_bonus": 0 if attacking else arcane.bonus, "arcane_fit": 0 if attacking else arcane.fit, "arcane_reason": "Tradition defense applies while defending." if attacking else arcane.reason, "tactics_bonus": tactics.tactics, "fit_bonus": tactics.fit, "tactics_reason": tactics.reason, "avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
+	var naval = technology.Naval.combat(civ,race,grid.cells[target] if target >= 0 else {"terrain":"plains"},attacking)
+	return {"naval_bonus":naval.bonus,"naval_fit":naval.fit,"naval_reason":naval.reason,"arcane_bonus": 0 if attacking else arcane.bonus, "arcane_fit": 0 if attacking else arcane.fit, "arcane_reason": "Tradition defense applies while defending." if attacking else arcane.reason, "tactics_bonus": tactics.tactics, "fit_bonus": tactics.fit, "tactics_reason": tactics.reason, "avatar_bonus": get_parent().get_node("Avatars").army_bonus(army.get("id", "")), "tech_bonus": effects["atk" if attacking else "def"], "order_bonus": order_bonus, "miracle_bonus": 0 if attacking else miracle["defense"], "racial_bonus": race["military_bonus"], "fatigue": army.get("fatigue", 0), "wall_defense": city.get("wall_defense", 0)}
 
 func _fight(attacker: Dictionary, defender: Dictionary, city: Dictionary, target: int, round_number: int) -> void:
 	var enemy_id: String = defender["civ_id"] if not defender.is_empty() else city["civ_id"]
@@ -242,3 +242,10 @@ func _log(text: String, action: String, actor: String = "", cost: int = 0) -> vo
 func _changed() -> void:
 	registry.entities_changed.emit()
 	grid.queue_redraw()
+
+func movement_steps(civ: Dictionary, route: Array) -> int:
+	if int(civ.tech_tiers.naval) == 5: return grid.cells.size()
+	var steps = int(technology.get_effects(civ.tech_tiers).range)
+	if not route.is_empty() and route.all(func(index): return index is int and index >= 0 and index < grid.cells.size() and grid.cells[index].elevation > 0 and not grid.cells[index].terrain in ["shallow_water","ocean","deep_ocean"]): steps += technology.Knowledge.land_steps(civ)
+	if route.all(func(index): return index is int and index >= 0 and index < grid.cells.size()) and route.any(func(index): return technology.Naval.Core.water(grid.cells[index])): steps += technology.Naval.water_steps(civ)
+	return steps

@@ -1,5 +1,8 @@
 extends Node
 ## Demographics and connected frontier expansion, once per completed round.
+const Knowledge = preload("res://scripts/simulation/knowledge_research.gd")
+const Agriculture = preload("res://scripts/simulation/agriculture_research.gd")
+const Naval = preload("res://scripts/simulation/naval_research.gd")
 const Arcane = preload("res://scripts/simulation/arcane_research.gd")
 const Registry = preload("res://scripts/simulation/civilization_registry.gd")
 const FERTILITY = {"plains": 0.7, "forest": 0.55, "hills": 0.35, "swamp": 0.4, "mountains": 0.15, "desert": 0.1, "tundra": 0.15, "volcanic": 0.05}
@@ -14,14 +17,15 @@ func effective_fertility(cell: Dictionary, civ: Dictionary) -> float:
 	var order_effects = get_parent().get_node("Orders").effects(civ.get("id", ""), cell.get("city_id", ""))
 	var miracle = get_parent().get_node("Miracles").effects(int(cell.get("index", -1)))
 	var base = fertility(cell) if miracle["fertility_override"] < 0 else float(miracle["fertility_override"])
-	return minf(1.0, base * order_effects["fertility_multiplier"])
+	return minf(1.0, base * order_effects["fertility_multiplier"] + Agriculture.fertility_bonus(civ,cell,get_parent().get_node("WorldGrid").cells))
 
 func growth_rate(cell: Dictionary, race: Dictionary, civ: Dictionary) -> float:
 	var rate = 0.05 + effective_fertility(cell, civ) * 0.08
 	if cell["terrain"] in ["plains", "forest"]: rate += 0.03
 	if cell["terrain"] in ["desert", "tundra"]: rate -= 0.04
+	rate += Agriculture.resilience(civ,cell,get_parent().get_node("WorldGrid").cells)
 	var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
-	return clampf(rate * float(race.get("procreation_rate", 1.0)) * effects["growth_multiplier"] * Arcane.growth_multiplier(civ, race, cell["terrain"]), 0.0, 0.5)
+	return clampf(rate * float(race.get("procreation_rate", 1.0)) * effects["growth_multiplier"] * Arcane.growth_multiplier(civ, race, cell["terrain"]) * Knowledge.growth_multiplier(civ,race) * Agriculture.growth_multiplier(civ,race,cell.terrain), 0.0, 0.5)
 
 func adjacent_indices(index: int) -> Array[int]:
 	var neighbors: Array[int] = []
@@ -93,7 +97,7 @@ func simulate_round(round_number: int, age: int, year: int) -> bool:
 		var effects = get_parent().get_node("TechTree").get_effects(civ["tech_tiers"])
 		var order_effects = get_parent().get_node("Orders").effects(civ["id"], city["id"])
 		var miracle = get_parent().get_node("Miracles").effects(int(city["cell_index"]))
-		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]) + int(order_effects["wealth_income"]) + int(miracle["wealth_income"]), MAX_POPULATION)
+		city["wealth"] = mini(int(city.get("wealth", 0)) + int(effects["wealth_per_city"]) + int(order_effects["wealth_income"]) + int(miracle["wealth_income"]) + Naval.wealth_income(civ,cells[int(city.cell_index)],cells), MAX_POPULATION)
 		var old_population = int(city["population"])
 		var growth = int(floor(old_population * growth_rate(cells[int(city["cell_index"])], races[civ["race_id"]], civ)))
 		city["population"] = mini(old_population + growth, MAX_POPULATION)

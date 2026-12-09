@@ -14,8 +14,13 @@ func calculate_battle(attacker: Dictionary, defender: Dictionary, cell: Dictiona
 	def_total += int(defender.get("tactics_bonus", 0)) + int(defender.get("fit_bonus", 0))
 	att_total += int(attacker.get("arcane_bonus", 0)) + int(attacker.get("arcane_fit", 0))
 	def_total += int(defender.get("arcane_bonus", 0)) + int(defender.get("arcane_fit", 0))
+	att_total += int(attacker.get("naval_bonus",0)) + int(attacker.get("naval_fit",0))
+	def_total += int(defender.get("naval_bonus",0)) + int(defender.get("naval_fit",0))
 	var margin = att_total - def_total
 	return {
+		"attacker_naval":int(attacker.get("naval_bonus",0)),"defender_naval":int(defender.get("naval_bonus",0)),
+		"attacker_naval_fit":int(attacker.get("naval_fit",0)),"defender_naval_fit":int(defender.get("naval_fit",0)),
+		"attacker_naval_reason":attacker.get("naval_reason",""),"defender_naval_reason":defender.get("naval_reason",""),
 		"attacker_arcane": int(attacker.get("arcane_bonus", 0)), "defender_arcane": int(defender.get("arcane_bonus", 0)),
 		"attacker_arcane_fit": int(attacker.get("arcane_fit", 0)), "defender_arcane_fit": int(defender.get("arcane_fit", 0)),
 		"attacker_arcane_reason": attacker.get("arcane_reason", ""), "defender_arcane_reason": defender.get("arcane_reason", ""),

@@ -1,4 +1,7 @@
 extends RefCounted
+const Agriculture = preload("res://scripts/simulation/agriculture_research.gd")
+const Naval = preload("res://scripts/simulation/naval_research.gd")
+const Knowledge = preload("res://scripts/simulation/knowledge_research.gd")
 const Arcane = preload("res://scripts/simulation/arcane_research.gd")
 const Warfare = preload("res://scripts/simulation/warfare_research.gd")
 const Common = preload("res://scripts/simulation/miracle_rules.gd")
@@ -72,24 +75,19 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	var active = cities.filter(func(city): return city.civ_id == civ.id and not city.is_ruined and city.population > 0)
 	var eligible = age >= 2 and not civ.get("is_extinct", false) and not active.is_empty()
 	var result = {"eligible": eligible, "gains": points, "causes": causes, "thresholds": thresholds, "progress_before": data.learning_progress.duplicate(true), "progress_after": data.learning_progress.duplicate(true), "tiers_after": civ.tech_tiers.duplicate(true), "upgrades": [], "focus": data.learning_focus, "disrupted": false}
-	var warfare = Warfare.metadata(civ)
-	var side_path = warfare.warfare_study_path != "metallurgy"
-	var target = Warfare.next_node(civ, warfare.warfare_study_path)
-	result.warfare_target = target
-	result.warfare_study_progress = warfare.warfare_study_progress.duplicate(true)
-	result.warfare_discoveries = warfare.warfare_discoveries.duplicate()
-	if side_path:
-		thresholds.martial = Warfare.THRESHOLDS[Warfare.NODES[target].depth] if not target.is_empty() else 0
-		result.progress_before.martial = warfare.warfare_study_progress[target] if not target.is_empty() else 0
-	var arcane = Arcane.metadata(civ)
-	var arcane_side = arcane.arcane_study_path != "mage"
-	var arcane_target = Arcane.next_node(civ, arcane.arcane_study_path)
-	result.arcane_target = arcane_target
-	result.arcane_study_progress = arcane.arcane_study_progress.duplicate(true)
-	result.arcane_discoveries = arcane.arcane_discoveries.duplicate()
-	if arcane_side:
-		thresholds.arcane = Arcane.THRESHOLDS[Arcane.NODES[arcane_target].depth] if not arcane_target.is_empty() else 0
-		result.progress_before.arcane = arcane.arcane_study_progress[arcane_target] if not arcane_target.is_empty() else 0
+	var studies = {}
+	for definition in [{"branch":"martial","prefix":"warfare","rules":Warfare,"primary":"metallurgy"},{"branch":"arcane","prefix":"arcane","rules":Arcane,"primary":"mage"},{"branch":"philosophy","prefix":"knowledge","rules":Knowledge,"primary":"writing"},{"branch":"agriculture","prefix":"agriculture","rules":Agriculture,"primary":"cultivation"},{"branch":"naval","prefix":"naval","rules":Naval,"primary":"navigation"}]:
+		var meta = definition.rules.metadata(civ)
+		var prefix: String = definition.prefix
+		var target = definition.rules.next_node(civ,meta[prefix + "_study_path"])
+		var side = meta[prefix + "_study_path"] != definition.primary
+		result[prefix + "_target"] = target
+		result[prefix + "_study_progress"] = meta[prefix + "_study_progress"].duplicate(true)
+		result[prefix + "_discoveries"] = meta[prefix + "_discoveries"].duplicate()
+		if side:
+			thresholds[definition.branch] = definition.rules.THRESHOLDS[definition.rules.NODES[target].depth] if not target.is_empty() else 0
+			result.progress_before[definition.branch] = meta[prefix + "_study_progress"][target] if not target.is_empty() else 0
+		studies[definition.branch] = {"rules":definition.rules,"prefix":prefix,"target":target,"metadata":meta,"side":side}
 	if not eligible:
 		for branch in BRANCHES: causes[branch].append("Learning begins in Age 2." if age < 2 else "Paused: no living inhabited settlement.")
 		return result
@@ -110,7 +108,10 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 			var other = str(cells[index].get("civ_id", ""))
 			if other != civ.id and not other.is_empty(): contacts[other] = true
 	var foundation = (8 if age == 2 else 12) + mini(8, int(population / 500)) + mini(3, active.size() - 1)
-	for branch in BRANCHES: _add(points, causes, branch, foundation, "Age, population and settlements")
+	for branch in BRANCHES:
+		_add(points,causes,branch,foundation,"Age, population and settlements")
+		var policy_bonus = Knowledge.learning_bonus(civ,race,branch)
+		if policy_bonus > 0: _add(points,causes,branch,policy_bonus,"Scholarship policy")
 	_bonuses(points, causes, COGNITION.get(str(race.get("intelligence_level", "Scholastic")).to_lower(), {}), "Cognitive tradition")
 	_bonuses(points, causes, SOCIETIES.get(str(race.get("societal_behavior", "Feudal")).to_lower(), {}), "Societal institutions")
 	for word in race.get("traits", []): _bonuses(points, causes, TRAITS.get(str(word).to_lower(), {}), "Trait: " + str(word))
@@ -161,11 +162,12 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	result.disrupted = disrupted
 	var affinity = float(race.get("tech_affinity", 1.0))
 	for branch in BRANCHES:
-		var side_study = (branch == "martial" and side_path) or (branch == "arcane" and arcane_side)
-		var rules = Arcane if branch == "arcane" else Warfare
-		var chosen = arcane_target if branch == "arcane" else target
-		var prefix = "arcane" if branch == "arcane" else "warfare"
-		var selected_data = arcane if branch == "arcane" else warfare
+		var study: Dictionary = studies.get(branch,{})
+		var side_study = study.get("side",false)
+		var rules = study.get("rules",Warfare)
+		var chosen: String = study.get("target","")
+		var prefix: String = study.get("prefix","")
+		var selected_data: Dictionary = study.get("metadata",{})
 		var progress_key = prefix + "_study_progress"
 		var discoveries_key = prefix + "_discoveries"
 		var path_key = prefix + "_study_path"
@@ -176,8 +178,8 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 				causes[branch] = ["Path complete." if chosen.is_empty() else "Requires: " + ", ".join(missing)]
 				continue
 			var cognition = race.get("intelligence_level", "")
-			if branch == "martial" and ((warfare.warfare_study_path == "ranged" and cognition == "Cunning") or (warfare.warfare_study_path == "mounted" and cognition == "Instinctual")): _add(points, causes, branch, 2, "Path cognitive fit")
-		if side_study and branch == "arcane" and Arcane.study_bonus(race, arcane.arcane_study_path) > 0: _add(points, causes, branch, Arcane.study_bonus(race, arcane.arcane_study_path), "Arcane path fit")
+			if branch == "martial" and ((selected_data[path_key] == "ranged" and cognition == "Cunning") or (selected_data[path_key] == "mounted" and cognition == "Instinctual")): _add(points, causes, branch, 2, "Path cognitive fit")
+		if side_study and branch in ["arcane","philosophy","agriculture","naval"] and rules.study_bonus(race,selected_data[path_key]) > 0: _add(points,causes,branch,rules.study_bonus(race,selected_data[path_key]),branch.capitalize() + " path fit")
 		if not side_study and int(civ.tech_tiers[branch]) == 5:
 			points[branch] = 0
 			result.progress_after[branch] = 0

@@ -1,27 +1,53 @@
-name: Godot 4 CI & Verification
+name: Godot verification
 
 on:
   push:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate-project:
-    name: Validate Godot Project & GDScripts
-    runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3
+    name: Godot 4.7.2 import and regression suites
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check Godot Project Configuration
+      - name: Install verified Godot 4.7.2
         run: |
-          test -f project.godot || exit 1
-          echo "project.godot verified."
+          $archive = Join-Path $env:RUNNER_TEMP 'godot.zip'
+          Invoke-WebRequest -Uri 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip' -OutFile $archive
+          $expectedHash = '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedHash) { throw 'Godot archive checksum mismatch.' }
+          $engineDirectory = Join-Path $env:RUNNER_TEMP 'godot'
+          Expand-Archive -LiteralPath $archive -DestinationPath $engineDirectory
+          $engine = Join-Path $engineDirectory 'Godot_v4.7.2-stable_win64_console.exe'
+          if (-not (Test-Path -LiteralPath $engine)) { throw 'Godot console executable missing.' }
+          "GODOT_EXECUTABLE=$engine" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Headless Godot Editor Check
+      - name: Verify failure detection
+        run: ./tests/test_ci_runner.ps1
+
+      - name: Import project and run every regression suite
         run: |
-          godot -v --headless --quit --editor || true
-          echo "Headless project compilation passed."
+          ./scripts/ci/verify_project.ps1 -GodotExecutable $env:GODOT_EXECUTABLE
+
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-verification-logs
+          path: |
+            .godot/ci-logs/*.log
+            .godot/session-test-data/*.log
+          if-no-files-found: warn
+          retention-days: 14

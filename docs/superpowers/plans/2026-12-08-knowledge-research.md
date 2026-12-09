@@ -1,0 +1,14 @@
+# Knowledge and unified Research plan
+
+Inline execution; independent whole-batch review at end. Base d4f5200, branch codex/ci-and-knowledge. Spec ../specs/2026-12-08-knowledge-research-design.md. CI failure contract is already8/0. User explicitly asked connected trees replace standard tier UI during recon; this expands this deliverable to the unified screen.
+
+- [x] Red tests/test_knowledge_tree.gd for graph, canonical commands, cross-links, metadata, paid/natural/migration/Continue and choices. Implement knowledge_research.gd and TechTree/Registry integration.
+- [x] Red real growth, all-land marching and other-discipline learning/NPC cases. Integrate Geopolitics, ArmySystem, LearningRules/OrganicLearning, NPC and owned browser strategy; freeze/cap/no replay invariants.
+- [x] Red unified Research five-tab/node/focus/compact cases. Rebuild shared graph from descriptors, add single-chain Agriculture/Naval adapters, replace tech_tree_modal with integrated renderer and remove duplicate HUD dialogs. Update existing UI assertions to nodes, keeping command/affordability/ownership/save tests meaningful.
+- [x] Generate UIDs; render all three branching graphs plus two chains at normal/compact sizes. Independent review/fix regressions; strict CI verification and fake-engine failure tests; docs/roadmap and local commit.
+
+Review focus: no double effects from cache+graph, no side-learning self amplification or same-round cross unlocks; route bonus requires every cell dry and cannot unlock water; optional JSON state/accepted carry bounds; no foreign private data; every old purchase path still covered in new UI; asynchronous rebuild/focus safe on close/load.
+
+Ledger: reuse existing primary tier caches to preserve saves and effect queries while replacing their UI completely. Single-path Agriculture/Naval node views are functional transitional graphs, not claims their branching milestones are complete. CI's official archive/checksum confirmed through GitHub release API; direct web lookup was unavailable. Local sandbox import produced a settings safe-save error; strict runner correctly treats it as a failure, so actual editor verification will run with required filesystem access rather than suppress it.
+
+Verification: strict Godot4.7.2 editor/import and all19 suites completed cleanly:1,507 checks/0 failures. Fake-engine CI contract:8 checks/0 failures. All five Research disciplines rendered and inspected at1280×720 and800×480; screenshots under docs/screenshots/research-*. Independent review found one browser naming regression, reproduced red then fixed with a40/0 browser suite. Added NPC Knowledge culture/fallback/disabled-priority tests; fixed focus teardown and bounded long realm labels. Primary progress/effects survive Save/Load/Continue. No project.godot change. Final local commit on codex/ci-and-knowledge; remote workflow remains unobserved until submission.
