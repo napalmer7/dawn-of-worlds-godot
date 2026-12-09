@@ -159,7 +159,7 @@ func unified_research() -> void:
 		screen._select_branch(branch)
 		await settle()
 
-		check(screen.node_buttons.size() == (5 if branch in ["agriculture","naval"] else 13), "native node graph displayed for " + branch)
+		check(screen.node_buttons.size() == (17 if branch in ["agriculture","naval"] else 13), "native node graph displayed for " + branch)
 	screen._select_branch("philosophy")
 	screen._select_node("community")
 	var power = f.manager.get_deity_by_id("player_deity").power

@@ -210,7 +210,7 @@ func arcane_ui() -> void:
 	dialog._select_node("astral_ascension")
 	check("0/340" in dialog.info_label.text, "future Mage node cannot claim next Mage node's partial work")
 	dialog._select_node("druidcraft")
-	check("Terraced Canals" in dialog.info_label.text and dialog.purchase_button.disabled, "Arcane locked node explains its cross-prerequisite")
+	check("Seed Keeping" in dialog.info_label.text and dialog.purchase_button.disabled, "Arcane locked node explains its cross-prerequisite")
 	dialog._select_node("naturalism")
 	var power = f.manager.get_deity_by_id("player_deity").power
 	dialog.purchase_button.pressed.emit()

@@ -8,6 +8,8 @@ static func _integer(value: Variant, minimum: int, maximum: int) -> bool:
 static func is_valid(data: Variant) -> bool:
 	if not data is Dictionary: return false
 	for side in ["attacker", "defender"]:
+		if not _integer(data.get(side+"_naval",0),0,3) or not _integer(data.get(side+"_naval_fit",0),0,1): return false
+		if not MiracleRules.text_valid(data.get(side+"_naval_reason",""),160,true): return false
 		if not _integer(data.get(side + "_arcane", 0), 0, 3) or not _integer(data.get(side + "_arcane_fit", 0), 0, 1): return false
 		if not MiracleRules.text_valid(data.get(side + "_arcane_reason", ""), 160, true): return false
 		if not _integer(data.get(side + "_tactics", 0), -3, 3) or not _integer(data.get(side + "_fit", 0), -1, 1): return false

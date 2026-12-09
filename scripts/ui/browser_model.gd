@@ -39,18 +39,16 @@ static func _strategy(civ: Dictionary, race: Dictionary, registry: Node, cells: 
 		var progress = learning.learning_progress[branch]
 		var threshold = Learning.THRESHOLDS[int(civ.tech_tiers[branch])]
 		var target_name = "Selected path complete"
-		var rules = Learning.Warfare if branch == "martial" else (Learning.Knowledge if branch == "philosophy" else Learning.Arcane)
-		var prefix = "warfare" if branch == "martial" else ("knowledge" if branch == "philosophy" else "arcane")
-		if branch in ["martial","arcane","philosophy"]:
-			var meta = rules.metadata(civ)
-			var path = meta[prefix + "_study_path"]
-			var target = rules.next_node(civ, path)
-			if path != ("metallurgy" if branch == "martial" else ("writing" if branch == "philosophy" else "mage")):
-				progress = meta[prefix + "_study_progress"][target] if not target.is_empty() else 0
-				threshold = rules.THRESHOLDS[rules.NODES[target].depth] if not target.is_empty() else 0
-			if not target.is_empty(): target_name = rules.NODES[target].name
-		elif int(civ.tech_tiers[branch]) < 5:
-			target_name = registry.get_parent().get_node("TechTree").branch_effects(branch,int(civ.tech_tiers[branch])+1).name
+		var definition = registry.get_parent().get_node("TechTree").tree_definition(branch)
+		var rules = definition.rules
+		var prefix = definition.prefix
+		var meta = rules.metadata(civ)
+		var path = meta[prefix + "_study_path"]
+		var target = rules.next_node(civ,path)
+		if path != definition.primary:
+			progress = meta[prefix+"_study_progress"][target] if not target.is_empty() else 0
+			threshold = rules.THRESHOLDS[rules.NODES[target].depth] if not target.is_empty() else 0
+		if not target.is_empty(): target_name = rules.NODES[target].name
 		rows.append("%s · %s\n%s · Last gain +%d" % [NAMES[branch],target_name,"%d/%d study" % [progress,threshold] if threshold > 0 else "Selected path complete",learning.learning_last_gains[branch]])
 	var status = "Natural learning · Focus: %s · Last studied round %d\nWarfare doctrine: %s · Arcane tradition: %s" % [NAMES.get(learning.learning_focus,"Automatic / none"),learning.learning_last_round,Learning.Warfare.PATHS[civ.get("warfare_doctrine","metallurgy")],Learning.Arcane.PATHS[civ.get("arcane_tradition","mage")]]
 	var discoveries = []
@@ -58,11 +56,16 @@ static func _strategy(civ: Dictionary, race: Dictionary, registry: Node, cells: 
 	for id in civ.get("arcane_discoveries",[]): discoveries.append(Learning.Arcane.NODES[id].name)
 	for id in civ.get("knowledge_discoveries",[]): discoveries.append(Learning.Knowledge.NODES[id].name)
 	status += "\nKnowledge policy: " + Learning.Knowledge.PATHS[civ.get("knowledge_policy","writing")]
+	status += "\nAgriculture policy: " + Learning.Agriculture.PATHS[civ.get("agriculture_policy","cultivation")]
+	status += "\nNaval policy: " + Learning.Naval.PATHS[civ.get("naval_policy","navigation")]
+	for id in civ.get("agriculture_discoveries",[]): discoveries.append(Learning.Agriculture.NODES[id].name)
+	for id in civ.get("naval_discoveries",[]): discoveries.append(Learning.Naval.NODES[id].name)
 	var cities = []
 	for city in registry.cities:
 		if city.civ_id == civ.id:
 			var multiplier = Learning.Arcane.growth_multiplier(civ,race,cells[int(city.cell_index)].terrain)
 			cities.append("%s · Wealth %d · Last growth +%d · Arcane growth ×%.2f" % [city.name,city.get("wealth",0),city.get("last_growth",0),multiplier])
+			cities[-1] += " · Agriculture growth ×%.2f · Coastal trade +%d" % [Learning.Agriculture.growth_multiplier(civ,race,cells[int(city.cell_index)].terrain),Learning.Naval.wealth_income(civ,cells[int(city.cell_index)],cells)]
 	var chapters = []
 	for order in registry.orders:
 		if order.civ_id == civ.id: chapters.append(order.name)

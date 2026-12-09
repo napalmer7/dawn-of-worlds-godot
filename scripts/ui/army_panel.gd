@@ -147,7 +147,9 @@ func refresh_state() -> void:
 		var civ = military.record(registry.civilizations, army["civ_id"])
 		var tier = int(civ["tech_tiers"]["naval"])
 		army_label.text = "Cell #%d · %s · Fatigue %d\nNaval tier %d · %s" % [army["cell_index"], "Holding" if army["target_index"] < 0 else "Marching toward #%d" % army["target_index"], army["fatigue"], tier, "Global routes in one round" if tier == 5 else "%d cells per round" % tier]
-		army_label.text += "\nDoctrine: " + str(civ.get("warfare_doctrine", "metallurgy")).capitalize() + " · Arcane tradition: " + str(civ.get("arcane_tradition", "mage")).capitalize()
+		army_label.text += "\nDoctrine: " + str(civ.get("warfare_doctrine", "metallurgy")).capitalize() + " · Arcane tradition: " + str(civ.get("arcane_tradition", "mage")).capitalize() + " · Naval policy: " + str(civ.get("naval_policy","navigation")).capitalize()
+		var route = military.find_route(army,int(target_field.value))
+		if not route.is_empty(): army_label.text += "\nRoute budget: %d cells per completed round" % military.movement_steps(civ,route)
 	reason = military.order_error(selected_army, int(target_field.value))
 	march_button.disabled = not reason.is_empty()
 	march_button.tooltip_text = reason

@@ -1,4 +1,6 @@
 extends RefCounted
+const Agriculture = preload("res://scripts/simulation/agriculture_research.gd")
+const Naval = preload("res://scripts/simulation/naval_research.gd")
 const Knowledge = preload("res://scripts/simulation/knowledge_research.gd")
 const Arcane = preload("res://scripts/simulation/arcane_research.gd")
 const Warfare = preload("res://scripts/simulation/warfare_research.gd")
@@ -74,7 +76,7 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 	var eligible = age >= 2 and not civ.get("is_extinct", false) and not active.is_empty()
 	var result = {"eligible": eligible, "gains": points, "causes": causes, "thresholds": thresholds, "progress_before": data.learning_progress.duplicate(true), "progress_after": data.learning_progress.duplicate(true), "tiers_after": civ.tech_tiers.duplicate(true), "upgrades": [], "focus": data.learning_focus, "disrupted": false}
 	var studies = {}
-	for definition in [{"branch":"martial","prefix":"warfare","rules":Warfare,"primary":"metallurgy"},{"branch":"arcane","prefix":"arcane","rules":Arcane,"primary":"mage"},{"branch":"philosophy","prefix":"knowledge","rules":Knowledge,"primary":"writing"}]:
+	for definition in [{"branch":"martial","prefix":"warfare","rules":Warfare,"primary":"metallurgy"},{"branch":"arcane","prefix":"arcane","rules":Arcane,"primary":"mage"},{"branch":"philosophy","prefix":"knowledge","rules":Knowledge,"primary":"writing"},{"branch":"agriculture","prefix":"agriculture","rules":Agriculture,"primary":"cultivation"},{"branch":"naval","prefix":"naval","rules":Naval,"primary":"navigation"}]:
 		var meta = definition.rules.metadata(civ)
 		var prefix: String = definition.prefix
 		var target = definition.rules.next_node(civ,meta[prefix + "_study_path"])
@@ -177,7 +179,7 @@ static func forecast(civ: Dictionary, race: Dictionary, civs: Array, cities: Arr
 				continue
 			var cognition = race.get("intelligence_level", "")
 			if branch == "martial" and ((selected_data[path_key] == "ranged" and cognition == "Cunning") or (selected_data[path_key] == "mounted" and cognition == "Instinctual")): _add(points, causes, branch, 2, "Path cognitive fit")
-		if side_study and branch in ["arcane","philosophy"] and rules.study_bonus(race,selected_data[path_key]) > 0: _add(points,causes,branch,rules.study_bonus(race,selected_data[path_key]),"Arcane path fit" if branch == "arcane" else "Knowledge path fit")
+		if side_study and branch in ["arcane","philosophy","agriculture","naval"] and rules.study_bonus(race,selected_data[path_key]) > 0: _add(points,causes,branch,rules.study_bonus(race,selected_data[path_key]),branch.capitalize() + " path fit")
 		if not side_study and int(civ.tech_tiers[branch]) == 5:
 			points[branch] = 0
 			result.progress_after[branch] = 0

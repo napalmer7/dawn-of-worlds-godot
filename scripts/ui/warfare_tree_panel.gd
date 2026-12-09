@@ -156,10 +156,11 @@ func refresh_state() -> void:
 	var data = W.NODES[selected_node]
 	var cost = RulesEngine.get_power_cost("advance_civ", GameManager.current_age)
 	var metadata = W.metadata(civ)
-	study_button.visible = category in ["martial","arcane","philosophy"]
+	study_button.visible = true
 	doctrine_button.visible = study_button.visible
 	var learning = registry.get_parent().get_node("OrganicLearning")
 	focus_button.disabled = not learning.focus_error(selected_civ_id,category).is_empty()
+	focus_button.tooltip_text = learning.focus_error(selected_civ_id,category)
 	clear_focus_button.disabled = focus_button.disabled or civ.get("learning_focus","").is_empty()
 	summary_label.text = ("Power %d · Research %d · Study: %s · " + choice_title + ": %s") % [GameManager.get_deity_by_id("player_deity").power, cost, W.PATHS[metadata[_key("study_path")]], W.PATHS[metadata[_key(choice_suffix)]]]
 	if not study_button.visible: summary_label.text = "Power %d · Research %d · %s" % [GameManager.get_deity_by_id("player_deity").power,cost,tree_name]
@@ -194,7 +195,7 @@ func refresh_state() -> void:
 			if data.path == primary_path and W.next_node(civ, primary_path) != selected_node: progress = 0
 			info_label.text += "Natural study: %d/%d points. " % [progress, W.THRESHOLDS[data.depth]]
 			var plan = registry.get_parent().get_node("OrganicLearning").preview(civ.id)
-			if plan.get(_key("target"), "") == selected_node or (category in ["agriculture","naval"] and W.next_node(civ,primary_path) == selected_node): info_label.text += "Current forecast +%d per completed round. %s\n" % [plan.gains[category], _named_requirements("; ".join(plan.causes[category]))]
+			if plan.get(_key("target"), "") == selected_node: info_label.text += "Current forecast +%d per completed round. %s\n" % [plan.gains[category], _named_requirements("; ".join(plan.causes[category]))]
 			else: info_label.text += "Choose this path to study its next unlearned node.\n"
 	if not civ.is_empty():
 		var forecast = registry.get_parent().get_node("OrganicLearning").preview(civ.id)
@@ -242,15 +243,19 @@ func _build_graph() -> void:
 	node_buttons.clear()
 	var canvas = Connections.new()
 	graph_canvas = canvas
-	canvas.custom_minimum_size = Vector2(900 if W.PATHS.size() > 1 else 280, 330)
+	var node_width = 230 if W.PATHS.size() >= 4 else 280
+	var stride = node_width + (20 if W.PATHS.size() >= 4 else 30)
+	var root_x = (W.PATHS.size()-1)*stride/2.0
+	var root_center = root_x + node_width/2.0
+	canvas.custom_minimum_size = Vector2((W.PATHS.size()-1)*stride+node_width,330)
 	graph_scroll.add_child(canvas)
 	for id in W.NODES:
 		var data = W.NODES[id]
 		var column = W.PATHS.keys().find(data.path)
-		var position_in_tree = Vector2(310 if W.PATHS.size() > 1 else 0, 0) if id == root_node else Vector2(column * 310, 74 + (data.depth - 2) * 64)
+		var position_in_tree = Vector2(root_x,0) if id == root_node else Vector2(column * stride, 74 + (data.depth - 2) * 64)
 		var button = Button.new()
 		button.position = position_in_tree
-		button.size = Vector2(280, 56)
+		button.size = Vector2(node_width, 56)
 		button.clip_text = true
 		button.tooltip_text = data.name + "\n" + data.benefit
 		button.add_theme_font_size_override("font_size", 13)
@@ -259,11 +264,11 @@ func _build_graph() -> void:
 		button.focus_entered.connect(_node_focused.bind(id))
 		node_buttons[id] = button
 		if id != root_node:
-			var x = column * 310 + 140
+			var x = column * stride + node_width/2.0
 			var top = position_in_tree.y
 			if data.depth == 2:
-				canvas.links.append([Vector2(450 if W.PATHS.size() > 1 else 140,56), Vector2(450 if W.PATHS.size() > 1 else 140,66)])
-				canvas.links.append([Vector2(450 if W.PATHS.size() > 1 else 140,66), Vector2(x,66)])
+				canvas.links.append([Vector2(root_center,56), Vector2(root_center,66)])
+				canvas.links.append([Vector2(root_center,66), Vector2(x,66)])
 				canvas.links.append([Vector2(x,66), Vector2(x,top)])
 			else: canvas.links.append([Vector2(x,top-8), Vector2(x,top)])
 
@@ -279,7 +284,6 @@ func _select_branch(branch: String) -> void:
 	choice_title = choice_suffix.capitalize()
 	choice_hint = "Research this path's foundation to activate its realm bonus."
 	effect_note = "Only one realm " + choice_suffix + " is active. Discovered knowledge and partial study are retained."
-	if category in ["agriculture","naval"]: effect_note = "Connected progression; additional branching paths are planned."
 	selected_node = root_node
 	var civ = _selected()
 	if not civ.is_empty():
@@ -292,7 +296,7 @@ func _select_branch(branch: String) -> void:
 	call_deferred("_initial_focus")
 
 func _choice_unlocked(civ: Dictionary, path: String) -> bool:
-	if category == "philosophy": return W.policy_unlocked(civ,path)
+	if category in ["philosophy","agriculture","naval"]: return W.policy_unlocked(civ,path)
 	if category == "arcane": return W.tradition_unlocked(civ,path)
 	if category == "martial": return W.doctrine_unlocked(civ,path)
 	return false

@@ -62,7 +62,7 @@ First deliverable: select suitable land in Age 2, create a race, establish its c
 - [x] Connect player technology research controls. Implemented on `codex/player-research`: owned-realm selector, five branch/tier views, linear advancement, live costs/locks, history, keyboard navigation and compact layout.
 - [x] Apply agriculture growth and knowledge income. Shared effect queries preserve combat bonuses; each inhabited city earns 0/5/15/30/60 wealth at knowledge tiers 1–5 per completed round. Wealth persists, and older saves default to zero. Combat and travel capabilities now connect to armies; mana spending remains planned.
 
-Current validation: 1,507 automated checks pass across nineteen suites, including 68 Knowledge-tree, 40 browser, 73 Arcane-tree, 62 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Eight additional CI failure-detection checks pass. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. Warfare, Arcane and Knowledge now share the main connected Research screen. Agriculture and Naval branching are the next research slices.
+Current validation: 1,672 automated checks pass across twenty suites, including 165 Agriculture/Naval-tree, 68 Knowledge-tree, 40 browser, 73 Arcane-tree, 62 Warfare-tree, 54 organic-learning, 70 pantheon and 51 multi-action NPC checks. Eight additional CI failure-detection checks pass. Previews, aftermath reports and military/research screens were rendered and inspected at 1280×720 and 800×480. Water shaping protects settlements, ruins and armies; reviewed catastrophes now perform explicit, saved destruction. All five disciplines now have branching paths in the main Research screen. Further research balance and richer naval/agricultural systems remain.
 
 ## Age-based power balance
 
@@ -187,7 +187,7 @@ Implemented on `codex/npc-pantheons`. No-argument new_game retains the six prese
 - [x] Show forecasts, progress, focus and actual causes in Research; inspect all realms' progress in Civilizations and record discoveries in Chronicle. Existing tier effects apply from subsequent rounds.
 - [x] Save partial progress, causes and completed-round timing; support older worlds and Load/Continue without replay. Freeze neighbor tiers to avoid ordering cascades.
 
-Implemented on `codex/organic-learning`. Natural study resolves after combat and demographics/income, before blessing expiry. Free player focus and enabled NPC research preferences each grant the same +3 base points. Trade networks, independent magical practice, rebuilding/recovery mechanics and deeper diplomacy remain separate; local adjacency represents contact only. Learning now supports Warfare, Arcane and Knowledge graphs; Agriculture and Naval retain their existing progression until their branching slices.
+Implemented on `codex/organic-learning`. Natural study resolves after combat and demographics/income, before blessing expiry. Free player focus and enabled NPC research preferences each grant the same +3 base points. Trade networks, independent magical practice, rebuilding/recovery mechanics and deeper diplomacy remain separate; local adjacency represents contact only. Learning now supports Warfare, Arcane and Knowledge graphs; Agriculture and Naval now have four paths each.
 
 ## Completed: first Warfare research tree
 
@@ -197,7 +197,7 @@ Implemented on `codex/organic-learning`. Natural study resolves after combat and
 - [x] Add selectable realm doctrines with actual ranged/wall and mounted/rough-terrain tradeoffs; apply supported racial senses, locomotion and cognition. Report tactics and racial fit separately from existing equipment/racial bonuses.
 - [x] Provide a connected Warfare graph with node states, costs, prerequisites, race fit and study/doctrine controls; compact scrolling and keyboard access preserve fixed Close.
 
-Implemented on `codex/warfare-research`. This is the first playable slice of branching research, not completion of the full multi-discipline milestone. Arcane and Knowledge are now delivered below. Agriculture and Naval keep single chains until their own graph milestones; future branching must preserve existing cross-links and benefits. No flying units, movement changes, mana spending or upkeep were introduced by Warfare nodes.
+Implemented on `codex/warfare-research`. This is the first playable slice of branching research, not completion of the full multi-discipline milestone. Arcane and Knowledge are now delivered below. Agriculture and Naval are now delivered with compatible primary-path migration and cross-links. No flying units, movement changes, mana spending or upkeep were introduced by Warfare nodes.
 
 ## Completed: Arcane research tree
 
@@ -206,7 +206,7 @@ Implemented on `codex/warfare-research`. This is the first playable slice of bra
 - [x] Apply real Druid terrain/skin-based growth, forest/swamp defense, and Divine inhabited-city/field defense with separate racial fit in actual battles and saved reports.
 - [x] Show node prerequisites, profile fit, progress/forecasts, free study/tradition controls, and compact keyboard navigation. Validate old saves/reports, bounded carry and once-per-round/frozen prerequisites.
 
-Implemented on `codex/arcane-research`. Mage: Arcane Weaving → Leyline Mastery → High Wizardry → Astral Ascension. Druid: Naturalism → Druidcraft → Wild Magic → Worldsong. Divine/Pacts: Apostate → Cleric → Covenant Wards → Eternal Pact. Apostate is a chosen covenant without forced alignment. Only one side tradition is active, alongside shared Mage tiers and independent Warfare doctrine. Independent review found no correctness defect; 1,000 accepted randomized learning transitions stayed valid. Knowledge is now delivered below; branching Agriculture and Naval remain open.
+Implemented on `codex/arcane-research`. Mage: Arcane Weaving → Leyline Mastery → High Wizardry → Astral Ascension. Druid: Naturalism → Druidcraft → Wild Magic → Worldsong. Divine/Pacts: Apostate → Cleric → Covenant Wards → Eternal Pact. Apostate is a chosen covenant without forced alignment. Only one side tradition is active, alongside shared Mage tiers and independent Warfare doctrine. Independent review found no correctness defect; 1,000 accepted randomized learning transitions stayed valid. Knowledge is now delivered below; Agriculture and Naval are now delivered below.
 
 ## Completed: CI reliability and unified Knowledge research
 
@@ -217,27 +217,36 @@ Implemented on `codex/arcane-research`. Mage: Arcane Weaving → Leyline Mastery
 - [x] Open all disciplines directly in one graph screen, preserve free study focus/path/choice controls and remove duplicate tier cards/popups.
 - [x] Inspect all five disciplines at1280×720 and800×480; test purchases, costs, ownership, saves, NPC fallback, keyboard and scene teardown.
 
-Implemented on `codex/ci-and-knowledge`. Agriculture/Naval are usable single chains; their branching designs remain below. Existing numeric tier caches preserve historical primary-path effects and cross-links, while player-facing research uses discovery nodes. The workflow is configured and locally verified; its first remote run follows submission.
+Implemented on `codex/ci-and-knowledge`. Agriculture/Naval have since gained four branches each in the following milestone. Existing numeric tier caches preserve historical primary-path effects and cross-links, while player-facing research uses discovery nodes. The workflow is configured and locally verified; its first remote run follows submission.
 
-## Next: Agriculture and Naval branching research
+## Completed: Agriculture and Naval branching research
 
 
-Warfare, Arcane and Knowledge now use branching discoveries in the unified Research screen. Extend Agriculture and Naval from their transitional chains to connected skill-tree choices. The paths below are starting examples from the player, not a finalized technology roster; resolve missing nodes during design.
+All five disciplines now use branching discoveries in the unified Research screen. Agriculture and Naval each have seventeen nodes and one active policy, with real simulation effects and compatible historical primary paths.
 
 - [x] Deliver War specializations and their first connected tree (above): metallurgy, ranged through Runic Bows, mounted through War Beasts, shared Stone root and cross-discipline prerequisites. All paths can be learned; one doctrine is active at a time.
 - [x] Deliver Arcane specializations and shared-root graph (above), including Mage, Druid and Divine/Pact nodes, real tradition effects, prerequisites and saved natural research.
 - [x] Deliver Knowledge specializations: Writing through Great Archives, Infrastructure through Imperial Networks, Scholarship through Universal Scholarship; cross-links and real growth, dry-land movement and other-discipline learning policies.
-- [ ] Explore Agriculture branches with shared Foodways roots: Seed Keeping → Crop Rotation → Selective Breeding → Living Granaries; Irrigation → Canals → Reservoirs → Watershed Stewardship; Pastoralism → Animal Husbandry → Managed Pastures → Great Herds; Foraging → Herbalism → Agroforestry → Sacred Groves.
-- [ ] Explore Seamanship/Naval branches with shared Watercraft roots: Coastal Sailing → Navigation → Ocean Voyaging → Celestial Navigation; Fishing Boats → Trade Galleys → Merchant Fleets → Maritime Networks; Boarding Tactics → War Galleys → Heavy Warships → Mithrilclads; Boatbuilding → Drydocks → Reinforced Hulls → Sky-Skiffs.
-- [ ] Connect disciplines through shared prerequisites: Husbandry into cavalry; Herbalism into Druidcraft; Navigation and trade into Knowledge/Logistics; Mithrilclads into Mithril metallurgy; magical agriculture, celestial navigation and flying vessels into the appropriate Arcane paths. Magical endpoint names remain provisional.
-- [ ] Give agricultural builds distinct outcomes (food security, climate resilience, population growth, medicine, resource use) and naval builds distinct outcomes (range, navigation, trade, combat, hull capacity). Define costs and limits such as available water for irrigation, habitat suitability, mounted terrain penalties, heavy-ship shallow-water restrictions and upkeep before promising their effects.
-- [ ] Expand useful research options across existing disciplines rather than treating every branch as a universal tier ladder. Specify each node's cost, prerequisites, unlocks, caps and actual world effect.
-- [ ] Link research to proper racial bonuses and drawbacks: physiology, locomotion, senses, culture, habitats, magical affinity and existing adaptations can affect availability, learning and realized benefits. Show reasons and avoid arbitrary race-name checks.
+- [x] Deliver Agriculture branches with shared Foodways roots: Seed Keeping → Crop Rotation → Selective Breeding → Living Granaries; Irrigation → Canals → Reservoirs → Watershed Stewardship; Pastoralism → Animal Husbandry → Managed Pastures → Great Herds; Foraging → Herbalism → Agroforestry → Sacred Groves.
+- [x] Deliver Seamanship/Naval branches with shared Watercraft roots: Coastal Sailing → Navigation → Ocean Voyaging → Celestial Navigation; Fishing Boats → Trade Galleys → Merchant Fleets → Maritime Networks; Boarding Tactics → War Galleys → Heavy Warships → Mithrilclads; Boatbuilding → Drydocks → Reinforced Hulls → Sky-Skiffs.
+- [x] Connect new nodes to Writing, Warfare, Navigation and Mage foundations, including Mithrilclads → Mithril and Sky-Skiffs → High Wizardry + Navigation. Preserve historical Arcane/Warfare/Knowledge prerequisites on equivalent primary nodes.
+- [x] Apply bounded freshwater irrigation/resilience, terrain-dependent pastoral/foraging growth, coastal Trade income, water combat and Shipbuilding water-route movement. Show real effects, profile fit, poor-terrain and heavy-hull shallows penalties.
+- [x] Give all five disciplines connected nodes with explicit costs, prerequisites, caps and actual effects, while preserving primary effects.
+- [x] Link delivered research to supported physiology, locomotion, senses, culture, habitats and affinity. Explain bounded fit and penalties; avoid race-name checks.
 - [x] Deliver contextual Warfare tactics: mounted terrain penalties, ranged/wall tradeoffs and racial senses/locomotion modifiers. Apply them to actual realm armies and garrisons and expose separate battle-report fields. Distinct unit types and their upkeep remain future work.
-- [ ] Extend natural study and NPC racial path selection to branching Agriculture/Naval; Warfare, Arcane and Knowledge now persist unlocks/progress without replay.
-- [x] Replace the old tier-card screen with one five-discipline node interface: branching Warfare/Arcane/Knowledge, transitional Agriculture/Naval chains, named prerequisites, natural focus, costs, racial fit, keyboard and compact scrolling.
-- [ ] Migrate remaining Agriculture/Naval progression into equivalent branching discoveries, preserving learned benefits and history; Warfare/Arcane/Knowledge migration is delivered and validated.
-- [ ] Balance and test alternative builds, meaningful tradeoffs, racial interactions and combat/growth/wealth/movement outcomes before completing the Agriculture/Naval branching rollout.
+- [x] Extend natural study and NPC cultural/physiological path selection to Agriculture/Naval, with legal fallback, disabled spending priorities, frozen prerequisites, separate progress and no replay.
+- [x] Replace the old tier-card screen with one five-discipline node interface: branching Warfare/Arcane/Knowledge/Agriculture/Naval, named prerequisites, natural focus, costs, racial fit, keyboard and compact scrolling.
+- [x] Migrate existing Agriculture/Naval primary progress into equivalent discoveries, retaining benefits, army water legality and saved history. Validate optional metadata, bounded carry, reports and Save/Load/Continue.
+- [ ] Continue playtesting alternative builds and long-run balance across growth, wealth, movement and combat; initial automated checks cover all delivered policies and cross-links.
+
+Implemented on the current development branch after Knowledge. Four-lane graphs fit all paths at1280×720 and scroll/reveal the fourth lane at800×480. Native previews are in docs/screenshots/research-agriculture* and research-naval*. The old single-chain adapter is removed. Independent review identified study-focus age/resolution locks; regressions now cover Age1, research callbacks and battle resolution.
+
+## Next: deeper research systems and balance
+
+- [ ] Expand agriculture beyond growth modifiers: food storage/security, famine, resource consumption, medicine and climate recovery with explicit saved costs and limits.
+- [ ] Add distinct naval units, hull capacity, supply/upkeep, diplomatic trade networks and flying-vessel rules before promising those capabilities.
+- [ ] Consider additional side-to-side prerequisites (such as Herbalism into Druidcraft) with an explicit compatibility plan for existing saves.
+- [ ] Extend long-run balance/playtesting and polish dense compact research information.
 
 ## Later: divine systems and graphical expansion
 

@@ -21,7 +21,7 @@ func browser_navigation() -> void:
 	var b = hud.entity_browser
 	var before = root.get_node("SessionController").capture_state()
 	var view = load("res://scripts/ui/browser_model.gd").civilization(civ.id,f.registry,f.grid.cells,f.manager.deities)
-	check("Terraced Canals" in "\n".join(view.private.rows) and "Lateen Caravels" in "\n".join(view.private.rows), "owned strategy names the next Agriculture and Naval discovery")
+	check("Seed Keeping" in "\n".join(view.private.rows) and "Coastal Sailing" in "\n".join(view.private.rows), "owned strategy names the next Agriculture and Naval discovery")
 	hud._show_civilizations()
 	await settle()
 	check(b.heading.size.y >= 22, "gallery heading has readable rendered height")
